@@ -1,0 +1,1 @@
+In a 27 November reply, pCloud said a cyberattack targeted pCloud Pass and was promptly contained. The company said a small number of pCloud Pass user email addresses were exposed and login attempts were made. It said its system automatically sends a notification to each of those addresses.
