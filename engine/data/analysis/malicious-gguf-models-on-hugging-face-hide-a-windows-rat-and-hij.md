@@ -1,0 +1,3 @@
+Malspark reports that malicious GGUF model files on Hugging Face reached 2,400 victims. The two collected posts repeat that figure and link the same article; neither supplies model names, hashes, uploader handles, a malware family, or dates, so the count and scope are not independently established in the event record.
+
+The clustered story describes a Windows RAT and coding-agent hijacking. If confirmed, the significance is malicious code delivered through an AI-model distribution surface to users who load the artifact, rather than a conventional software-package compromise. Watch for Hugging Face removals, file hashes and uploader identifiers, payload analysis, and a victim-count method. Do not use the headline count for scoping until primary artifacts corroborate it.
