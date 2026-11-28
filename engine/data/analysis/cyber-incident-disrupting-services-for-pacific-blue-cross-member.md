@@ -1,0 +1,5 @@
+Pacific Blue Cross disclosed a cyber incident that disrupted its website and contact centre, leaving members unable to access some services. The Burnaby-based health benefits provider serves approximately 1.7 million British Columbians. CBC reporting said the company became aware of the disruption early Wednesday, making this an ongoing service-availability incident rather than a confirmed data breach.
+
+Global News reported that Pacific Blue Cross was investigating the incident. The available coverage does not identify an attacker, explain the initial access vector or establish whether member data was accessed. It also provides no restoration timeline, so the operational impact and any privacy impact remain separate open questions.
+
+The incident matters because members rely on the provider for health benefits and the outage removes both online and contact-centre access. Watch for restoration of those channels, confirmation of whether member data was accessed, and any findings on the cause or scope. Until those details are published, the established impact is service disruption for a large member population.
