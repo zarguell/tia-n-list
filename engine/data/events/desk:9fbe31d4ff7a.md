@@ -1,0 +1,1 @@
+Patchstack published its vulnerability entry on November 23, 2026, crediting Vorelito and listing a November 4 report date. It classifies CVE-2026-125812 as unauthenticated remote code execution in WP Rocket before 3.24.2, with CVSS 9.8, and identifies 3.24.2 as patched.

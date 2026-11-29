@@ -1,0 +1,1 @@
+Ecomtrex reported on November 28 that the WP Rocket flaw had been exploited since November 25 and that 3.24.2 contains the fix. Its report emphasizes that updating stops new exploitation but does not remove malicious files already planted, so previously exposed sites need a compromise review.
