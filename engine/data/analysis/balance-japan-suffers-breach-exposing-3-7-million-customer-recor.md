@@ -1,0 +1,5 @@
+New Balance Japan says a breach at KARTE, the customer analytics and marketing service operated by PLAID, exposed 3.74 million customer records from its online store. PLAID notified the retailer that an unauthorized third party had accessed KARTE, and New Balance's follow-up investigation found that some customer information shared with the service was affected.
+
+The company says the exposed material does not include full names, phone numbers, credit card details or account passwords. It also says hashed email addresses cannot be decrypted, but it did not disclose the hashing method. That leaves the exact protection and usability of the email data unresolved, even as the record count makes this a material third-party exposure.
+
+New Balance plans to notify affected customers directly and warns that it will not request bank details, card data, PINs, verification codes or passwords by phone, email, SMS or other messages. Customers should expect impersonation attempts using the breached brand and verify any notice through the official online store.
