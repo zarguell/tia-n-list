@@ -1,0 +1,1 @@
+The public Go issue credits Daniele Ballarini with reporting that `Root.Mkdir` and `Root.MkdirAll` could follow a final-component NTFS junction outside `os.Root` on Windows. It says the operations now avoid resolving junctions and identifies the report as CVE-2026-56857.

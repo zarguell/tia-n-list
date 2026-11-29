@@ -1,0 +1,1 @@
+Go vulnerability record GO-2026-6604 describes the same Windows-only directory-confinement bypass. It lists affected standard-library releases below 1.26.9 and in the 1.27 development line below 1.27.2, with fixes in 1.26.9 and 1.27.2.
