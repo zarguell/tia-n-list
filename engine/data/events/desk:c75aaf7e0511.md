@@ -1,0 +1,1 @@
+PLAID reported third-party unauthorized access to KARTE and said it had stopped all KARTE functions, including web and app measurement, delivery and management-console operations. The notice covered every KARTE project and said functions would be stopped progressively while the company investigated.

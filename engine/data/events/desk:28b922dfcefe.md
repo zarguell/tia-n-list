@@ -1,0 +1,1 @@
+Nikkei reported that New Balance Japan announced the KARTE-related leak on 26 November, with up to about 3.74 million customer records affected. The article listed customer numbers, sex, birth dates and last purchased items, noted about 120,000 irreversibly hashed email addresses, and said names, phone numbers, card information, member IDs and passwords were not included.
