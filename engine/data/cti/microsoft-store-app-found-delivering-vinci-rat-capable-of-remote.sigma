@@ -1,0 +1,30 @@
+title: Vinci RAT - Setup Assistant Electron App Spawning a Shell Interpreter
+id: f3ff4e96-1ba2-423d-856b-b1d65a9d5be7
+status: experimental
+description: Detects the delivery stage of the Vinci RAT Microsoft Store campaign reported by eSentire TRU in November 2026. A Microsoft-signed installer for a bogus sniping tool pushes the victim to install "Setup Assistant" from the Microsoft Store, an Obfuscator.io-protected Electron app that answers to the C2 domain setup-assistant.com and launches a PowerShell-based Vinci RAT. The Store app has no legitimate reason to start powershell.exe, pwsh.exe or cmd.exe, so a shell interpreter parented by Setup Assistant.exe is the campaign's execution marker.
+references:
+  - https://www.esentire.com/blog/vinci-rat-lives-in-the-microsoft-store
+  - https://thehackernews.com/2026/11/microsoft-store-app-found-delivering.html
+  - https://securityonline.info/vinci-rat-microsoft-store-malware/
+author: Tia N. List
+date: 2026/11/30
+tags:
+  - attack.t1036
+  - attack.t1027
+  - attack.t1059
+  - attack.t1219
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\Setup Assistant.exe'
+  selection_child:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cmd.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - None expected - the Setup Assistant Store package is a reporting-and-offer app and has no documented shell or scripting feature. Confirm the parent path sits under the WindowsApps package directory and check for DNS or TLS traffic to setup-assistant.com and codes-team.com.
+level: high
