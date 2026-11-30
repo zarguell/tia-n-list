@@ -1,0 +1,1 @@
+BleepingComputer reported on 2026-11-10 that attackers exploited the Xen Orchestra auth bypass to gain admin access and hijack VM servers. The piece covers the empty-token mechanism and the affected versions fixed in 6.9.2 and 6.10.1.

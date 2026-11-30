@@ -1,0 +1,1 @@
+CISA added CVE-2026-133469 (Vates Xen Orchestra improper validation of specified type) to the Known Exploited Vulnerabilities catalog on 2026-11-25. Federal agencies were given a remediation due date per the KEV entry.
