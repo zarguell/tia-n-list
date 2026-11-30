@@ -1,0 +1,5 @@
+The UK Department for Work and Pensions (DWP) has confirmed a cyberattack that forced it to take pension and benefits systems offline, and is adding 600 helpline staff to handle the fallout. The BBC report linked via Mastodon is the primary source, corroborating an earlier Reddit post.
+
+The impact is operational rather than a confirmed data breach: core pension and benefits services were taken offline, which will affect citizens relying on DWP payments and casework. The addition of 600 helpline staff signals expected high call volumes and service disruption rather than a quick recovery.
+
+What to watch is whether DWP confirms data exfiltration, which services remain offline and for how long, and whether the incident is attributed to a specific actor or linked to the broader wave of attacks on UK government systems.
