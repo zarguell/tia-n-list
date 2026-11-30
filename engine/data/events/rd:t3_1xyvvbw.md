@@ -1,0 +1,3 @@
+npm pulled bee-js@13.3.0 about 75 minutes after it was published. The same release bot had also shipped Swarm Desktop v0.56.2, and that build stayed the latest GitHub release for nearly eight more hours. Its macOS build was signed and notarized under the project's own Developer ID. I found it by following the bot's identity across the org instead of stopping at the npm package. At 03:26 UTC I posted the release, the commit, the loader and a containment list in the triage thread: [https://github.com/ethersphere/bee-js/issues/1295#issuecomment-6731497299](https://github.com/ethersphere/bee-js/issues/1295#issuecomment-6731497299)
+
+via reddit r/netsec: Ethersphere postmortem: bee-js 13.3.0 and Swarm Desktop 0.56.2 shipped the same loader via a compromised release bot
