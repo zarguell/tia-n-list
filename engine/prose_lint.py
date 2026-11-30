@@ -29,8 +29,8 @@ the first attempt carried). merge.emit_needs only re-queues when an event
 lands after the last rejection, so the page stayed analysis-less; 26 stories
 had already hit .capped permanently. Now, when the ONLY violation class is
 depth_violations and the story is digest-linked or at/above
-SIGNIFICANT_SCORE, the LONGEST of the rejected attempts is written back to
-data/analysis/<id>.md and marked as a shipped analysis
+SIGNIFICANT_SCORE, the LONGEST HARD-CLEAN rejected attempt is written back
+to data/analysis/<id>.md and marked as a shipped analysis
 (`analysis.depth_floor_waived`), so a shorter second attempt is refused
 (the longer text wins) and the page keeps a Desk analysis. The floor itself
 is NOT relaxed: every other rejection class (structure, banned strings,
@@ -767,13 +767,40 @@ def digest_linked_slugs(digest_dir):
     return out
 
 
-def _longest_attempt(analysis_dir, sid):
-    """Longest rejected attempt on disk for `sid` (None when there is none).
+def _attempt_timestamp(path):
+    """UTC timestamp encoded in a .rejects filename (None when unparseable).
+
+    Reject names are <sid>-<YYYYmmddTHHMMSS>[-<n>].md, so the timestamp is the
+    attempt's own age — not the run that rescues it (2026-11-30 review
+    defect 2: stamping an old attempt as `now` masks staleness)."""
+    m = re.search(r"-(\d{8}T\d{6})(?:-\d+)?\.md$", os.path.basename(path))
+    if not m:
+        return None
+    try:
+        return datetime.strptime(m.group(1), "%Y%m%dT%H%M%S").replace(
+            tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _best_attempt(analysis_dir, sid, story=None, subject_title=None,
+                  source_text=None):
+    """Best rejected attempt that passes every HARD class except the depth
+    floor — longest wins, newest breaks ties. Returns (text, updated_at), or
+    (None, None) when no attempt on disk is hard-clean.
 
     The depth-floor rescue keeps the LONGEST attempt (option (a) of the
     2026-11-30 decision), so a shorter second attempt can never displace a
-    fuller first one."""
+    fuller first one. But "longest" alone is not safe: 414 of 474 live
+    .rejects entries hard-fail (banned strings, raw HTML, internal ids,
+    malformed compounds, length bounds, grounding), so the candidate is
+    re-linted here and a dirty longer attempt is skipped instead of being
+    published and `.capped` on the next pass (2026-11-30 review defect 1).
+    The depth floor itself is deliberately NOT checked: being below it is
+    what the rescue waives."""
     best = None
+    best_ts = None
+    best_key = None
     for p in sorted(glob.glob(os.path.join(analysis_dir, ".rejects",
                                           sid + "-*.md"))):
         try:
@@ -781,9 +808,14 @@ def _longest_attempt(analysis_dir, sid):
                 t = f.read()
         except OSError:
             continue
-        if best is None or len(t) > len(best):
-            best = t
-    return best
+        if lint_analysis(t, story=story, subject_title=subject_title,
+                         source_text=source_text):
+            continue
+        ts = _attempt_timestamp(p)
+        key = (len(t), ts or datetime.min.replace(tzinfo=timezone.utc))
+        if best is None or key > best_key:
+            best, best_ts, best_key = t, ts, key
+    return best, best_ts
 
 
 def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print,
@@ -808,14 +840,16 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print,
 
     DEPTH-FLOOR RESCUE (2026-11-30 owner decision 813337214ed0): when
     depth_violations is the ONLY violation class and the story is
-    digest-linked or at/above SIGNIFICANT_SCORE, the longest rejected attempt
-    (prior attempts + this one) is written back to <analysis_dir>/<id>.md and
-    the story is marked as a normal shipped analysis with
-    `analysis.depth_floor_waived` — a shorter second attempt is refused, and
-    the page keeps its Desk analysis instead of rendering Timeline-only. The
-    marker keeps the next ssg pass from re-quarantining the same rescued
-    text (a rewritten analysis replaces the marker, re-arming the gate). The
-    floor is NOT relaxed and no other rejection class is rescued.
+    digest-linked or at/above SIGNIFICANT_SCORE, the longest HARD-CLEAN
+    rejected attempt (prior attempts + this one) is written back to
+    <analysis_dir>/<id>.md and the story is marked as a normal shipped
+    analysis with `analysis.depth_floor_waived` — a shorter second attempt
+    is refused, and the page keeps its Desk analysis instead of rendering
+    Timeline-only. A longer attempt that fails any other class is never
+    shipped (see _best_attempt). The marker keeps the next ssg pass from
+    re-quarantining the same rescued text (a rewritten analysis replaces the
+    marker, re-arming the gate). The floor is NOT relaxed and no other
+    rejection class is rescued.
     """
     sid = story["id"]
     ap = os.path.join(analysis_dir, sid + ".md")
@@ -899,21 +933,29 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print,
         # shipping no analysis; a shorter second attempt is refused because
         # the longer text wins. No .capped marker: the story is analysed, not
         # stuck in the retry loop.
-        best = _longest_attempt(analysis_dir, sid)
+        best, attempt_ts = _best_attempt(
+            analysis_dir, sid, story=story, subject_title=subject_title,
+            source_text=source_text)
         if best:
             with open(ap, "w", encoding="utf-8") as f:
                 f.write(best)
             if st is not None:
+                # The shipped attempt keeps its OWN age (2026-11-30 review
+                # defect 2): re-stamping an old reject as `now` would mask
+                # that a newer, shorter rewrite exists and make the desk
+                # think the text is fresh. `now` only when the winning
+                # attempt is this run's (or cannot be dated).
+                stamp = attempt_ts or now or datetime.now(timezone.utc)
                 st["analysis"] = {
-                    "updated_at": (now or datetime.now(timezone.utc)).isoformat(),
+                    "updated_at": stamp.isoformat(),
                     "score": score,
                     "depth_floor_waived": True,
                 }
                 with open(sp, "w", encoding="utf-8") as f:
                     json.dump(st, f, indent=1)
             log(f"WARN analysis/{sid}.md: depth floor waived — shipped the "
-                f"longest rejected attempt ({len(best)} chars) from "
-                f".rejects/ ({'; '.join(depth)})")
+                f"longest hard-clean rejected attempt ({len(best)} chars) "
+                f"from .rejects/ ({'; '.join(depth)})")
             return violations
     if prior + 1 >= MAX_ANALYSIS_QUARANTINES:
         # Retry cap: flag for drop review instead of requeuing forever

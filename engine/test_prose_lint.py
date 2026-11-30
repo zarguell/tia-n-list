@@ -354,6 +354,53 @@ with tempfile.TemporaryDirectory() as td:
     check("a shorter second attempt is refused; the longer attempt wins",
           v != [] and open(os.path.join(analysis_dir,
                                        "thin-significant.md")).read() == thin)
+    # --- review defects 1+2 (2026-11-30): the rescue must lint its candidate
+    # (a longer attempt that hard-fails is never shipped) and keep the
+    # attempt's own age (an old text is not re-stamped "now").
+    richer = (thin + "\n\n" + para(
+        "The advisory also lists mitigations and a detection signature for "
+        "defenders running the affected 2201.1 build.", 20) + "\n\n" + para(
+        "A second paragraph carries the timeline and the vendor statement "
+        "about backporting the patch to older release lines.", 20))
+    dirty_longer = richer + ("\n\nExtra forensic detail about 4,100 hosts "
+                             "and the October\u201413 timeline.")
+    check("richer fixture is hard-clean and longer than the thin one",
+          prose_lint.lint_analysis(richer) == [] and len(richer) > len(thin))
+    check("dirty_longer fixture really hard-fails (em dash)",
+          bool(prose_lint.lint_analysis(dirty_longer)))
+    open(os.path.join(rejects, "dirty-longer-20260101T000000.md"),
+         "w").write(dirty_longer)
+    open(os.path.join(analysis_dir, "dirty-longer.md"), "w").write(richer)
+    json.dump({"id": "dirty-longer", "score": 6.0},
+              open(os.path.join(stories_dir, "dirty-longer.json"), "w"))
+    v = prose_lint.quarantine_analysis(
+        stories_dir, analysis_dir, {"id": "dirty-longer", "score": 6.0},
+        log=log.append, digest_linked=True)
+    shipped = open(os.path.join(analysis_dir, "dirty-longer.md")).read()
+    check("longest HARD-CLEAN attempt beats a longer dirty attempt",
+          v != [] and shipped == richer and "\u2014" not in shipped)
+    # an older, longer clean attempt wins on length but keeps its own age
+    open(os.path.join(rejects, "old-attempt-20260102T030405.md"),
+         "w").write(richer)
+    open(os.path.join(analysis_dir, "old-attempt.md"), "w").write(thin)
+    json.dump({"id": "old-attempt", "score": 6.0},
+              open(os.path.join(stories_dir, "old-attempt.json"), "w"))
+    prose_lint.quarantine_analysis(
+        stories_dir, analysis_dir, {"id": "old-attempt", "score": 6.0},
+        log=log.append, digest_linked=True)
+    st = json.load(open(os.path.join(stories_dir, "old-attempt.json")))
+    check("rescued old attempt keeps its own timestamp, not now",
+          open(os.path.join(analysis_dir, "old-attempt.md")).read() == richer
+          and (st.get("analysis") or {}).get("updated_at")
+          == "2026-01-02T03:04:05+00:00")
+    # a store of only dirty attempts yields no candidate: never ship dirty text
+    with tempfile.TemporaryDirectory() as btd:
+        b_analysis = os.path.join(btd, "analysis")
+        os.makedirs(os.path.join(b_analysis, ".rejects"))
+        open(os.path.join(b_analysis, ".rejects", "only-20260101T000000.md"),
+             "w").write(dirty_longer)
+        check("_best_attempt refuses a store of only dirty attempts",
+              prose_lint._best_attempt(b_analysis, "only") == (None, None))
     # digest-linked story: the reader-visible half. digest_linked_slugs is
     # what ssg passes in, so a story a published digest already links keeps a
     # Desk analysis when the only complaint is the depth floor.
