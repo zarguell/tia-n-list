@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Tia Storyline — hourly ingest: native RSS polling + reddit (Arctic Shift).
+"""Tia Storyline — hourly ingest: native RSS polling + reddit (Arctic Shift)
++ Hacker News.
+
+Hacker News is a SIGNAL-ONLY community source (owner decision 2026-11-30):
+stories are written to data/hn.json for score.hot_score's URL match and are
+never promoted to events.
 
 Leaf A (docs/vps-migration.md): miniflux replaced by a stdlib poller over
 engine/feeds/cyber.opml (the curated cyber feed list). Dedup = bounded seen-ring of
@@ -30,6 +35,7 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -64,6 +70,18 @@ UA = "tia-storyline/1.0"
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.IGNORECASE)
 LOOKBACK_H = 48
 REDDIT_WINDOW = 500
+# Hacker News community signal (owner decision 2026-11-30, fb5609a07032): a
+# second, INDEPENDENT community source at EQUAL weight to reddit while the
+# reddit route is rebuilt. Signal-only by design — HN submissions never become
+# events and no score weight is added here: score.hot_score's existing URL
+# match already gives a matched story the flat +0.4 a reddit post earns.
+HN = os.path.join(DATA, "hn.json")
+HN_API = "https://hn.algolia.com/api/v1/search_by_date"
+HN_PER_PAGE = 1000
+HN_PAGES = 5                # page=0..4, stop early on a short page
+HN_LOOKBACK_H = 24          # per run
+HN_WINDOW_H = 72            # rolling file window
+HN_CAP = 2000               # newest entries kept in hn.json
 
 SCRIPT_RANGES = [("ko", re.compile(r"[\uAC00-\uD7AF]")), ("ja", re.compile(r"[\u3040-\u30FF]")),
                  ("zh", re.compile(r"[\u4E00-\u9FFF]")), ("ru", re.compile(r"[\u0400-\u04FF]")),
@@ -580,6 +598,125 @@ def ingest_reddit(st):
     return len(posts), new_ids
 
 
+def fetch_hn(page=0, lookback_h=HN_LOOKBACK_H, timeout=30):
+    """GET one page of HN stories from Algolia (keyless, no auth).
+
+    Raises on any HTTP/JSON error — the caller keeps the previous hn.json
+    rather than blanking the signal layer. Tests inject this function.
+    """
+    cutoff = int(time.time() - lookback_h * 3600)
+    query = urllib.parse.urlencode({
+        "tags": "story",
+        "hitsPerPage": HN_PER_PAGE,
+        "page": page,
+        "numericFilters": f"created_at_i>{cutoff}",
+    })
+    req = urllib.request.Request(f"{HN_API}?{query}",
+                                 headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _hn_iso(hit):
+    """created_at_i (epoch seconds) -> ISO-Z; None when unusable."""
+    try:
+        ts = float(hit.get("created_at_i"))
+    except (TypeError, ValueError):
+        return None
+    return datetime.fromtimestamp(ts, timezone.utc).isoformat().replace(
+        "+00:00", "Z")
+
+
+def ingest_hn(st):
+    """Hacker News community signal -> data/hn.json (SIGNAL-ONLY).
+
+    Owner decision 2026-11-30 (fb5609a07032): HN is a second community source
+    at EQUAL weight to reddit — submissions are never promoted to events and
+    no weight is added here; score.hot_score's existing article_url match
+    supplies the same flat +0.4. Only stories with an external url are kept
+    (text/self posts carry no matchable target). The file is trimmed to the
+    newest HN_CAP entries inside a rolling HN_WINDOW_H window so it cannot
+    grow unbounded.
+
+    Degraded behaviour mirrors reddit: a fetch error keeps the previous
+    hn.json untouched and prints a DEGRADED line; an empty result is never
+    written over a good file. Returns the number of posts published.
+    """
+    fetched = []
+    pages = 0
+    try:
+        for page in range(HN_PAGES):
+            payload = fetch_hn(page)
+            pages += 1
+            hits = payload.get("hits") if isinstance(payload, dict) else payload
+            if not isinstance(hits, list):
+                raise ValueError("malformed hits payload")
+            fetched.extend(hits)
+            if len(hits) < HN_PER_PAGE:
+                break
+    except Exception as e:  # noqa: BLE001 — network/HTTP/JSON
+        print(f"hn DEGRADED: {e} — keeping the previous hn.json signal",
+              file=sys.stderr)
+        st["hn_last_fetch"] = {"ok": 0, "errors": 1, "source": "hn-algolia",
+                               "pages": pages}
+        return 0
+
+    fresh = {}
+    for hit in fetched:
+        url = (hit.get("url") or "").strip()
+        if not url:
+            continue            # text/self post — nothing to match on
+        oid = str(hit.get("objectID") or "").strip()
+        iso = _hn_iso(hit)
+        if not oid or not iso:
+            continue
+        fresh[f"hn:{oid}"] = {
+            "id": f"hn:{oid}",
+            "title": (hit.get("title") or "").strip(),
+            "article_url": url,
+            "points": hit.get("points"),
+            "comments": hit.get("num_comments"),
+            "published_at": iso,
+            "source": "hn",
+        }
+
+    # rolling window over new + already-published entries (each run only
+    # fetches HN_LOOKBACK_H, the file keeps HN_WINDOW_H)
+    posts = dict(fresh)
+    try:
+        with open(HN) as f:
+            for p in json.load(f):
+                if isinstance(p, dict) and p.get("id") and p.get("published_at"):
+                    posts.setdefault(p["id"], p)
+    except (OSError, ValueError):
+        pass
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=HN_WINDOW_H)
+    kept = []
+    for p in posts.values():
+        try:
+            when = datetime.fromisoformat(
+                str(p["published_at"]).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if when >= cutoff:
+            kept.append(p)
+    kept.sort(key=lambda p: p["published_at"], reverse=True)
+    kept = kept[:HN_CAP]
+    if not kept:
+        print(f"hn DEGRADED: no stories inside the {HN_WINDOW_H}h window — "
+              f"keeping the previous hn.json signal", file=sys.stderr)
+        st["hn_last_fetch"] = {"ok": 0, "errors": 1, "source": "hn-algolia",
+                               "pages": pages, "posts": 0}
+        return 0
+    json.dump(kept, open(HN, "w"), indent=1)
+    newest_age_min = round((datetime.now(timezone.utc) - datetime.fromisoformat(
+        kept[0]["published_at"].replace("Z", "+00:00"))).total_seconds() / 60, 1)
+    st["hn_last_fetch"] = {"ok": 1, "errors": 0, "source": "hn-algolia",
+                           "pages": pages, "posts": len(kept),
+                           "newest_age_min": newest_age_min}
+    return len(kept)
+
+
 def main():
     hours = LOOKBACK_H
     if "--hours" in sys.argv:
@@ -587,6 +724,7 @@ def main():
     st = load_state()
     new_ids = ingest_rss(st, hours)
     reddit_n, reddit_event_ids = ingest_reddit(st)
+    hn_n = ingest_hn(st)
     save_state(st)
     # append to any unconsumed queue (merge may have failed between runs)
     prev = json.load(open(QUEUE)) if os.path.exists(QUEUE) else {"events": []}
@@ -596,7 +734,7 @@ def main():
     json.dump(queue, open(QUEUE, "w"), indent=1)
     fetch = st.get("rss_last_fetch", {})
     print(f"rss new events: {len(new_ids)} | reddit posts: {reddit_n} "
-          f"(+{len(reddit_event_ids)} promoted) | feeds: "
+          f"(+{len(reddit_event_ids)} promoted) | hn posts: {hn_n} | feeds: "
           f"{fetch.get('ok', '?')}/{fetch.get('ok', 0) + fetch.get('errors', 0)} ok "
           f"| queue: {len(merged_q)}")
 
