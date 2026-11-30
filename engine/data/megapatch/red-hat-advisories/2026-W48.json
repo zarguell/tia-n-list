@@ -379,7 +379,7 @@
   "current_release": "2026-11-29T23:59:59"
  },
  "collected_at": "2026-11-30T12:00:03Z",
- "updated_at": "2026-11-30T12:00:03Z",
+ "updated_at": "2026-11-30T12:03:57Z",
  "next": {
   "release": "2026-W49",
   "date": "2026-12-07",
@@ -41368,7 +41368,107 @@
   }
  ],
  "analysis": {
-  "source": "pending"
+  "headline": "Two KEV flaws, one regex engine: Red Hat's week is duplication, not diversity",
+  "summary": [
+   "The 1178 figure overstates breadth. Two thirds of it is the same handful of upstream flaws repackaged across 23 product families: one nginx HTTP/2/HTTP/3 use-after-free set appears in five families, one PHP session-handling cluster in four, one Ruby regex compiler bug in two scores. The genuinely new attack surface is narrow and concentrated in application runtimes that ship code, not in the operating system core: Ruby, PHP-FPM, RubyGems-adjacent CI/CD tooling, and the AI serving stacks (MLflow, litellm).",
+   "Only two items carry KEV status, and they directionally disagree with the rest of the corpus. CVE-2026-97229 is a Critical 9.8 integer overflow in Ruby's regex compiler with EPSS at 1.00 and automatable flagging, and it sits in the largest family (RHEL, 644 CVEs), so it is the single item that combines known exploitation, trivially reachable input, and maximum install base. CVE-2026-111497 (brotli out-of-bounds write, 8.1, KEV) is the second, shipped through OpenShift Service Mesh. Nothing else in the release has confirmed in-the-wild activity, and the 345 automatable flags are dominated by EPSS-inflated 8.x scores rather than demonstrated exploit chains."
+  ],
+  "themes": [
+   {
+    "title": "Ruby regex engine is the release's real risk centre",
+    "detail": "CVE-2026-97229 (9.8, KEV, EPSS 1.00) and CVE-2026-93577 share an identical 'integer overflow in regular expression compiler' description at different scores, with CVE-2026-89078 (double free in the regex parser) and CVE-2026-132825 (heap overflow in string case conversion) rounding out a cluster that all lands in interpreter internals reachable from untrusted input. Treat 97229 and 93577 as one remediation decision, not two.",
+    "cves": [
+     "CVE-2026-97229",
+     "CVE-2026-93577",
+     "CVE-2026-89078",
+     "CVE-2026-132825"
+    ]
+   },
+   {
+    "title": "One nginx fix, five product families",
+    "detail": "CVE-2026-123007, CVE-2026-123633, CVE-2026-123634, CVE-2026-113425 and CVE-2026-121810 are the same HTTP/2 and HTTP/3 worker/resolver use-after-free family, each scored separately for OpenShift Dev Spaces, Quay and Update Infrastructure. Their high triage ranks reflect EPSS proximity to 1.00, not five independent discoveries. CVE-2026-119618 extends the protocol-parsing theme into httpd's mod_http2.",
+    "cves": [
+     "CVE-2026-123007",
+     "CVE-2026-123633",
+     "CVE-2026-123634",
+     "CVE-2026-113425",
+     "CVE-2026-121810",
+     "CVE-2026-119618"
+    ]
+   },
+   {
+    "title": "PHP session and serializer handling is a repeat RCE source",
+    "detail": "CVE-2026-129289 (FPM request smuggling via unread body), CVE-2026-126714, CVE-2026-115560, CVE-2026-129496 and CVE-2026-129481 all involve session file or serializer state that an attacker can influence, and four of the five are mapped to OpenShift Dev Spaces rather than to a PHP host. The pattern is a partially written or mismatched session record becoming executable state.",
+    "cves": [
+     "CVE-2026-129289",
+     "CVE-2026-126714",
+     "CVE-2026-115560",
+     "CVE-2026-129496",
+     "CVE-2026-129481"
+    ]
+   },
+   {
+    "title": "Unauthenticated RCE in the AI serving stack",
+    "detail": "CVE-2026-116692 (MLflow, 9.8, third-party scorer deserialization, EPSS 0.91) and CVE-2026-37004 (litellm, CVSS 10.0, SSTI to OS command execution) are pre-auth remote code execution in components that AI teams expose internally on the assumption of a trusted network. AI Inference Server contributes 203 CVEs and OpenShift AI 30, second only to RHEL; this is the least mature patching surface in the release.",
+    "cves": [
+     "CVE-2026-116692",
+     "CVE-2026-37004"
+    ]
+   },
+   {
+    "title": "Kernel, JDK and Go crypto hold the credential-adjacent bugs",
+    "detail": "CVE-2026-99362 (nfsd out-of-bounds write via crafted SEQUENCE compounds, pre-auth root), CVE-2026-89972 (nvme error path), CVE-2026-72251 (nf_nat_sip stale pointer), plus CVE-2026-114938 (OpenJDK memory corruption on AVX-512 VBMI hosts) and Go's knownhosts revocation bypass CVE-2026-42508 and agent key-restriction bypass CVE-2026-39832. These are lower EPSS but higher blast radius per host; the Go pair undermines trust decisions rather than code execution.",
+    "cves": [
+     "CVE-2026-99362",
+     "CVE-2026-89972",
+     "CVE-2026-72251",
+     "CVE-2026-114938",
+     "CVE-2026-42508",
+     "CVE-2026-39832"
+    ]
+   }
+  ],
+  "data_vs_prose": "The feed contradicts itself in three places an editor should not paper over: it reports 0 exploited and 0 disclosed CVE while flagging 2 KEV, so 'exploited' here appears to mean a newsroom-confirmed event, not vendor-known exploitation; it reports remote_unauth as 0 while ranking multiple 9.8 network-reachable RCEs (Ruby, MLflow, mod_http2) at the top, so that field is unusable as written; and epss_ge_10 (20) is lower than epss_ge_50 (164), which is arithmetically impossible and means at least one of the two thresholds is mislabelled. with_kb is 0 across 1178 CVEs, so nothing here maps to a Red Hat errata ID and every row needs manual advisory lookup before an admin can act. 'Exploit Intelligence' at 61 is an intelligence feed, not a product, and should not be summed with platform families. Conversely, the headline set tracks topics rather than identities: the record filed under CVE-2026-97229 describes Ivanti CVE-2026-104935, the one under CVE-2026-118028 describes Tomcat CVE-2026-133325, and the one under CVE-2026-89078 describes GitLab, so media coverage counts (85) measure clustering willingness, not per-CVE scrutiny. The prose does surface things the counts bury: the '2shell' ",
+  "watchlist": [
+   {
+    "cve": "CVE-2026-97229",
+    "why": "The only KEV item that is also 9.8, EPSS 1.00, automatable, and inside the 644-CVE RHEL family. Patch first, regardless of what the triage table says about the rest."
+   },
+   {
+    "cve": "CVE-2026-111497",
+    "why": "Second KEV. Brotli decoder OOB write shipped through OpenShift Service Mesh at 8.1; easy to deprioritise on severity alone and wrong to."
+   },
+   {
+    "cve": "CVE-2026-116692",
+    "why": "Unauthenticated RCE on MLflow at 9.8 with EPSS 0.91 and no KEV flag yet. Expect the flag to lag the exploit, not lead it."
+   },
+   {
+    "cve": "CVE-2026-37004",
+    "why": "litellm SSTI to arbitrary OS command at CVSS 10.0, filed under Exploit Intelligence rather than a product family, so it risks falling out of per-product patch rollups."
+   },
+   {
+    "cve": "CVE-2026-99362",
+    "why": "Pre-auth root via nfsd compound requests. Narrower exposure than the web-tier bugs but the highest consequence per affected host."
+   },
+   {
+    "cve": "CVE-2026-110879",
+    "why": "jackson-databind PolymorphicTypeValidator bypass via generic type arguments, described as an incomplete fix for a prior CVE. Re-verify previously applied mitigations rather than assuming they hold."
+   },
+   {
+    "cve": "CVE-2026-136156",
+    "why": "Valkey arbitrary code execution via integer truncation in cluster mode, in Hardened Images. Base-image consumers inherit this without ever selecting Valkey."
+   },
+   {
+    "cve": "CVE-2026-126714",
+    "why": "Partially overwritten PHP session files to RCE, 8.1 at EPSS 0.99, hosted in OpenShift Dev Spaces. Dev environments are typically outside managed patch cadence."
+   }
+  ],
+  "patch_note": "Start with Red Hat Enterprise Linux: it holds 644 of 1178 CVEs and both the Ruby regex KEV cluster (CVE-2026-97229, CVE-2026-93577) and the nfsd and kernel networking items; the ruby package is the single highest-value update in the release. Next, OpenShift Service Mesh for the brotli KEV, then Hardened Images and the container base layers (valkey, tomcat, gpgme) because consumers inherit them silently. Then the Dev Spaces, Quay and Update Infrastructure nginx and PHP sets as one coordinated runtime refresh rather than five separate change tickets. Treat AI Inference Server and OpenShift AI as their own track with their own owner: MLflow and litellm need egress restriction or authentication in front of them until patched, since no vendor override exists for those. Because with_kb is zero, map each of the above to actual Red Hat errata manually before scheduling maintenance windows.",
+  "source": "agent",
+  "kev_snapshot": [
+   "CVE-2026-111497",
+   "CVE-2026-97229"
+  ]
  },
  "backfilled": false,
  "tracking": {
