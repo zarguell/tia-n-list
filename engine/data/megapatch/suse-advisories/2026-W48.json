@@ -109,7 +109,7 @@
   "current_release": "2026-11-29T23:59:59"
  },
  "collected_at": "2026-11-30T12:11:24Z",
- "updated_at": "2026-11-30T12:11:24Z",
+ "updated_at": "2026-11-30T12:21:24Z",
  "next": {
   "release": "2026-W49",
   "date": "2026-12-07",
@@ -29978,7 +29978,109 @@
   }
  ],
  "analysis": {
-  "source": "pending"
+  "headline": "Two known-exploited rendering flaws outrank the PHP and NGINX RCE clusters",
+  "summary": [
+   "Severity is not the story here; exploitability is. Of 852 CVEs, 300 are rated critical, but only two carry KEV status and the release records no known-exploited entries beyond those, while 120 are automatable and 98 sit at EPSS >=50%. The practical priority is the rendering stack (libwebp/webkit2gtk3, 263 scoped CVEs plus 31 standalone webkit2gtk3) because that is where both KEVs land, not the loudest 9.8s in PHP and NGINX.",
+   "The high end of the triage list is dominated by PHP 9.8s and an eight-CVE NGINX HTTP/2 cluster, most of which are automatable but unexploited and heavily covered by us already. The under-covered risk is elsewhere: openjdk 25 and 21 (98 CVEs combined, one at EPSS 1.00) and the Multi-Linux Manager/Salt management plane (four advisory families, roughly 244 CVEs) have almost no newsroom coverage, and management-plane compromise is a force multiplier on any SUSE estate."
+  ],
+  "themes": [
+   {
+    "title": "Both KEVs live in the rendering stack",
+    "detail": "libwebp and webkit2gtk3 carry CVE-2026-3909 (KEV, 8.8) and CVE-2025-6558 (KEV, only 5.7 but EPSS 0.80); the same families also re-ship 2025- and 2024-era CVEs, which is backport lag rather than new research. Any image or HTML rendering path, including headless and embedded uses, is the real exposure surface.",
+    "cves": [
+     "CVE-2026-3909",
+     "CVE-2025-6558",
+     "CVE-2025-26416",
+     "CVE-2024-43091"
+    ]
+   },
+   {
+    "title": "PHP 9.8s are the automatable core",
+    "detail": "php8 contributes 17 scoped CVEs, several at CVSS 9.8 with EPSS 0.96-1.00 and automatable flags; this is the largest concentration of trivially scoreable, remotely reachable criticals in the release. Headlines already cover most of them, so the marginal value now is patch verification, not analysis.",
+    "cves": [
+     "CVE-2026-129289",
+     "CVE-2026-126714",
+     "CVE-2026-129182",
+     "CVE-2026-115560",
+     "CVE-2026-129474",
+     "CVE-2026-129481",
+     "CVE-2026-129496"
+    ]
+   },
+   {
+    "title": "The NGINX '2shell' cluster is media-amplified, not KEV",
+    "detail": "Eight nginx CVEs at 8.1, one at 7.5, all critical or important and mostly EPSS 0.97-0.99, with automatable flags on two. Six of our stories attach to a single integer-underflow narrative; none of these is KEV, so the cluster is a patch-cadence problem for HTTP/2 terminators, not an incident.",
+    "cves": [
+     "CVE-2026-123007",
+     "CVE-2026-123633",
+     "CVE-2026-123634",
+     "CVE-2026-113425",
+     "CVE-2026-121810",
+     "CVE-2026-118899"
+    ]
+   },
+   {
+    "title": "Management plane is the quiet, high-leverage target",
+    "detail": "Multi-Linux Manager Server 5.1.6 (109), Client Tools and Salt Bundle (76), Client Tools 5.2.2 (48) and Server 5.2.2 (11) total roughly 244 CVEs with no press coverage. CVE-2025-4330 in the Salt bundle is automatable at 8.2 -- patching managed nodes without first patching the controller inverts the trust model.",
+    "cves": [
+     "CVE-2025-4330",
+     "CVE-2026-15308"
+    ]
+   },
+   {
+    "title": "Runtime and service daemons: Java leads, databases follow",
+    "detail": "openjdk 25 (50) and 21 (48) together exceed either browser family in raw volume, with CVE-2026-114938 at EPSS 1.00 rated only Important. MariaDB (34), BIND (11), krb5 (17) and Grafana (11) add exploitable-but-not-KEV daemons, plus GPU driver stacks (80, listed twice) that are operationally disruptive but not exploitation-driven.",
+    "cves": [
+     "CVE-2026-114938",
+     "CVE-2026-92262",
+     "CVE-2026-97380",
+     "CVE-2026-94300",
+     "CVE-2026-112314",
+     "CVE-2026-39821"
+    ]
+   }
+  ],
+  "data_vs_prose": "The record says exploited: 0 while two CVEs carry KEV and our headlines call CVE-2026-3909 an actively exploited zero-day -- either the exploited counter is unpopulated or KEV ingestion is not wired to it, so treat 'exploited' as missing, not zero. Two aggregates are internally inconsistent: epss_ge_10 (16) cannot be smaller than epss_ge_50 (98), and family counts sum well past 852 because advisory families overlap (libwebp/webkit2gtk3 263 vs webkit2gtk3 31; nvidia listed twice at 80), so per-family numbers are advisory-scoped, not CVE-unique. with_kb: 0 is a schema artifact -- SUSE ships package advisories, not KBs -- so any 'no patches available' reading is wrong. Our COPY also diverges from the data: CVE-2026-92262 is headlined at CVSS 9.9 but scoped at 8.8, and the CVE-2026-96889 story is a Cisco Secure Firewall piece attached to a librsvg fix. What headlines miss entirely is volume outside the '2shell' narrative: Java (98), Multi-Linux Manager (244) and the NVIDIA stacks (80) account for the bulk of the release with near-zero coverage, while 38 media mentions concentrate on about a dozen PHP and NGINX IDs.",
+  "watchlist": [
+   {
+    "cve": "CVE-2026-3909",
+    "why": "Only high-severity KEV in the release (8.8, libwebp/webkit2gtk3); confirmed exploited in the wild and reachable through ordinary image rendering."
+   },
+   {
+    "cve": "CVE-2025-6558",
+    "why": "Second KEV at 5.7 CVSS but EPSS 0.80 -- the clearest case in this batch where severity scoring understates real risk."
+   },
+   {
+    "cve": "CVE-2026-129289",
+    "why": "PHP 9.8 with EPSS 0.99 and automatable; trivial to weaponize once a public PoC exists, and PHP exposure is usually internet-facing."
+   },
+   {
+    "cve": "CVE-2026-123007",
+    "why": "Anchor of the NGINX HTTP/2 cluster at 8.1, automatable, EPSS 0.99; judge the other seven nginx CVEs by whether this one is patched."
+   },
+   {
+    "cve": "CVE-2026-118899",
+    "why": "nginx at 7.5 but automatable with EPSS 0.91 -- lower score, higher automation payoff than several 8.1 siblings."
+   },
+   {
+    "cve": "CVE-2026-114938",
+    "why": "openjdk 21 at only Important but EPSS 1.00; Java runtimes are rarely patched on the same cadence as the OS and have no newsroom coverage."
+   },
+   {
+    "cve": "CVE-2025-4330",
+    "why": "Salt Bundle / Multi-Linux Manager Client Tools, 8.2 and automatable; controller-level compromise propagates to every managed node."
+   },
+   {
+    "cve": "CVE-2026-92262",
+    "why": "MariaDB 8.8 (headlined as 9.9) with EPSS 0.74; reconcile the score discrepancy before publishing follow-ups, and it matters for any exposed database tier."
+   }
+  ],
+  "patch_note": "First: libwebp and webkit2gtk3 (both KEVs, plus embedded/headless consumers and container base images that bundle libwebp). Second: php8 and nginx, in that order -- automatable 9.8s and EPSS 1.00 outrank the HTTP/2 cluster despite our coverage ratio. Third: java-25-openjdk and java-21-openjdk, since they are the largest unpatched-by-default surface and EPSS 1.00 on an Important rating. Fourth: the Multi-Linux Manager and Salt Bundle advisories, controller before managed nodes, so remediation does not ride an unpatched management channel. Fifth: mariadb, bind, krb5, grafana and ruby2.5 as standard daemon cadence. Last: the NVIDIA driver stacks (80 CVEs) and remaining leaf packages (openssl-1_0_0, libxml2, tomcat11, grub2) -- schedule them, but nothing in this release justifies emergency change windows there.",
+  "source": "agent",
+  "kev_snapshot": [
+   "CVE-2025-6558",
+   "CVE-2026-3909"
+  ]
  },
  "backfilled": false,
  "tracking": {
