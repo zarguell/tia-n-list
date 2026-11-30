@@ -1,0 +1,1 @@
+The libxls 1.6.4 release notes include "Validate font indices when generating CSS" among the fixes. The release was published on 2026-10-12 and provides the fixed release target containing the upstream font-index validation change in `src/xlstool.c`.
