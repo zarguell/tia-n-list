@@ -1,0 +1,1 @@
+StackFlag's coverage describes attacker-supplied operating-system commands reaching the D-Link switch web interface and lists both DMS-3130 and DXS-3130 version 1.20.P006 as affected. Its remediation note says the CVE record does not identify a fixed version and advises checking the vendor for a patch or disabling the affected web function.

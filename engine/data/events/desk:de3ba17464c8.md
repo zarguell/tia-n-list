@@ -1,0 +1,1 @@
+GitHub's advisory record assigns CVE-2026-137964 a CVSS 3.1 score of 9.8 for command injection in ToolJet versions before 3.21.96-LTS. It says shell metacharacters in a pull request title execute after merge with a cross-repository GITHUB_TOKEN, enabling unauthorized merges into enterprise repositories.

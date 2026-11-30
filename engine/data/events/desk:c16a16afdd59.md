@@ -1,0 +1,1 @@
+GitHub's advisory record assigns CVE-2026-137536 a CVSS 3.1 score of 9.8 for the ToolJet SSO email-based account-linking bypass before 3.21.94-beta. It describes unauthenticated attackers submitting a trusted-issuer token carrying a victim's unverified email to obtain the victim's session, including an admin session.
