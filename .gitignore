@@ -4,7 +4,14 @@ __pycache__/
 /engine/data/digest-candidates.json
 # derived event-store read cache (engine/store.py; rebuilt when any event file changes)
 /engine/data/.events-cache.sqlite3
-/engine/data/.events-cache.sqlite3.tmp
+
+# atomic-write temp files (store.write_json, archive._write, sigma cache). They
+# are transient by design, but a crashed/interrupted write leaves one behind and
+# the hourly publish's repo-wide `git add -A` then commits it; the next rewrite
+# os.replace()s it away, so git reports a tracked deletion and cronman's
+# tia-agent guard restores it + records agent-deleted-tracked-data every hour
+# (2026-11-30: stories/qualcomm-security-advisory-av26-1164.json.tmp).
+/engine/data/**/*.tmp
 # generated static site (built by .github/workflows/site-deploy.yml)
 /index.html
 /style.css
