@@ -1,0 +1,1 @@
+Nature reported that AI-generated algorithms could be about to break public-key cryptography, summarizing the rumors of breakthroughs at frontier AI labs. The piece framed the potential impact on deployed cryptosystems. No concrete company announcement had confirmed such work at publication time.

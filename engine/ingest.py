@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Tia Storyline — hourly ingest: native RSS polling + reddit RSS.
+"""Tia Storyline — hourly ingest: native RSS polling + reddit (Arctic Shift)
++ Hacker News.
+
+Hacker News is a SIGNAL-ONLY community source (owner decision 2026-11-30):
+stories are written to data/hn.json for score.hot_score's URL match and are
+never promoted to events.
 
 Leaf A (docs/vps-migration.md): miniflux replaced by a stdlib poller over
 engine/feeds/cyber.opml (the curated cyber feed list). Dedup = bounded seen-ring of
@@ -7,6 +12,15 @@ content-hashed feed+guid + a one-time cutover timestamp (the miniflux backlog
 is never re-ingested). Event ids: rss:<sha1>. The two ex-crawler hosts
 (bleepingcomputer, securityweek) still get best-effort full-article text;
 the remaining feeds consume RSS content as-is — exactly what miniflux stored.
+
+Reddit is read through the Arctic Shift archive (no OAuth: the owner will not
+register an app, and Reddit's own .rss endpoints are gone — 2026-11-30 probe:
+r/cybersecurity .rss 404, r/netsec .rss 429, hot.json/api/old.reddit 403, all
+15 redlib mirrors dead or JS-challenged, rss-bridge 500, PullPush 48 days
+frozen). Arctic Shift is a THIRD-PARTY archive, so durability is never assumed:
+a failed call, or a sub whose newest post is older than REDDIT_STALE_H, is
+degraded input — the cached snapshot for that sub is kept and nothing is
+written stale or empty.
 
 Watermark/dedup lives in engine/data/state.json (rss_seen ring, rss_cutover_ts,
 seen_reddit). New events are written to data/events/ (md + json) and their ids
@@ -21,7 +35,7 @@ import os
 import re
 import sys
 import time
-import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -38,32 +52,36 @@ REDDIT = os.path.join(DATA, "reddit.json")
 # Reddit is a FULL source now, not just a hot-score signal: posts with an
 # outbound article link are promoted to events (queued for merge clustering
 # like miniflux entries); link-less posts stay signal-only.
-REDDIT_FEEDS = (
-    ("cybersecurity", "https://www.reddit.com/r/cybersecurity/.rss"),
-    ("netsec", "https://www.reddit.com/r/netsec/.rss"),
-)
+REDDIT_SUBS = ("cybersecurity", "netsec")
+# Arctic Shift archive (owner decision 2026-11-30): the only viable non-OAuth
+# route from a 9-candidate probe. Measured 2026-11-30: JSON in 1.5-1.8 s,
+# limit=100 works, ~60 req/min limiter, newest post minutes old.
+ARCTIC_URL = ("https://arctic-shift.photon-reddit.com/api/posts/search"
+              "?subreddit={sub}&limit={limit}")
+REDDIT_LIMIT = 100
+REDDIT_STALE_H = 6.0        # a sub whose newest post is older than this is
+                            # degraded: the archive went quiet, so the cached
+                            # snapshot is the better input (never publish
+                            # a stale or empty file over a good one).
+REDDIT_INTER_FEED_S = 2.0   # the 60 s RSS gap is gone (that was Reddit's
+                            # limiter); Arctic Shift only needs a small gap
+                            # between the two subs.
 UA = "tia-storyline/1.0"
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.IGNORECASE)
 LOOKBACK_H = 48
 REDDIT_WINDOW = 500
-# Reddit rate-limits back-to-back requests from one client: r/netsec (the
-# second feed) failed with HTTP 429 on 36/36 hourly runs (2026-10-31 audit
-# Issue 3) while r/cybersecurity succeeded. Polite spacing between feeds plus
-# one exponential-backoff retry on 429 keeps the second feed alive; a
-# persistent limit degrades that feed only, never the run.
-REDDIT_RETRIES = 3          # initial attempt + 2 retries
-REDDIT_BACKOFF_S = 30.0     # linear: 30s, 60s
-REDDIT_INTER_FEED_S = 60.0  # Reddit's limit is time-based: a 2s gap (and
-                            # even 15s) still 429'd the second feed while a
-                            # 60s gap fetched both clean (2026-10-31 probes).
-                            # The hourly cadence absorbs the extra minute.
-# Reddit serves 429 to the descriptive feed UA from datacenter IPs even
-# spaced out (2026-10-31 14:00 run: r/netsec retried 3x and still 429'd,
-# while the same URL answered 200 to a browser UA). The UA, not the rate
-# limit, is the wall; use a mainstream browser string for reddit only.
-REDDIT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-             "AppleWebKit/537.36 (KHTML, like Gecko) "
-             "Chrome/126.0.0.0 Safari/537.36")
+# Hacker News community signal (owner decision 2026-11-30, fb5609a07032): a
+# second, INDEPENDENT community source at EQUAL weight to reddit while the
+# reddit route is rebuilt. Signal-only by design — HN submissions never become
+# events and no score weight is added here: score.hot_score's existing URL
+# match already gives a matched story the flat +0.4 a reddit post earns.
+HN = os.path.join(DATA, "hn.json")
+HN_API = "https://hn.algolia.com/api/v1/search_by_date"
+HN_PER_PAGE = 1000
+HN_PAGES = 5                # page=0..4, stop early on a short page
+HN_LOOKBACK_H = 24          # per run
+HN_WINDOW_H = 72            # rolling file window
+HN_CAP = 2000               # newest entries kept in hn.json
 
 SCRIPT_RANGES = [("ko", re.compile(r"[\uAC00-\uD7AF]")), ("ja", re.compile(r"[\u3040-\u30FF]")),
                  ("zh", re.compile(r"[\u4E00-\u9FFF]")), ("ru", re.compile(r"[\u0400-\u04FF]")),
@@ -410,74 +428,117 @@ def ingest_rss(st, hours):
 
 
 
-def _fetch_reddit(url, sub):
-    """GET one subreddit RSS with polite spacing and 429 backoff.
+def fetch_arctic(sub, limit=REDDIT_LIMIT, timeout=30):
+    """GET one subreddit's newest posts from the Arctic Shift archive.
 
-    Raises the last error after the retry budget is spent; the caller treats
-    a dead feed as degraded input, not a run failure. Only 429 is retried —
-    a 403/404 or a DNS failure will not improve by waiting.
+    Third-party Reddit mirror: keyless JSON, ~60 req/min. Raises on any
+    HTTP/JSON error — the caller treats that as degraded input (cached
+    snapshot kept), never as a run failure. Tests inject this function.
     """
-    last = None
-    for attempt in range(REDDIT_RETRIES):
-        if attempt:
-            time.sleep(REDDIT_BACKOFF_S * attempt)
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": REDDIT_UA})
-            return urllib.request.urlopen(req, timeout=30).read()
-        except urllib.error.HTTPError as e:
-            last = e
-            if e.code != 429:
-                break
-        except Exception as e:  # noqa: BLE001 — network/DNS/timeout
-            last = e
-            break
-    raise last
+    req = urllib.request.Request(ARCTIC_URL.format(sub=sub, limit=limit),
+                                 headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _reddit_iso(post):
+    """created_utc (epoch seconds) -> ISO-Z; None when unusable."""
+    try:
+        ts = float(post.get("created_utc"))
+    except (TypeError, ValueError):
+        return None
+    return datetime.fromtimestamp(ts, timezone.utc).isoformat().replace(
+        "+00:00", "Z")
+
+
+def _reddit_article_url(post):
+    """Outbound article link for a post, or None for signal-only posts.
+
+    Mapping rule (owner decision 2026-11-30): prefer url_overridden_by_dest
+    (the outbound target of a link post); fall back to url only for non-self
+    posts whose url is not Reddit itself — a self post's url is its own
+    permalink, which must never be minted as an event (today's behaviour).
+    """
+    dest = (post.get("url_overridden_by_dest") or "").strip()
+    if dest:
+        return dest
+    url = (post.get("url") or "").strip()
+    if not url or post.get("is_self"):
+        return None
+    if "reddit.com" in url or "redd.it" in url:
+        return None
+    return url
 
 
 def ingest_reddit(st):
-    """Fetch all reddit feeds; write data/reddit.json (signal layer) AND
-    promote link-posts to events (queued for merge like miniflux entries).
-    Returns (post_count, new_event_ids)."""
+    """Fetch the newest r/cybersecurity + r/netsec posts from the Arctic
+    Shift archive; write data/reddit.json (signal layer) AND promote
+    link-posts to events (queued for merge like RSS entries).
+    Returns (post_count, new_event_ids).
+
+    FAIL SAFE: a failed call, a malformed payload or a sub whose newest post
+    is older than REDDIT_STALE_H marks that sub degraded — cached posts for
+    it are re-published (no duplicate events: they are already in the
+    seen-ring), and an empty result never overwrites the existing file.
+    """
     posts = []          # signal layer (reddit.json shape)
     new_ids = []        # promoted event ids for the merge queue
-    ns = {"a": "http://www.w3.org/2005/Atom"}
     seen_set = set(st.get("seen_reddit", []))
     seen_list = st.get("seen_reddit", [])
     seen_urls = set()
     fetch_errors = 0
     failed_subs = set()
-    # Degraded mode: a rate-limited feed must not blank half the signal
-    # layer. Re-publish the last successful posts for that sub; they are
-    # already in the seen-ring, so no duplicate events are minted.
+    live_posts = 0      # posts from subs that answered fresh this run
+    newest_h = None     # youngest post age across the subs that answered
     try:
         cached = json.load(open(REDDIT)) if os.path.exists(REDDIT) else []
+        if not isinstance(cached, list):
+            cached = []
     except (OSError, ValueError):
         cached = []
-    for idx, (sub, feed) in enumerate(REDDIT_FEEDS):
+    now = datetime.now(timezone.utc)
+    for idx, sub in enumerate(REDDIT_SUBS):
         if idx:
             time.sleep(REDDIT_INTER_FEED_S)
         try:
-            root = ET.fromstring(_fetch_reddit(feed, sub))
-        except Exception as e:
+            payload = fetch_arctic(sub)
+            items = payload.get("data") if isinstance(payload, dict) else payload
+            if not isinstance(items, list) or not items:
+                raise ValueError("no posts in response")
+            ages = []
+            for p in items:
+                iso = _reddit_iso(p)
+                if iso:
+                    ages.append((now - datetime.fromisoformat(
+                        iso.replace("Z", "+00:00"))).total_seconds() / 3600)
+            if not ages:
+                raise ValueError("no usable created_utc in response")
+            sub_newest_h = min(ages)
+            if sub_newest_h > REDDIT_STALE_H:
+                raise ValueError(
+                    f"newest post is {sub_newest_h:.1f}h old "
+                    f"(> {REDDIT_STALE_H:.0f}h) — archive looks stalled")
+        except Exception as e:  # noqa: BLE001 — network/HTTP/JSON/stale
             fetch_errors += 1
             failed_subs.add(sub)
-            print(f"reddit RSS DEGRADED ({sub}): {e} — serving cached signal "
-                  f"for this sub (retried {REDDIT_RETRIES - 1}x)",
-                  file=sys.stderr)
+            print(f"reddit DEGRADED ({sub}): {e} — serving cached signal "
+                  f"for this sub, file left untouched", file=sys.stderr)
             continue
-        for e in root.findall("a:entry", ns):
-            title = (e.findtext("a:title", default="", namespaces=ns) or "").strip()
-            pid = (e.findtext("a:id", default="", namespaces=ns) or "").strip()
-            content = e.findtext("a:content", default="", namespaces=ns) or ""
-            links = [l for l in re.findall(r'href="([^"]+)"', content)
-                     if "reddit.com" not in l]
-            key = pid or (links[0] if links else title[:40])
-            if key in seen_set:
+        newest_h = sub_newest_h if newest_h is None else min(
+            newest_h, sub_newest_h)
+        for post in items:
+            pid = (post.get("name") or "").strip()
+            if not pid and post.get("id"):
+                pid = "t3_" + str(post["id"]).strip()
+            title = (post.get("title") or "").strip()
+            article_url = _reddit_article_url(post)
+            key = pid or (article_url or title[:40])
+            if not key or key in seen_set:
                 continue
             seen_set.add(key)
             seen_list.append(key)
-            pub = e.findtext("a:published", default="", namespaces=ns)
-            article_url = links[0] if links else None
+            live_posts += 1
+            pub = _reddit_iso(post)
             # one event per article per run — two subs posting the same
             # link must not double-count
             if article_url and article_url.lower() in seen_urls:
@@ -488,7 +549,7 @@ def ingest_reddit(st):
                 seen_urls.add(article_url.lower())
             posts.append({"id": pid, "title": title, "sub": sub,
                           "article_url": article_url,
-                          "published_at": norm_dt(pub) if pub else None})
+                          "published_at": pub})
             # ── promotion: link-posts become events ──
             if not article_url or article_url_dupe:
                 continue
@@ -496,14 +557,14 @@ def ingest_reddit(st):
                                  pid or article_url)[:40]
             if not eid[3:]:
                 continue
-            body = strip_html(content, max_chars=800)
+            body = strip_html(post.get("selftext") or "", max_chars=800)
             ev = {"id": eid,
                   "title": clean_title(title) or title[:140],
                   "kind": "pending",
                   "source": domain_of(article_url),
                   "url": article_url,
-                  "published_at": norm_dt(pub) if pub
-                  else datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                  "published_at": pub
+                  if pub else datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                   "cves": sorted({c.upper() for c in CVE_RE.findall(
                       title + " " + body)}),
                   "lang": detect_lang(title + " " + body)}
@@ -519,13 +580,141 @@ def ingest_reddit(st):
         seen_set = set(seen_list)
     if failed_subs and cached:
         for p in cached:
-            if p.get("sub") in failed_subs:
+            if isinstance(p, dict) and p.get("sub") in failed_subs:
                 posts.append(p)
     st["seen_reddit"] = seen_list
-    st["reddit_last_fetch"] = {"ok": len(REDDIT_FEEDS) - fetch_errors,
-                                "errors": fetch_errors}
-    json.dump(posts, open(REDDIT, "w"), indent=1)
+    st["reddit_last_fetch"] = {
+        "ok": len(REDDIT_SUBS) - fetch_errors,
+        "errors": fetch_errors,
+        "source": "arctic-shift",
+        "newest_age_min": None if newest_h is None else round(newest_h * 60, 1),
+    }
+    # Never blank or stale-out the signal layer. A run where every sub
+    # degraded re-publishes cached posts internally but must not rewrite the
+    # file (that would push a stale snapshot forward or blank it when there
+    # is no cache); an empty result leaves the existing file alone.
+    if live_posts:
+        json.dump(posts, open(REDDIT, "w"), indent=1)
     return len(posts), new_ids
+
+
+def fetch_hn(page=0, lookback_h=HN_LOOKBACK_H, timeout=30):
+    """GET one page of HN stories from Algolia (keyless, no auth).
+
+    Raises on any HTTP/JSON error — the caller keeps the previous hn.json
+    rather than blanking the signal layer. Tests inject this function.
+    """
+    cutoff = int(time.time() - lookback_h * 3600)
+    query = urllib.parse.urlencode({
+        "tags": "story",
+        "hitsPerPage": HN_PER_PAGE,
+        "page": page,
+        "numericFilters": f"created_at_i>{cutoff}",
+    })
+    req = urllib.request.Request(f"{HN_API}?{query}",
+                                 headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _hn_iso(hit):
+    """created_at_i (epoch seconds) -> ISO-Z; None when unusable."""
+    try:
+        ts = float(hit.get("created_at_i"))
+    except (TypeError, ValueError):
+        return None
+    return datetime.fromtimestamp(ts, timezone.utc).isoformat().replace(
+        "+00:00", "Z")
+
+
+def ingest_hn(st):
+    """Hacker News community signal -> data/hn.json (SIGNAL-ONLY).
+
+    Owner decision 2026-11-30 (fb5609a07032): HN is a second community source
+    at EQUAL weight to reddit — submissions are never promoted to events and
+    no weight is added here; score.hot_score's existing article_url match
+    supplies the same flat +0.4. Only stories with an external url are kept
+    (text/self posts carry no matchable target). The file is trimmed to the
+    newest HN_CAP entries inside a rolling HN_WINDOW_H window so it cannot
+    grow unbounded.
+
+    Degraded behaviour mirrors reddit: a fetch error keeps the previous
+    hn.json untouched and prints a DEGRADED line; an empty result is never
+    written over a good file. Returns the number of posts published.
+    """
+    fetched = []
+    pages = 0
+    try:
+        for page in range(HN_PAGES):
+            payload = fetch_hn(page)
+            pages += 1
+            hits = payload.get("hits") if isinstance(payload, dict) else payload
+            if not isinstance(hits, list):
+                raise ValueError("malformed hits payload")
+            fetched.extend(hits)
+            if len(hits) < HN_PER_PAGE:
+                break
+    except Exception as e:  # noqa: BLE001 — network/HTTP/JSON
+        print(f"hn DEGRADED: {e} — keeping the previous hn.json signal",
+              file=sys.stderr)
+        st["hn_last_fetch"] = {"ok": 0, "errors": 1, "source": "hn-algolia",
+                               "pages": pages}
+        return 0
+
+    fresh = {}
+    for hit in fetched:
+        url = (hit.get("url") or "").strip()
+        if not url:
+            continue            # text/self post — nothing to match on
+        oid = str(hit.get("objectID") or "").strip()
+        iso = _hn_iso(hit)
+        if not oid or not iso:
+            continue
+        fresh[f"hn:{oid}"] = {
+            "id": f"hn:{oid}",
+            "title": (hit.get("title") or "").strip(),
+            "article_url": url,
+            "points": hit.get("points"),
+            "comments": hit.get("num_comments"),
+            "published_at": iso,
+            "source": "hn",
+        }
+
+    # rolling window over new + already-published entries (each run only
+    # fetches HN_LOOKBACK_H, the file keeps HN_WINDOW_H)
+    posts = dict(fresh)
+    try:
+        with open(HN) as f:
+            for p in json.load(f):
+                if isinstance(p, dict) and p.get("id") and p.get("published_at"):
+                    posts.setdefault(p["id"], p)
+    except (OSError, ValueError):
+        pass
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=HN_WINDOW_H)
+    kept = []
+    for p in posts.values():
+        try:
+            when = datetime.fromisoformat(
+                str(p["published_at"]).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if when >= cutoff:
+            kept.append(p)
+    kept.sort(key=lambda p: p["published_at"], reverse=True)
+    kept = kept[:HN_CAP]
+    if not kept:
+        print(f"hn DEGRADED: no stories inside the {HN_WINDOW_H}h window — "
+              f"keeping the previous hn.json signal", file=sys.stderr)
+        st["hn_last_fetch"] = {"ok": 0, "errors": 1, "source": "hn-algolia",
+                               "pages": pages, "posts": 0}
+        return 0
+    json.dump(kept, open(HN, "w"), indent=1)
+    newest_age_min = round((datetime.now(timezone.utc) - datetime.fromisoformat(
+        kept[0]["published_at"].replace("Z", "+00:00"))).total_seconds() / 60, 1)
+    st["hn_last_fetch"] = {"ok": 1, "errors": 0, "source": "hn-algolia",
+                           "pages": pages, "posts": len(kept),
+                           "newest_age_min": newest_age_min}
+    return len(kept)
 
 
 def main():
@@ -535,6 +724,7 @@ def main():
     st = load_state()
     new_ids = ingest_rss(st, hours)
     reddit_n, reddit_event_ids = ingest_reddit(st)
+    hn_n = ingest_hn(st)
     save_state(st)
     # append to any unconsumed queue (merge may have failed between runs)
     prev = json.load(open(QUEUE)) if os.path.exists(QUEUE) else {"events": []}
@@ -544,7 +734,7 @@ def main():
     json.dump(queue, open(QUEUE, "w"), indent=1)
     fetch = st.get("rss_last_fetch", {})
     print(f"rss new events: {len(new_ids)} | reddit posts: {reddit_n} "
-          f"(+{len(reddit_event_ids)} promoted) | feeds: "
+          f"(+{len(reddit_event_ids)} promoted) | hn posts: {hn_n} | feeds: "
           f"{fetch.get('ok', '?')}/{fetch.get('ok', 0) + fetch.get('errors', 0)} ok "
           f"| queue: {len(merged_q)}")
 

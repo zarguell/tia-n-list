@@ -399,6 +399,58 @@ def test_rd_stub_does_not_set_the_feed_baseline():
     fx.close()
 
 
+def test_not_coverable_marker_matches_missing_analysis():
+    """2026-11-30 audit Issue 3 + Rec 3 (owner decision d3a40fb6c5d1 option
+    'mark-not'): every row the analysis gate will not ship stays on the slate
+    but is tagged `not_coverable: true`; rows WITH an analysis are not."""
+    fx = Fixture()
+    fx.digest("2026-08-13", [])
+    fx.story("has-analysis",
+             [fx.event("e1", "2026-08-14T09:00:00Z", "Fresh with analysis")],
+             score=5.5, analysis_at="2026-08-14T10:00:00Z")
+    fx.story("no-analysis",
+             [fx.event("e2", "2026-08-14T09:30:00Z", "Fresh without analysis")],
+             score=5.5)
+    rows, _ = fx.compute()
+    assert rows["has-analysis"]["has_analysis"] is True
+    assert rows["has-analysis"]["not_coverable"] is False
+    assert rows["no-analysis"]["has_analysis"] is False
+    assert rows["no-analysis"]["not_coverable"] is True, \
+        "the marker is written for exactly the has_analysis:false rows"
+    # the marker rides the row into the JSON payload sections verbatim
+    assert all(r["not_coverable"] is False
+               for r in rows.values() if r["has_analysis"])
+    fx.close()
+
+
+def test_override_budget_excludes_not_coverable_rows():
+    """The digest agent gets one verdict slot per COVERABLE slate entry: a
+    story with no shipped analysis is excluded from the override budget (it
+    would otherwise cost the agent a demote override for a judgement the gate
+    already made)."""
+    fx = Fixture()
+    fx.digest("2026-08-13", [])
+    fx.story("coverable",
+             [fx.event("e1", "2026-08-14T09:00:00Z", "Fresh, analysed")],
+             score=5.5, analysis_at="2026-08-14T10:00:00Z")
+    fx.story("not-coverable",
+             [fx.event("e2", "2026-08-14T09:30:00Z", "Fresh, unanalysed")],
+             score=5.5)
+    rows, _ = fx.compute()
+    rows = list(rows.values())
+    slate = {r["slug"] for r in rows if r["evolved"]}
+    assert slate == {"coverable", "not-coverable"}, slate
+    budget = dc.override_budget(rows, slate)
+    assert budget["slate"] == 2, budget
+    assert budget["coverable"] == 1, budget
+    assert budget["not_coverable"] == 1, budget
+    assert budget["not_coverable_slugs"] == ["not-coverable"], budget
+    assert "not-coverable" not in {
+        r["slug"] for r in rows if not r["not_coverable"]}, \
+        "the budget counts exclude every not-coverable row"
+    fx.close()
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]

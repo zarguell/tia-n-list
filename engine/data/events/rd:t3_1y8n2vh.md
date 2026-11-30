@@ -1,0 +1,3 @@
+I released a paper on my browser fuzzing and pwning research from 2024: [https://github.com/a-kemeklis/browser-fuzzing-2024/blob/main/researchpaper.pdf](https://github.com/a-kemeklis/browser-fuzzing-2024/blob/main/researchpaper.pdf) Apparently, it could still be considered relevant! [https://www.mozilla.org/en-US/security/advisories/mfsa2026-126/#CVE-2026-124952](https://www.mozilla.org/en-US/security/advisories/mfsa2026-126/#CVE-2026-124952) Any recommendations? Anyone interested in a collaboration? I may release everything open source, if it would help secure browsers and there is interest!
+
+via reddit r/netsec: My Browser Security Research

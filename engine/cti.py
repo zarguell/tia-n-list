@@ -13,6 +13,7 @@ Coverage states:
 import glob
 import json
 import os
+from urllib.parse import urlsplit
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
 CTI_DIR = os.path.join(ENGINE, "data", "cti")
@@ -51,7 +52,44 @@ def validate_records(records):
                     "updated_at"):
             if key not in r:
                 errs.append(f"cti {sid}: missing key {key}")
+        for u in r.get("references", []):
+            state = reference_state(u)
+            if state == "bare":
+                errs.append(f"cti {sid}: reference is a bare domain with no article "
+                            f"path (a site root is not a citation): {u}")
+            elif state == "truncated":
+                errs.append(f"cti {sid}: reference slug is truncated mid-slug: {u}")
+            elif state == "invalid":
+                errs.append(f"cti {sid}: reference is not a URL string: {u!r}")
     return errs
+
+
+# A `references` entry is a CITATION: it has to resolve to an article, not to an
+# outlet's front page. 2026-11-01 audit Issue 3 / Rec 2: 551 of 3,051 entries
+# were bare domains and two were truncated mid-slug, which is why the
+# ref-liveness sweep read "130 dead / 132 walled" on records that looked
+# well-cited. States:
+#   ok         - at least one path segment longer than a bare "/"
+#   bare       - site root ("", "/", query/fragment only)
+#   truncated  - the last path segment stops mid-slug (".../brevo-")
+#   invalid    - not a string / unparseable
+# A trailing "/" after a real segment is NOT truncation: SecurityWeek,
+# ThreatFox and friends publish canonical article paths that way
+# ("https://threatfox.abuse.ch/ioc/1973657/"), so only a path with NO segment
+# at all counts as bare.
+def reference_state(url):
+    if not isinstance(url, str) or not url.strip():
+        return "invalid"
+    try:
+        path = urlsplit(url.strip()).path
+    except ValueError:
+        return "invalid"
+    segs = [s for s in path.split("/") if s]
+    if not segs:
+        return "bare"
+    if segs[-1].endswith(("-", "_")):
+        return "truncated"
+    return "ok"
 
 
 def confidence(record, card):

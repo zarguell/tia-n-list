@@ -22,7 +22,7 @@ EXACT schema (keys in this order):
 Rules:
 - ATT&CK techniques MUST come from `engine/data/attack/techniques.json` (field `techniques`, entries have `id`, `tactic`, `name`). Copy id + tactic + name VERBATIM. 1–6 techniques the story actually describes; `[]` if none. NEVER invent a technique id.
 - `actors`/`malware`/`campaigns`/`victim_sectors`/`geography`: only what the story supports; empty arrays where nothing applies.
-- `references`: dedupe the event .json `url` fields.
+- `references`: dedupe the event .json `url` fields. Every entry must be a **resolvable article path**: a bare domain (`https://gbhackers.com`, `https://www.bleepingcomputer.com/`) and a slug truncated mid-word (`https://bleepingcomputer.com/news/security/brevo-`) are both rejected by the publish gate (`engine/cti.py` reference lint, surfaced as `CTI FAIL` by `engine/ssg.py --lint-only` and the full build). If the only URL you have for a case is a site root, cite the story's own event `url` instead, and if there is none leave `references` empty — never invent a URL. Repair helpers: `python3 engine/repair_cti_refs.py` (dry run) / `--apply`.
 - `updated_at`: today's UTC ISO timestamp (2026-08-14).
 - `detections`: set true only after you actually author + validate the corresponding rule (below).
 - For policy/legal stories with no attacker behavior (e.g. government memos), `attack: []` and empty malware/actors arrays are HONEST and correct.
