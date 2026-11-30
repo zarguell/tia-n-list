@@ -1,0 +1,5 @@
+Buda, a Latin American crypto exchange, disclosed that an attacker in November gained access to billing data belonging to 190,000 customers after guessing the password to its accounting platform. The unauthorized access occurred and was stopped on Nov. 19, with the disclosure published Thursday. The exposed data was billing information rather than wallet balances or trading credentials.
+
+The incident is notable for its low-sophistication entry vector: a guessed password on an accounting platform, not an exploit or supply-chain compromise, was enough to reach a six-figure customer dataset. That points to weak authentication and monitoring on back-office systems that hold personal and billing records but sit outside the exchange's trading core.
+
+What to watch: whether Buda confirms the full scope of the 190,000 records, whether affected customers face follow-on phishing or SIM-swap attempts, and whether the exchange discloses any changes to password policy, MFA, or monitoring on accounting systems. The gap between the Nov. 19 intrusion and the Thursday disclosure is also worth tracking for regulatory reporting implications.
