@@ -1,0 +1,3 @@
+SANS ISC's Backdoored PHP Obfuscator report says reader Patrick Scholing of DNSBunker.org found a backdoor in obfuscator[.]tools, a web-based PHP obfuscator. The service does more than hide source code. That makes its output unsafe to deploy without review and turns a code-protection tool into a potential supply-chain problem for applications that passed PHP through it.
+
+The available reporting does not name affected customer sites, a backdoor payload or an intrusion timeline. Developers who used the service should compare submitted and returned code, rebuild from trusted source where possible and hunt deployed applications for unexplained behavior. Watch for SANS or DNSBunker follow-up with indicators, service attribution and evidence of downstream compromise.
