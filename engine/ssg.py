@@ -1069,6 +1069,11 @@ def run_prose_gate(cards_by_id, today=None, log=print):
     analyses that would newly fail, so the backlog is measurable before the
     stage flips to "hard" and files start being quarantined."""
     import prose_lint
+    # Digest-linked set (2026-11-30 owner decision 813337214ed0): a page a
+    # published digest already links must keep a Desk analysis even when the
+    # only complaint is the depth floor — the rescue ships the longest
+    # rejected attempt instead of leaving a Timeline-only card.
+    digest_linked = prose_lint.digest_linked_slugs(DIGESTS_DIR)
     probe = {}
     for cid in sorted(cards_by_id):
         card = cards_by_id[cid] or {}
@@ -1092,7 +1097,8 @@ def run_prose_gate(cards_by_id, today=None, log=print):
                                         "title": card.get("title", ""),
                                         "score": card.get("score", 0),
                                         "source_text": source_text},
-                                       log=log)
+                                       log=log,
+                                       digest_linked=cid in digest_linked)
     if prose_lint.SPECIFICITY_STAGE != "hard":
         # Decision e732e816ab3e, stage 1: "emit the new rule as a WARN over
         # the whole store and report the count of shipped analyses that

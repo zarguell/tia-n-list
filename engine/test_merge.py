@@ -545,6 +545,49 @@ with tempfile.TemporaryDirectory() as td:
     check("no-record pair is a no-op",
           str(merge.absorb_cti_on_merge({}, "x", "y", cti_dir=cd)), "None")
 
+# --- emit_needs retry floor (2026-11-30 owner decision 813337214ed0) --------
+# Option (b): a story the analysis gate already rejected is re-queued with the
+# floor stated explicitly (900 chars / three paragraphs), and a shorter
+# second attempt is refused by the depth-floor rescue (prose_lint keeps the
+# longest attempt).
+with tempfile.TemporaryDirectory() as td:
+    merge.NEEDS = os.path.join(td, "needs-analysis.json")
+    merge.ANALYSIS_DIR = os.path.join(td, "analysis")
+    rejects = os.path.join(merge.ANALYSIS_DIR, ".rejects")
+    os.makedirs(rejects)
+    open(os.path.join(rejects, "retry-story-20261130T120000.md"), "w").write(
+        "Analyst note based on event content. Watch for updates.")
+    saved_events = merge.events
+    merge.events = {"ev:1": {"id": "ev:1",
+                              "published_at": "2099-01-01T00:00:00Z"}}
+    retried = {"id": "retry-story", "score": 6.0,
+               "events": [{"event_id": "ev:1"}]}
+    fresh = {"id": "fresh-story", "score": 6.0,
+             "events": [{"event_id": "ev:1"}]}
+    n = merge.emit_needs({"retry-story": retried, "fresh-story": fresh})
+    payload = json.load(open(merge.NEEDS))
+    merge.events = saved_events
+    check("both hot stories queued on genuine new material", n, 2)
+    floor = payload.get("retry_floor") or {}
+    check("re-queued story carries the retry floor",
+          json.dumps(floor.get("slugs")), json.dumps(["retry-story"]))
+    check("retry instruction states 900 characters and three paragraphs",
+          ("900" in (floor.get("instruction") or "")
+           and "three paragraphs" in (floor.get("instruction") or "")), True)
+    check("a first-attempt story is not given a retry instruction",
+          "fresh-story" in (floor.get("slugs") or []), False)
+
+# --- no retry floor key when nothing is being retried -----------------------
+with tempfile.TemporaryDirectory() as td:
+    merge.NEEDS = os.path.join(td, "needs-analysis.json")
+    merge.ANALYSIS_DIR = os.path.join(td, "analysis")
+    os.makedirs(merge.ANALYSIS_DIR)
+    n = merge.emit_needs({"one-shot": {"id": "one-shot", "score": 6.0,
+                                       "events": []}})
+    payload = json.load(open(merge.NEEDS))
+    check("no retry_floor key on a clean queue",
+          (n, "retry_floor" in payload), (1, False))
+
 print()
 if failures:
     print(f"FAILED: {len(failures)}: {failures}")

@@ -314,16 +314,81 @@ with tempfile.TemporaryDirectory() as td:
 
     # significance-aware depth floor: the same thin body is a hard violation
     # for a score-6.0 story and a legitimate short note for a cold one.
+    # 2026-11-30 owner decision 813337214ed0 (option "both"): a depth-only
+    # rejection on a significant story now SHIPS the longest attempt instead
+    # of leaving the page analysis-less; the floor itself is unchanged.
     open(os.path.join(analysis_dir, "thin-significant.md"), "w").write(thin)
     json.dump({"id": "thin-significant", "score": 6.0},
               open(os.path.join(stories_dir, "thin-significant.json"), "w"))
     v = prose_lint.quarantine_analysis(
         stories_dir, analysis_dir,
         {"id": "thin-significant", "score": 6.0}, log=log.append)
-    check("thin analysis of a significant story is quarantined",
-          any("significant story" in m for m in v)
+    st = json.load(open(os.path.join(stories_dir, "thin-significant.json")))
+    check("depth-only rejection on a significant story still reports the floor",
+          any("significant story" in m for m in v))
+    check("depth-only rejection keeps the longest attempt as a shipped analysis",
+          os.path.exists(os.path.join(analysis_dir, "thin-significant.md"))
+          and open(os.path.join(analysis_dir,
+                                "thin-significant.md")).read() == thin
+          and (st.get("analysis") or {}).get("depth_floor_waived") is True)
+    # the rescued text is not re-quarantined every run (the marker waives the
+    # depth class only; no reject churn)
+    prior_rejects = len([n for n in os.listdir(rejects)
+                         if n.startswith("thin-significant")])
+    log.clear()
+    v = prose_lint.quarantine_analysis(
+        stories_dir, analysis_dir,
+        {"id": "thin-significant", "score": 6.0}, log=log.append)
+    check("rescued depth-floor analysis is kept on the next pass (no churn)",
+          v == [] and len([n for n in os.listdir(rejects)
+                          if n.startswith("thin-significant")])
+          == prior_rejects)
+    # a shorter second attempt is REFUSED: the longer rejected attempt wins
+    shorter = thin[:250]
+    open(os.path.join(analysis_dir, "thin-significant.md"), "w").write(shorter)
+    json.dump({"id": "thin-significant", "score": 6.0},
+              open(os.path.join(stories_dir, "thin-significant.json"), "w"))
+    v = prose_lint.quarantine_analysis(
+        stories_dir, analysis_dir,
+        {"id": "thin-significant", "score": 6.0}, log=log.append)
+    check("a shorter second attempt is refused; the longer attempt wins",
+          v != [] and open(os.path.join(analysis_dir,
+                                       "thin-significant.md")).read() == thin)
+    # digest-linked story: the reader-visible half. digest_linked_slugs is
+    # what ssg passes in, so a story a published digest already links keeps a
+    # Desk analysis when the only complaint is the depth floor.
+    os.makedirs(os.path.join(td, "digests"), exist_ok=True)
+    open(os.path.join(td, "digests", "2026-11-30.md"), "w").write(
+        "[the WP Rocket flaw](stories/thin-digest/) is patched. See ")
+    json.dump({"date": "2026-11-30", "stories": ["json-linked"],
+               "overrides": [{"slug": "override-linked", "action": "promote"}]},
+              open(os.path.join(td, "digests", "2026-11-30.json"), "w"))
+    links = prose_lint.digest_linked_slugs(os.path.join(td, "digests"))
+    check("digest_linked_slugs reads md links, json stories and overrides",
+          {"thin-digest", "json-linked", "override-linked"} <= links)
+    open(os.path.join(analysis_dir, "thin-digest.md"), "w").write(thin)
+    json.dump({"id": "thin-digest", "score": 6.0},
+              open(os.path.join(stories_dir, "thin-digest.json"), "w"))
+    v = prose_lint.quarantine_analysis(
+        stories_dir, analysis_dir, {"id": "thin-digest", "score": 6.0},
+        log=log.append, digest_linked="thin-digest" in links)
+    check("digest-linked story keeps its analysis at the depth-floor score",
+          v != [] and os.path.exists(os.path.join(analysis_dir,
+                                                 "thin-digest.md")))
+    # another hard class on a digest-linked story still quarantines: the
+    # rescue is depth-only, never a waiver for banned strings / structure
+    open(os.path.join(analysis_dir, "emdash-digest.md"), "w").write(
+        thin.replace("October 13", "October\u201413"))
+    json.dump({"id": "emdash-digest", "score": 6.0},
+              open(os.path.join(stories_dir, "emdash-digest.json"), "w"))
+    v = prose_lint.quarantine_analysis(
+        stories_dir, analysis_dir, {"id": "emdash-digest", "score": 6.0},
+        log=log.append, digest_linked=True)
+    check("a non-depth rejection on a digest-linked story still quarantines",
+          os.path.exists(os.path.join(rejects, "emdash-digest.capped"))
+          is False
           and not os.path.exists(os.path.join(analysis_dir,
-                                              "thin-significant.md")))
+                                              "emdash-digest.md")))
     open(os.path.join(analysis_dir, "thin-low.md"), "w").write(thin)
     json.dump({"id": "thin-low", "score": 1.0},
               open(os.path.join(stories_dir, "thin-low.json"), "w"))
