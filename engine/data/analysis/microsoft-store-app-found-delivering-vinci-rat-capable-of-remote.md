@@ -1,0 +1,5 @@
+Cybersecurity researchers disclosed an attack in which a threat actor used a Microsoft Store application to deliver the Vinci RAT remote access trojan. According to eSentire, the intrusion starts with a redirect to a bogus site for a sniping tool at snipp.codes-team[.]com, from where a Microsoft-signed installer named Snipping-Tool.exe is delivered.
+
+The use of a Microsoft-signed installer and a trusted distribution channel makes the payload harder for users and defenses to spot, since the binary carries a valid signature and masquerades as a legitimate tool. Once installed, Vinci RAT grants the attacker remote control over the compromised system.
+
+Defenders should treat unexpected Microsoft Store installs of snipping tools with suspicion, block the snipp.codes-team[.]com domain, and hunt for the Snipping-Tool.exe installer and associated Vinci RAT artifacts on endpoints. Users who installed the tool should remove it and reset credentials.

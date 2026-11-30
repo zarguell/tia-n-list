@@ -1,0 +1,5 @@
+Jagex, the British developer behind RuneScape and Old School RuneScape, confirmed that attackers breached its systems and accessed player data. The exposed data includes email addresses, authenticator token information, and hashed passwords that could be cracked depending on the hashing algorithm and salting. Jagex found no evidence that game information, payment details, or other sensitive data were exposed.
+
+After detecting the unauthorized access, Jagex took login servers offline as a precaution and reset all authentication tokens, bringing login servers back online afterward and restoring game access. Players were warned to change passwords and reinstate multi-factor authentication.
+
+RuneScape and Old School RuneScape have millions of players, so the breach carries broad account-takeover risk even without payment data exposure. Players should change passwords, re-enable MFA, and watch for phishing that leverages the leaked email addresses. Jagex's token reset limits immediate abuse but does not remove the risk of cracked password hashes.
