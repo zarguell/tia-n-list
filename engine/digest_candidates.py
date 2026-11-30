@@ -47,6 +47,16 @@ CATCH-UP flag: hot stories whose newest development is >= CATCHUP_DAYS old
 have nothing new for today and must not be headlined as if they do (e.g. a
 "winsock added to the KEV" headline three days after CISA listed it).
 
+BENCH / WILDCARD STATUS (2026-11-30 owner decision 9ae5d6e1c5e2): the PROMOTE
+POOL is the primary below-gate selection mechanism. The wildcard BENCH is kept
+dormant with its two entries (apache-tomcat-cve-2026-133325,
+switzerland-confirms-ai-assisted-...), and a wildcard drought is EXPECTED
+rather than a defect — the ledger's 20 wildcards in September, 8 in October
+and 1 in November reflect that shift, not a broken mechanism. Keep the bench
+dormant: do not widen the builder, do not refresh stale `last_covered` values
+to make it look active, and never fabricate entries. Scoring and digest
+ranking are unchanged.
+
 Coverage history is read from data/digests/*.json `stories` arrays (new-format
 digests starting 2026-08-12) UNION `stories/<slug>/` links in the .md
 sidecars (backlog-era digests predate the stories array). Merged-away shells
@@ -79,6 +89,13 @@ COVERAGE_WINDOW = 3  # a story covered within the last N digests counts as cover
 RECAP_DAYS = 2       # an event about a KEV add published >= N days after the add is a recap, not a development
 CATCHUP_DAYS = 2     # newest genuine development >= N days before the digest date -> CATCH-UP (nothing new)
 BENCH_MAX = 12         # wildcard discovery slate cap
+# BENCH: DORMANT BY OWNER DECISION (2026-11-30, decision 9ae5d6e1c5e2).
+# The promote pool is now the PRIMARY below-gate selection mechanism; the
+# bench is kept, dormant, with its two entries, and a wildcard drought is
+# EXPECTED rather than a defect. Do not refresh stale `last_covered` values
+# to make it look active and never fabricate entries to repopulate it — if it
+# stays empty, it stays empty. Scoring and digest ranking are untouched. See
+# build_bench's docstring.
 BENCH_SCORE_FLOOR = 1.0  # below this a non-slate story is noise, not a near-miss
 NEAR_GATE = 0.7         # fraction of ANALYSIS_GATE that counts as a near-miss on the bench
 UNCOVERED_NEVER_MAX = 10  # top-N never-covered stories (by score) on the uncovered slate regardless of hot
@@ -389,7 +406,16 @@ def build_bench(rows, slate, stories, events, demote_streaks=None):
     scores. Stories with an active repeat-demote streak are excluded — they
     were already adjudicated as stale and must not re-consume the slot (the
     audit's 8-slugs-4-to-6-demotes class). Ranked by flag count then score,
-    capped at BENCH_MAX."""
+    capped at BENCH_MAX.
+
+    DORMANT BY OWNER DECISION (2026-11-30, decision 9ae5d6e1c5e2): the
+    PROMOTE POOL (build_promote_pool) is now the primary below-gate selection
+    mechanism, and the bench is deliberately kept dormant with its two
+    entries. The wildcard channel ran 20 times in September, 8 in October and
+    once in November; that drought is EXPECTED, not a defect, and future
+    audits should not re-report it as a trend. If the bench keeps being
+    refreshed with stale `last_covered` values, stop refreshing it rather
+    than fabricating entries. Scoring and digest ranking are unchanged."""
     streaks = demote_streaks or {}
     out = []
     for r in rows:
@@ -541,6 +567,11 @@ def main():
           f"(burst >=5 sources, cve-rich >=3 CVEs, regional = non-EN origin, near-gate score). "
           f"Repeat-demoted stale stories are excluded. Wildcard picks may also come from "
           f"anywhere in the store.")
+    # 2026-11-30 owner decision 9ae5d6e1c5e2: the bench is dormant on purpose.
+    print("  DORMANT BY OWNER DECISION (2026-11-30): the PROMOTE POOL is the "
+          "primary below-gate selection path; a wildcard drought is expected, "
+          "not a defect. Never fabricate entries or refresh stale last_covered "
+          "values to repopulate this section.")
     for b in bench:
         cov = b["last_covered"] or "never"
         print(f"  {b['score']:4.1f} [{','.join(b['flags']):<24}] cov={cov:<10} "
