@@ -1,0 +1,1 @@
+CloudSEK researchers uncovered Godfather Tech, an Android fraud toolkit sold on Telegram and built largely on the Flying Eagle RAT codebase, with overlay screens for 182 banks across 56 countries and territories and 38 crypto and payment platforms. The toolkit supports remote phone takeover and uses AI-assisted financial profiling to prioritize victims with the most money.
