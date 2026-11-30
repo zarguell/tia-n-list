@@ -1,0 +1,1 @@
+pCloud confirmed a hack of its password manager after suspicious login alerts. Because a password manager breach can cascade into account takeovers across services, users should treat stored credentials as potentially exposed. Watch for forced resets, MFA rollout changes, and any disclosure of which vault data was readable.

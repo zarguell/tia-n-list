@@ -1,0 +1,1 @@
+Researchers found UltraMob, a commercial surveillance tool from Italian firm Robco, distributed through Apple's App Store for about six months. The case highlights gaps in app review for dual-use surveillance tooling. Watch for takedowns, affected app identifiers, and victim notification.

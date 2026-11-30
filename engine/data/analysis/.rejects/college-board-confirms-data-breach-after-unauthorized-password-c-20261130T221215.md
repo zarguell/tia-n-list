@@ -1,0 +1,1 @@
+College Board confirmed a data breach after unauthorized password changes affected students. The incident exposed account access rather than just static data. Watch for guidance on password resets and any downstream misuse of college application data.

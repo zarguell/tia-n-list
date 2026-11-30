@@ -1,0 +1,1 @@
+Anthropic delayed pretraining on its next frontier model by at least six weeks to harden weight security. The move signals that frontier model weights are treated as high-value targets requiring additional protection. Watch for details on the specific hardening controls and whether other labs follow suit.

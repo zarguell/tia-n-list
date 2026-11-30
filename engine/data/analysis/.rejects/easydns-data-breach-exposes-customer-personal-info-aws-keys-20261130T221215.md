@@ -1,0 +1,1 @@
+easyDNS disclosed a breach affecting roughly 100,000 customers, with attackers reaching customer information and AWS keys. The exposure of cloud credentials elevates this beyond a routine PII leak because stolen keys can enable downstream infrastructure compromise. Watch for credential rotation guidance and any signs of follow-on abuse of hosted zones or customer accounts.

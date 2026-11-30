@@ -1,0 +1,1 @@
+A North Korea-linked actor dubbed PolinRider poisoned over 7,600 GitHub repositories to spread malware. The scale of repository compromise makes this a supply-chain concern for developers who clone or depend on affected projects. Review dependency and repository integrity, and watch for follow-up advisories naming specific repos.
