@@ -55,6 +55,14 @@ resolve to their canonical story so a digest never links a redirect.
 Output: the brief on stdout (what the digest agent reads), machine-readable
 JSON at data/digest-candidates.json (gitignored).
 
+NOT-COVERABLE (2026-11-30 audit Issue 3 + Rec 3, owner decision
+d3a40fb6c5d1 option 'mark-not'): every row whose analysis the gate has not
+shipped carries `not_coverable: true`. Those rows stay on the slate and in the
+JSON (visibility for the audit and the owner), but they are excluded from the
+OVERRIDE BUDGET printed in the brief — the analysis gate already made that
+judgement, so the digest agent must not spend an override slot dismissing
+them again.
+
 Usage: python3 digest_candidates.py [--date YYYY-MM-DD] [--kev-data DIR]
 """
 import argparse
@@ -312,6 +320,13 @@ def build_rows(stories, events, kev_map, coverage, canonical, since, recent_cuto
             "catchup": catchup,
             "kev_added": kev_added.isoformat() if kev_added else None,
             "has_analysis": an_at is not None,
+            # MARK-NOT-COVERABLE (2026-11-30 audit Issue 3 + Rec 3, owner
+            # decision d3a40fb6c5d1 option 'mark-not'): the analysis gate has
+            # already decided this story cannot ship with a Desk analysis, so
+            # the digest agent must not spend an override slot dismissing it.
+            # The row stays on the slate (visibility) but is excluded from the
+            # override budget.
+            "not_coverable": an_at is None,
             "analysis_at": an_at.strftime("%Y-%m-%d") if an_at else None,
             "last_covered": last_covered,
             "covered_recently": covered_recently,
@@ -341,6 +356,28 @@ def select_uncovered(by_score):
     return [r for r in by_score
             if (r["hot"] and not r["covered_recently"])
             or r["slug"] in never_slugs]
+
+
+def override_budget(rows, slate):
+    """The digest agent's override budget: one verdict slot per COVERABLE
+    slate entry (2026-11-30 audit Issue 3 + Rec 3, owner decision
+    d3a40fb6c5d1 option 'mark-not').
+
+    30 of the 51 evolved stories in one slate carried has_analysis: false — a
+    judgement the analysis gate had ALREADY made — and each one cost the
+    digest agent an override slot to dismiss it (91 of the 113 all-time 'no
+    analysis' demotes fell in November alone). The rows stay on the slate and
+    in the JSON (`not_coverable: true`) so the audit can still see them, but
+    they do not count against the budget the agent is given. Pure: rows in,
+    counts out."""
+    slate_rows = [r for r in rows if r["slug"] in slate]
+    not_coverable = [r for r in slate_rows if r.get("not_coverable")]
+    return {
+        "slate": len(slate_rows),
+        "coverable": len(slate_rows) - len(not_coverable),
+        "not_coverable": len(not_coverable),
+        "not_coverable_slugs": sorted(r["slug"] for r in not_coverable),
+    }
 
 
 def load_demote_streaks(digests_dir=DIGESTS_DIR):
@@ -484,9 +521,12 @@ def main():
     streaks = load_demote_streaks()
     bench = build_bench(rows, slate, stories, events, demote_streaks=streaks)
     promote_pool = build_promote_pool(rows, slate, demote_streaks=streaks)
+    budget = override_budget(rows, slate)
 
     def flag(r):
         parts = []
+        if r.get("not_coverable"):
+            parts.append("NOT-COVERABLE")
         if r["catchup"]:
             parts.append("CATCH-UP")
         if r["stale_days"] is not None and r["stale_days"] >= 1:
@@ -527,6 +567,13 @@ def main():
     for r in uncovered:
         print(" " + fmt(r) + flag(r) + f" — {r['title'][:70]}")
 
+    print(f"\nOVERRIDE BUDGET: {budget['coverable']} coverable slate verdict "
+          f"slot(s); {budget['not_coverable']} NOT-COVERABLE row(s) excluded "
+          f"(the analysis gate has already decided they cannot ship a Desk "
+          f"analysis — do not spend an override dismissing them)")
+    if budget["not_coverable_slugs"]:
+        print("  not coverable: " + ", ".join(budget["not_coverable_slugs"]))
+
     print(f"\nPROMOTE POOL ({len(promote_pool)}) — slate stories BELOW the {ANALYSIS_GATE} "
           f"gate with a genuine new development and no recent demote streak. "
           f"The proxy under-ranks these; if the development is significant, "
@@ -558,6 +605,7 @@ def main():
         "uncovered": uncovered,
         "promote_pool": promote_pool,
         "bench": bench,
+        "override_budget": budget,
     }
     with open(OUT_JSON, "w") as fh:
         json.dump(payload, fh, indent=1)
