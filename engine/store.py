@@ -162,7 +162,8 @@ def load_events(use_cache=True):
 
 
 def load_social_posts():
-    """Reddit + X signal posts, combined (data/reddit.json + data/x.json).
+    """Reddit + X + Mastodon + Hacker News signal posts, combined
+    (data/reddit.json + data/x.json + data/masto.json + data/hn.json).
 
     The load-bearing field is article_url: score.hot_score matches it
     against story event URLs for pickup signal. Social posts never create
@@ -170,7 +171,7 @@ def load_social_posts():
     malformed entries are skipped so one bad record can't blind the score.
     """
     posts = []
-    for name in ("reddit.json", "x.json", "masto.json"):
+    for name in ("reddit.json", "x.json", "masto.json", "hn.json"):
         try:
             with open(os.path.join(DATA, name)) as f:
                 for entry in json.load(f):
