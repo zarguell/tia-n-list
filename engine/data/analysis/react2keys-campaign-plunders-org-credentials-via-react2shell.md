@@ -1,0 +1,3 @@
+An attacker automated exploitation of the critical React2Shell Next.js flaw, harvesting tens of thousands of credentials from cloud, AI, and CI/CD systems across more than 400 organizations. The campaign, dubbed React2Keys, turns a single unauthenticated RCE into mass credential theft at scale.
+
+Defenders should patch Next.js immediately, rotate any credentials reachable from affected hosts, and hunt for post-exploitation access to secret stores and CI/CD pipelines.
