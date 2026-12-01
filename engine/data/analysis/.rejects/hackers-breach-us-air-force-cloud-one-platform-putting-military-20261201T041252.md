@@ -1,0 +1,5 @@
+Hackers breached the US Air Force Cloud One platform, exposing sensitive tactical, personnel and logistics data, Reuters reported via three sources familiar with the matter. The intrusion was discovered within the past month during a system upgrade. Cloud One is the Air Force's flagship cloud computing platform, so the blast radius spans a broad set of military workloads rather than a single application.
+
+The incident matters because a compromise of a shared government cloud platform can ripple across dependent systems and partner agencies. Attribution and scope remain unclear from public reporting, and officials have not confirmed whether data was exfiltrated.
+
+Watch for an official Air Force or Pentagon statement, scope of affected tenants, and whether CISA issues an advisory or KEV entry tied to the intrusion vector.
