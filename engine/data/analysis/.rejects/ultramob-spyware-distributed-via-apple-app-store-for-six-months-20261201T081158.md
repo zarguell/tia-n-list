@@ -1,0 +1,5 @@
+Researchers discovered spyware called UltraMob hiding inside an app on Apple's App Store for roughly six months before removal. The app masqueraded as a benign utility while secretly exfiltrating user data, illustrating how malicious code can pass App Store review and reach a large installed base.
+
+The incident raises questions about the effectiveness of Apple's review process for third-party apps and the trust users place in store-distributed software. Organizations should treat mobile app provenance as part of their attack surface and monitor for anomalous data collection from installed apps.
+
+Affected users should remove the identified app and rotate credentials that may have been exposed. Apple has not detailed how the spyware evaded review, so further technical disclosures from researchers are worth watching.

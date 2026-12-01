@@ -1,0 +1,5 @@
+College Board confirmed a data breach after students reported unexpected password changes on Thanksgiving. Threat actors gained access to account registration and financial aid application systems, including CSS Profile submissions, using AI-powered tools to discover a vulnerability in the professional account signup page.
+
+The breach potentially exposes student and financial aid applicant data at scale, given College Board's role in SAT, AP, and CSS Profile services. The organization attributes the attack to sophisticated AI tools recently used against other major institutions.
+
+Affected students should reset passwords and monitor financial aid accounts. College Board's investigation is ongoing, and the scope of accessed data remains to be determined. Institutions relying on CSS Profile should verify application integrity.

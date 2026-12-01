@@ -1,0 +1,5 @@
+German drugstore chain dm disclosed that customer data was exposed through a breach at Bazaarvoice, a third-party review platform it uses. Attackers accessed Bazaarvoice systems between October 15 and 22 and obtained customer information from dm's online store, including names and order-related details. No passwords or payment details were exposed, and dm's own systems were not attacked.
+
+The breach affects dm customers in multiple countries, with data exposure varying by region. In Germany only first names were exposed, while customers in Austria and the Czech Republic faced broader data exposure. The incident highlights third-party supply chain risk in retail.
+
+dm learned of the breach on November 28 and notified customers over the weekend. Customers should monitor for phishing that leverages the exposed names and order data, and retailers should audit third-party data processors.
