@@ -1,0 +1,1 @@
+TianoCore published a critical advisory for an out-of-bounds write in the EDK II PXE Base Code driver (NetworkPkg/UefiPxeBcDxe) tracked as CVE-2026-97631 and GHSA-99cj-7hg9-mp4m. The flaw allows an unauthenticated remote attacker to trigger a buffer overflow during PXE boot. The advisory lists the fixed version as not yet patched at publication time.

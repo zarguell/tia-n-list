@@ -1,0 +1,1 @@
+The Hacker News reported a critical 16-year-old flaw in EDK II that can let an attacker run code on a machine before its operating system loads. Exploitation occurs while a machine is PXE-booting over IPv4 or IPv6 via malicious ICMP error messages. The article notes fixes could take months to reach servers.
