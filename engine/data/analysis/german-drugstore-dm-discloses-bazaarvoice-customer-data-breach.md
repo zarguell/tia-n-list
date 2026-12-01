@@ -1,0 +1,5 @@
+German drugstore chain dm disclosed a data breach at Bazaarvoice, the third-party service it uses to manage product reviews. Attackers accessed Bazaarvoice systems between October 15 and 22, obtaining customer information tied to online orders. Exposed data varies per individual and may include personal details, though dm stated no account passwords or payment details were compromised. dm learned of the incident on November 28 and emphasized its own systems were not attacked.
+
+The breach affects customers across multiple countries, with scope differing by region: only first names for Germany, broader data for Austria and the Czech Republic. Because Bazaarvoice serves over 13,000 brands and retailers including Walmart and L'Oreal, the incident signals wider third-party supply-chain exposure beyond dm.
+
+Watch for Bazaarvoice's own incident report, the full list of affected clients, and whether regulators treat this as a processor breach under GDPR. Organizations using Bazaarvoice should verify whether their customer data was in the affected window.
