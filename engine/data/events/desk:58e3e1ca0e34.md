@@ -1,0 +1,1 @@
+cybersixt reported the dm Bazaarvoice breach as the first report on the incident, noting it affects dm customers across Germany and subsidiaries in other countries. The exposed data includes first names and, for Austria and the Czech Republic, additional fields; no passwords or payment details were exposed.
