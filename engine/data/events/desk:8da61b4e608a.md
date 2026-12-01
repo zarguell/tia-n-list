@@ -1,0 +1,1 @@
+Twenty-one cryptographers formed the Cryptography Incident Review Group (CIRG) to standardize disclosure of cryptanalytic advances as rumors swirled about an AI breakthrough in encryption. The group's first statement remained unpublished at the time of reporting.

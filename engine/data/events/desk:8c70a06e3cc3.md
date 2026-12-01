@@ -1,0 +1,1 @@
+The Guardian reported that Anthropic would announce a way to break encryption designed to be secure against future quantum computers, fueling speculation ahead of the formal research release. The report notes Anthropic's valuation and the broader context of AI-driven cryptanalysis concerns.
