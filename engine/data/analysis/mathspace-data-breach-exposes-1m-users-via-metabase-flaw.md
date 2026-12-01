@@ -1,0 +1,5 @@
+Education platform Mathspace disclosed a data breach affecting more than 1 million users, traced to a Metabase flaw tracked as CVE-2026-72898. The original reporting ties the incident to exploitation of that vulnerability as the entry point. For an education service holding student and school account data, a seven-figure user count makes this a significant notification event.
+
+The follow-up item clustered to this story is thin and off topic, describing Rhysida affiliate use of an AI assistant in attacks on schools and medical facilities rather than adding Mathspace detail. It shares the CVE tag but does not confirm anything new about the Mathspace intrusion itself. Readers should therefore treat the confirmed facts as the breach size and the Metabase vector, and nothing more.
+
+What to watch is the breach notification detail: what data classes were taken, how long the flaw was exposed, and whether Mathspace confirms the Metabase instance was internet facing and unpatched. Regulatory and school-customer fallout will turn on those specifics.

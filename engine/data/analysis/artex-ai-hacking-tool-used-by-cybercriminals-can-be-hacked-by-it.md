@@ -1,0 +1,5 @@
+ARTEX, an autonomous AI penetration testing tool that criminals have used this year against banks and other organizations, can be turned against its own operator. In controlled lab tests published late last week, two separate security teams planted code on the systems ARTEX was told to scan and got the tool to execute it. In the tested setup the planted code ran as root inside the tool's environment.
+
+The finding matters because offensive AI agents act on untrusted target content by design. A scanner that executes what it finds hands the defender, or the victim, a path back into the attacker's tooling. Criminal reliance on ARTEX therefore creates a counter opportunity for prepared targets, while legitimate operators face the same risk if they point the tool at hostile systems.
+
+What to watch is whether the vendors or researchers publish hardening for this class of prompt and content injection, and whether real operations show targets exploiting the flaw. For now the practical takeaway is to isolate AI pentest agents, limit their privileges, and treat scan targets as hostile input.
