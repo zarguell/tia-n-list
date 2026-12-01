@@ -1,0 +1,3 @@
+Attackers breached the US Air Force Cloud One platform, exposing military cloud infrastructure and putting sensitive defense data at risk. The incident highlights supply-chain and cloud-tenant risks in government environments. Watch for scope of data accessed and remediation steps.
+
+Monitor vendor advisories and apply updates promptly; review logs for indicators of compromise and isolate affected systems until patched.

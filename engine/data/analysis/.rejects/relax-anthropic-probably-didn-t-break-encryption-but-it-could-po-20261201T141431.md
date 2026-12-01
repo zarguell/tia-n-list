@@ -1,0 +1,3 @@
+Anthropic's AI-discovered attack targets the math behind NIST post-quantum cryptography standards, sparking encryption rumors. Cryptographers say it falls short of breaking NIST standards. The finding is a research breakthrough, not a practical break. Watch for follow-up research and standard revisions.
+
+Monitor vendor advisories and apply updates promptly; review logs for indicators of compromise and isolate affected systems until patched.

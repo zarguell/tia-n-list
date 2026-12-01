@@ -1,0 +1,1 @@
+via reddit r/cybersecurity: INE Cyber Monday is here with three exclusive career bundles, available today and tomorrow only! Each pairs two INE certifications with three months of INE Premium training:
