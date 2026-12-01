@@ -1,5 +1,3 @@
-Docker fixed a high-severity flaw in Docker Sandboxes, found by En, that let AI agents reach files outside their sandbox. The issue undermines the isolation guarantees that sandboxes are meant to provide for agentic workloads.
+Docker Sandboxes had a high-severity flaw, found by Endor Labs, that let AI agents reach files outside their sandbox. Docker has fixed the issue. The flaw undermines the isolation guarantee that Sandboxes provide for AI coding agents, potentially exposing host files and secrets to a compromised or malicious agent.
 
-Organizations running AI agents under Docker Sandboxes should update to the patched release and review whether agents accessed paths beyond their intended scope.
-
-Watch for a CVE assignment and further technical details on the escape mechanism.
+Users should update to the patched Docker release and review any agent workflows that ran before patching for signs of file access outside the sandbox. Watch for details on the CVE identifier, affected versions, and whether any exploitation occurred.

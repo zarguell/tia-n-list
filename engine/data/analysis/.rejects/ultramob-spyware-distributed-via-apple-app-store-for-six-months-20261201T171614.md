@@ -1,0 +1,3 @@
+UltraMob spyware hid in an apparently innocent application on Apple's App Store for six months, according to researchers. The app passed App Store review while carrying government-grade surveillance capabilities, exposing users who installed it to covert monitoring.
+
+The case raises questions about App Store vetting for apps that abuse legitimate permissions and the lag between distribution and detection. Users should remove the identified app and review granted permissions on their devices. Watch for Apple's response, any takedown details, and whether the spyware operator or affected user population is disclosed.
