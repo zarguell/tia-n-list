@@ -1,0 +1,5 @@
+JERA, Japan's largest power producer, disclosed unauthorized access to a company system detected on November 28, with a public notice on November 29 and a follow-up on November 30. Attackers exfiltrated more than 400 records; leaked data may include email addresses and business-partner information, while JERA says no credit card or personal financial transaction data was exposed. Power generation and electricity supply were not affected.
+
+No threat actor has claimed the intrusion and attribution remains unknown. The incident matters because JERA is a TEPCO/Chubu joint venture spanning fuel investment through plant operation, making it a high-value energy target even though this breach appears limited to business data rather than operational technology.
+
+Watch for whether JERA revises the scope of exfiltrated records, whether any criminal group later claims the data, and whether regulators or partners require disclosure beyond the company's notices.

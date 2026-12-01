@@ -1,0 +1,5 @@
+The USB2Shell flaw in the Linux kernel lets a crafted USB device execute commands as root on an unpatched machine the moment it is plugged in, before any login, drive mount, or user interaction. Drivesec demonstrated the issue and the kernel fix shipped in September; a public proof-of-concept followed, with CVE-2026-98232 (CVSS 8.4) affecting Linux 6.5 and later.
+
+The risk is physical-access or supply-chain scenarios rather than remote exploitation, but the lack of user interaction and root-level result make unattended endpoints, kiosks, and shared workstations attractive targets where devices can be inserted unnoticed.
+
+Prioritize kernel updates on exposed Linux systems, restrict USB device access via policy or udev rules, and monitor for anomalous root processes or device insertions on machines that cannot be patched immediately.
