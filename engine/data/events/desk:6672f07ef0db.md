@@ -1,0 +1,1 @@
+Dealroom News reported that Canada detected suspected AI-enabled cyberattacks against federal networks and warned some public services could go offline, ahead of the December 1 coverage. The report named the affected NEXCOL export permit system and cited unauthorized activity over recent weeks. It is among the earliest news coverage of the incident.

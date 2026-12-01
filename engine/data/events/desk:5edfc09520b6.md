@@ -1,0 +1,1 @@
+NBC News reported late on November 30 that the Canadian government said its digital networks were impacted by malicious cyber threat actors using AI-enabled tools, with some services possibly taken offline. Foreign Affairs Minister Anita Anand confirmed a breach discovered November 25 of the NEXCOL export permit system. This predates the December 1 Hacker News item.
