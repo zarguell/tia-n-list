@@ -1,0 +1,5 @@
+Google Authenticator version 5.2.2, released on the Apple App Store, crashes immediately on launch for iPhones running iOS 27 (versions 27.0, 27.2.1, and the 27.3 beta), locking users out of two-factor authentication codes. The app launches normally on iOS 26, and standard remediation steps such as reinstalling or launching offline do not resolve the issue; over 300 users reported it in Google support topics.
+
+The outage is a availability and access-control problem rather than a vulnerability: users lose the ability to generate 2FA codes needed to sign in to online accounts and corporate applications, with no alternative authentication method available to some. Business owners reported being unable to reach important business accounts and servers.
+
+Affected users should avoid upgrading to iOS 27 until Google ships a fix, and organizations should ensure backup 2FA methods (recovery codes, hardware keys, secondary authenticators) are in place. Google has not yet issued a patched build at the time of reporting.

@@ -1,0 +1,5 @@
+Researchers found government-grade spyware branded Ultramob hidden inside an innocent-looking app distributed through Apple's App Store for six months. The discovery indicates that a malicious application passed App Store review and remained available long enough to reach a broad user base.
+
+The case highlights gaps in mobile app vetting and the risk of supply-chain compromise through trusted distribution channels. Organizations relying on App Store provenance for mobile security should not treat store availability as a guarantee of safety.
+
+Users and enterprises should review installed apps against the named package, remove it where present, and reset credentials or sessions that may have been exposed during the six-month window. Apple and the researchers' disclosure timeline will determine whether additional technical indicators become available.
