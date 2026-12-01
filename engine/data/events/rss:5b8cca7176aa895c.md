@@ -1,0 +1,1 @@
+Aurora® Adaptive Threat Protection uses AI-powered, intent-based detection to identify ransomware, credential theft, and other attacks early in the attack chain, then automatically disrupts and rolls back malicious activity. Article Link: https://arcticwolf.com/resources/datasheet/aurora-adaptive-threat-protection-datasheet/
