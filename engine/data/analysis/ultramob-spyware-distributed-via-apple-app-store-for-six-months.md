@@ -1,0 +1,5 @@
+UltraMob is a spyware campaign that kept a malicious iPhone app called MySupport in Apple's App Store for roughly six months. Disclosed by researchers at Osservatorio Nessuno, the app posed as a tool for testing mobile network coverage and targeted users in Italy. Apple removed it on October 7 after investigating the disclosure.
+
+Once installed, the spyware abused an iOS exploit dubbed bad_query to steal sensitive material including WhatsApp chats. A six-month dwell time inside Apple's review-gated store is the core of the story: it shows that device-side review and notarization remain beatable by patient actors, and that App Store presence cannot be treated as a safety signal for high-risk users such as journalists, activists, and political targets in the affected region.
+
+Watch for Apple's response beyond the single takedown, for technical write-ups of the bad_query exploit chain and which iOS versions it affects, and for attribution or infrastructure reporting that connects UltraMob to a vendor or operator. Users in Italy who installed network-testing apps should verify what they installed and update iOS.
