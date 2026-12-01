@@ -1,0 +1,5 @@
+Reuters reports that hackers breached the US Air Force's Cloud One platform, the flagship cloud computing environment, in an intrusion discovered within the past month. The breach could jeopardise sensitive tactical, personnel, and logistics data across a vast swathe of military operations. Three people familiar with the matter confirmed the compromise.
+
+The incident underscores the concentration of risk in shared cloud platforms that underpin defence logistics and personnel systems. Cloud One is the Air Force's primary cloud environment, so a single intrusion potentially reaches far beyond one application.
+
+What to watch: official confirmation from the Air Force and any scope statement on affected data sets, plus downstream notification requirements and whether the breach is tied to a known actor or commodity tooling.
