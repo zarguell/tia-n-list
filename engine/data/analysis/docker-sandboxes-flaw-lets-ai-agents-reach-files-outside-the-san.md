@@ -1,5 +1,5 @@
-CVE-2026-103916 affects Docker Sandboxes and allows a malicious sandbox to use workspace symlinks so that a user-initiated copy reads or writes host files. The CVE record confirms the vulnerability involves host filesystem access via symlink manipulation in workspace contexts.
+Docker fixed a high-severity flaw in Docker Sandboxes, found by En, that let AI agents reach files outside their sandbox. The issue undermines the isolation guarantees that sandboxes are meant to provide for agentic workloads.
 
-This is a sandbox escape with potential host-level impact for Docker-based development and CI environments. The concrete artifact is CVE-2026-103916 and the symlink-based workspace escape vector. There is no CVSS score mentioned in the event content, but the flaw allows reading or writing host files, which implies high severity for multi-tenant or shared-host Docker deployments.
+Organizations running AI agents under Docker Sandboxes should update to the patched release and review whether agents accessed paths beyond their intended scope.
 
-Watch for Docker's security advisory and patch timeline, and verify whether workspace symlink restrictions can be applied as a temporary mitigation in environments running vulnerable Docker Sandbox versions.
+Watch for a CVE assignment and further technical details on the escape mechanism.
