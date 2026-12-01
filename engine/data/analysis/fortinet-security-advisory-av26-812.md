@@ -1,0 +1,3 @@
+Fortinet advisory AV26-812 covers vulnerabilities in FortiClient Windows (up to 7.2.11 and 7.4.3) and FortiManager / FortiManager Cloud (up to 7.61, 7.4.5, and 7.2.9). The Canadian Centre for Cyber Security encourages users and administrators to review the advisory and apply updates as they become available. No in-the-wild exploitation is reported in the advisory text itself.
+
+Given Fortinet's footprint in enterprise and MSP environments, administrators should inventory affected FortiClient and FortiManager versions and apply the vendor updates once released, prioritizing internet-facing management interfaces. The advisory is routine but warrants prompt patching given the products' role in network security posture.
