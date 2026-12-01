@@ -1,0 +1,1 @@
+via reddit r/cybersecurity: Fingerprinting a Multi-Year DNS Spoofing Campaign - A danish mans blog was ranked #34 in the world, above Instagram & Cloudflare, from years of spoofed DNS traffic, all traced back to one hardcoded ID in a 2020 POC script.

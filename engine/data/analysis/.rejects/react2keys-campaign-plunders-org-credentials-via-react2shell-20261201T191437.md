@@ -1,0 +1,3 @@
+The React2Keys campaign is harvesting organizational credentials by exploiting the React2Shell vulnerability, using the flaw as an entry point to pull secrets from affected environments.
+
+Organizations running vulnerable React/Next.js stacks should patch immediately and rotate any credentials or API keys that may have been exposed, since the campaign's goal is credential theft rather than disruption.

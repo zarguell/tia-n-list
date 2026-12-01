@@ -1,0 +1,3 @@
+Insikt Group tracking shows AI-assisted offensive tooling remains widely deployed even after developers restricted access to some of it, with ARTEX AI linked to attacks against South Korean financial institutions.
+
+The takeaway is that access restrictions on commercial AI tools have not meaningfully reduced offensive use; defenders should assume adversaries have capable AI-assisted tooling and focus on detection of the resulting tradecraft rather than the tooling itself.

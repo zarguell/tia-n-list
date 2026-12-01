@@ -1,0 +1,5 @@
+UltraMob spyware reached iPhone users through an app called MySupport that posed as a mobile network coverage testing tool and sat in Apple's App Store for roughly six months before removal on October 7. Osservatorio Nessuno identified the app as part of a campaign targeting users in Italy, and Apple pulled it after investigating the disclosure.
+
+The case is notable because the malware bypassed App Store review and distributed through an official channel rather than sideloading, which means affected users had no obvious warning signs. The researchers did not report full technical details, so scope of data exfiltration remains unclear.
+
+Users in Italy who installed MySupport should treat their devices as compromised, remove the app, and review account and credential exposure; organizations should check MDM inventories for the package.

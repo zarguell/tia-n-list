@@ -1,0 +1,3 @@
+An 'ICU' phishing campaign is targeting US bank customers with 818 fake domains impersonating more than 170 financial institutions. The scale of lookalike infrastructure and brand impersonation is the notable element, not a novel technique.
+
+Defenders should monitor for typosquat domains, enforce DMARC/SPF/DKIM, and warn customers; the campaign's breadth suggests automated domain generation rather than targeted spear-phishing.

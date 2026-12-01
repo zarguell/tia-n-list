@@ -1,0 +1,3 @@
+USB2Shell (CVE-2026-98232) is a Linux kernel flaw that lets a malicious USB device gain root access without login, demonstrated by Drivesec researchers. The attack requires physical access to plug in a crafted device but needs no authentication.
+
+Systems with untrusted physical access (kiosks, shared workstations, lab machines) are the primary exposure; mitigate by disabling unused USB ports, enforcing USB device whitelisting, and applying the kernel patch when available.
