@@ -1,0 +1,1 @@
+Movable Type is affected by an OS command injection vulnerability tracked as CVE-2026-125615. The flaw allows command execution on the host. Administrators should apply the vendor update. Watch for exploitation of internet-facing Movable Type instances and any webshell deployment.

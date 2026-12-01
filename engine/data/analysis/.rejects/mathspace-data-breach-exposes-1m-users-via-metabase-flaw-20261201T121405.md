@@ -1,0 +1,1 @@
+Education platform Mathspace disclosed a data breach affecting over one million users, stemming from a Metabase vulnerability. The incident exposed user data. Watch for notification scope and any secondary abuse of exposed credentials or personal information.

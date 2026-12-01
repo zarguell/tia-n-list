@@ -1,0 +1,1 @@
+Researchers found spyware named UltraMob hiding in an innocent-looking app on Apple's App Store for six months. The campaign targeted families of Azerbaijani political prisoners and civil society figures. Apple removed the app after discovery. Watch for additional trojanized apps and the scope of data exfiltrated from victims' devices.

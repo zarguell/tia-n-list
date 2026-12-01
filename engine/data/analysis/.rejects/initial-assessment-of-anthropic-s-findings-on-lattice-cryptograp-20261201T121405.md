@@ -1,0 +1,1 @@
+An initial assessment of Anthropic's findings on lattice cryptography concluded there is no practical break of current post-quantum cryptography standards. The result is a quasi-polynomial attack with galactic complexity, not a practical threat. Watch for follow-up cryptanalysis and any revisions to PQC guidance.
