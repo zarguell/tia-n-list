@@ -19,6 +19,24 @@ the KEV verify gate:
     queue.append(s["id"])`), so the story is re-analyzed next hour under the
     prompt that already bans all of this — self-healing, no build failure.
 
+DEPTH-FLOOR RESCUE (2026-11-30 owner decision 813337214ed0, option "both"):
+rejecting an attempt was shipping PAGES WITH NO ANALYSIS. Ten files were
+quarantined in one day, four slugs twice, every one of them only against
+depth_violations (SIGNIFICANT_MIN_LEN = 900 / three paragraphs), and the
+retry was often WORSE than the first try (the WP Rocket retry dropped the
+rocket_beacon detail, the affected version range and the Patchstack timeline
+the first attempt carried). merge.emit_needs only re-queues when an event
+lands after the last rejection, so the page stayed analysis-less; 26 stories
+had already hit .capped permanently. Now, when the ONLY violation class is
+depth_violations and the story is digest-linked or at/above
+SIGNIFICANT_SCORE, the LONGEST HARD-CLEAN rejected attempt is written back
+to data/analysis/<id>.md and marked as a shipped analysis
+(`analysis.depth_floor_waived`), so a shorter second attempt is refused
+(the longer text wins) and the page keeps a Desk analysis. The floor itself
+is NOT relaxed: every other rejection class (structure, banned strings,
+grounding/specificity, internal ids, malformed compounds) still quarantines,
+and low-score stories keep the short-note house style.
+
 ssg.py wires both: analyses quarantine with a WARN (non-fatal, live cards
 only), the digest fails the build closed — the digest is the flagship
 artifact and daily_digest's recover sweep would republish a bad one in a
@@ -328,6 +346,9 @@ SPECIFICITY_STAGE = (os.environ.get(SPECIFICITY_STAGE_ENV) or "warn").strip().lo
 # Digests always link their coverage (prompts/daily-digest.md: "Every story
 # appears in prose, linked once as [name](stories/<slug>/)").
 DIGEST_LINK_RE = re.compile(r"\]\(stories/")
+# Slug capture for digest_linked_slugs (the depth-floor rescue needs the set
+# of stories a published digest references, 2026-11-30 decision 813337214ed0).
+DIGEST_SLUG_RE = re.compile(r"stories/([a-z0-9][a-z0-9-]*)/?")
 
 # Grounding alternative for non-CVE stories (2026-09-25): a research
 # disclosure with no CVE id, a policy/landscape piece, an incident note —
@@ -719,13 +740,92 @@ def lint_digest(text):
     return out
 
 
-def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print):
+def digest_linked_slugs(digest_dir):
+    """Every story slug any published digest references (md slate links +
+    json `stories` / `overrides[].slug`). Needed by the depth-floor rescue:
+    a digest-linked page must never render a Timeline with no Desk analysis
+    (2026-11-30 owner decision 813337214ed0). Missing/corrupt files
+    contribute nothing."""
+    out = set()
+    for f in glob.glob(os.path.join(digest_dir, "*.md")):
+        try:
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                out |= set(DIGEST_SLUG_RE.findall(fh.read()))
+        except OSError:
+            continue
+    for f in glob.glob(os.path.join(digest_dir, "*.json")):
+        try:
+            with open(f, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(d, dict):
+            continue
+        out |= {str(x) for x in d.get("stories", []) if isinstance(x, str)}
+        out |= {str(o["slug"]) for o in d.get("overrides", [])
+                if isinstance(o, dict) and o.get("slug")}
+    return out
+
+
+def _attempt_timestamp(path):
+    """UTC timestamp encoded in a .rejects filename (None when unparseable).
+
+    Reject names are <sid>-<YYYYmmddTHHMMSS>[-<n>].md, so the timestamp is the
+    attempt's own age — not the run that rescues it (2026-11-30 review
+    defect 2: stamping an old attempt as `now` masks staleness)."""
+    m = re.search(r"-(\d{8}T\d{6})(?:-\d+)?\.md$", os.path.basename(path))
+    if not m:
+        return None
+    try:
+        return datetime.strptime(m.group(1), "%Y%m%dT%H%M%S").replace(
+            tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _best_attempt(analysis_dir, sid, story=None, subject_title=None,
+                  source_text=None):
+    """Best rejected attempt that passes every HARD class except the depth
+    floor — longest wins, newest breaks ties. Returns (text, updated_at), or
+    (None, None) when no attempt on disk is hard-clean.
+
+    The depth-floor rescue keeps the LONGEST attempt (option (a) of the
+    2026-11-30 decision), so a shorter second attempt can never displace a
+    fuller first one. But "longest" alone is not safe: 414 of 474 live
+    .rejects entries hard-fail (banned strings, raw HTML, internal ids,
+    malformed compounds, length bounds, grounding), so the candidate is
+    re-linted here and a dirty longer attempt is skipped instead of being
+    published and `.capped` on the next pass (2026-11-30 review defect 1).
+    The depth floor itself is deliberately NOT checked: being below it is
+    what the rescue waives."""
+    best = None
+    best_ts = None
+    best_key = None
+    for p in sorted(glob.glob(os.path.join(analysis_dir, ".rejects",
+                                          sid + "-*.md"))):
+        try:
+            with open(p, encoding="utf-8", errors="replace") as f:
+                t = f.read()
+        except OSError:
+            continue
+        if lint_analysis(t, story=story, subject_title=subject_title,
+                         source_text=source_text):
+            continue
+        ts = _attempt_timestamp(p)
+        key = (len(t), ts or datetime.min.replace(tzinfo=timezone.utc))
+        if best is None or key > best_key:
+            best, best_ts, best_key = t, ts, key
+    return best, best_ts
+
+
+def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print,
+                        digest_linked=False):
     """Lint one story's analysis file; on violations quarantine + requeue.
 
-    story is the story dict (or any mapping with "id") — only story["id"] is
-    read; the json is re-read fresh from disk for the write-back so a stale
-    card can never clobber newer fields. The CALLER owns the live-card gate:
-    never call this for a story without a card (orphan/frozen files stay).
+    story is the story dict (or any mapping with "id"); the story json is
+    read fresh from disk so the write-back can never clobber newer fields.
+    The CALLER owns the live-card gate: never call this for a story without
+    a card (orphan/frozen files stay).
 
     Returns the violation list (empty = clean, or no analysis file — nothing
     to lint). A distinct WARN line is logged for internal triage bookkeeping
@@ -737,6 +837,19 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print):
     re-queues the story via merge.emit_needs (queues on a missing analysis
     file). Writes the json back only when the key existed — no churn on
     marker-less stories.
+
+    DEPTH-FLOOR RESCUE (2026-11-30 owner decision 813337214ed0): when
+    depth_violations is the ONLY violation class and the story is
+    digest-linked or at/above SIGNIFICANT_SCORE, the longest HARD-CLEAN
+    rejected attempt (prior attempts + this one) is written back to
+    <analysis_dir>/<id>.md and the story is marked as a normal shipped
+    analysis with `analysis.depth_floor_waived` — a shorter second attempt
+    is refused, and the page keeps its Desk analysis instead of rendering
+    Timeline-only. A longer attempt that fails any other class is never
+    shipped (see _best_attempt). The marker keeps the next ssg pass from
+    re-quarantining the same rescued text (a rewritten analysis replaces the
+    marker, re-arming the gate). The floor is NOT relaxed and no other
+    rejection class is rescued.
     """
     sid = story["id"]
     ap = os.path.join(analysis_dir, sid + ".md")
@@ -744,11 +857,22 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print):
         return []
     with open(ap, encoding="utf-8", errors="replace") as f:
         text = f.read()
+    sp = os.path.join(stories_dir, sid + ".json")
+    try:
+        with open(sp, encoding="utf-8") as f:
+            st = json.load(f)
+    except (OSError, ValueError):
+        st = None
+    st = st if isinstance(st, dict) else None
+    score = story.get("score") if isinstance(story, dict) else None
+    if score is None and st is not None:
+        score = st.get("score")
     subject_title = (story.get("title") or "") if isinstance(story, dict) else None
     source_text = story.get("source_text") if isinstance(story, dict) else None
     violations = lint_analysis(text, story=story,
                                subject_title=subject_title,
                                source_text=source_text)
+    hard = list(violations)      # every class except the depth floor
     if SPECIFICITY_STAGE != "hard":
         # Stage-1 rollout (decision e732e816ab3e): the stage-2 rule is a WARN
         # that names the files which would newly fail — no quarantine until
@@ -758,8 +882,14 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print):
         if spec:
             log(f"WARN analysis/{sid}.md: specificity (kept, "
                 f"stage={SPECIFICITY_STAGE}): {'; '.join(spec)}")
-    violations = violations + depth_violations(
-        text, story.get("score") if isinstance(story, dict) else None)
+    # A rescued depth-floor analysis carries `depth_floor_waived` in its
+    # marker; skip the depth class for it so the same text is not quarantined
+    # and rescued again every run. A rewritten analysis replaces the marker
+    # (the hourly prompt sets a plain {updated_at, score}), re-arming the
+    # gate. Other classes are always enforced.
+    waived = bool((st or {}).get("analysis", {}).get("depth_floor_waived"))
+    depth = depth_violations(text, score) if not waived else []
+    violations = hard + depth
     soft = soft_paras(text)
     triage = triage_bookkeeping_hits(text)
     if triage:
@@ -774,13 +904,59 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print):
     if not violations:
         if soft:
             log(f"WARN analysis/{sid}.md: soft (kept): {'; '.join(soft)}")
+        if waived and depth_violations(text, score):
+            log(f"WARN analysis/{sid}.md: kept (depth floor waived, rescued "
+                f"longest attempt)")
         return []
     ts = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%S")
     rejects = os.path.join(analysis_dir, ".rejects")
     os.makedirs(rejects, exist_ok=True)
     prior = len(glob.glob(os.path.join(rejects, sid + "-*.md")))
+    # Same-second attempts must NOT clobber an earlier reject: the depth-floor
+    # rescue compares attempts by length, so losing the fuller first attempt to
+    # an os.replace collision would silently ship the shorter rewrite.
     name = f"{sid}-{ts}.md"
+    _n = 1
+    while os.path.exists(os.path.join(rejects, name)):
+        name = f"{sid}-{ts}-{_n}.md"
+        _n += 1
     os.replace(ap, os.path.join(rejects, name))
+    try:
+        score_num = float(score or 0)
+    except (TypeError, ValueError):
+        score_num = 0.0
+    if not hard and depth and (digest_linked
+                               or score_num >= SIGNIFICANT_SCORE):
+        # DEPTH-FLOOR RESCUE (2026-11-30 owner decision 813337214ed0,
+        # option (a)+(b)): depth is the only complaint and the page matters
+        # (digest-linked or significant). Keep the LONGEST attempt instead of
+        # shipping no analysis; a shorter second attempt is refused because
+        # the longer text wins. No .capped marker: the story is analysed, not
+        # stuck in the retry loop.
+        best, attempt_ts = _best_attempt(
+            analysis_dir, sid, story=story, subject_title=subject_title,
+            source_text=source_text)
+        if best:
+            with open(ap, "w", encoding="utf-8") as f:
+                f.write(best)
+            if st is not None:
+                # The shipped attempt keeps its OWN age (2026-11-30 review
+                # defect 2): re-stamping an old reject as `now` would mask
+                # that a newer, shorter rewrite exists and make the desk
+                # think the text is fresh. `now` only when the winning
+                # attempt is this run's (or cannot be dated).
+                stamp = attempt_ts or now or datetime.now(timezone.utc)
+                st["analysis"] = {
+                    "updated_at": stamp.isoformat(),
+                    "score": score,
+                    "depth_floor_waived": True,
+                }
+                with open(sp, "w", encoding="utf-8") as f:
+                    json.dump(st, f, indent=1)
+            log(f"WARN analysis/{sid}.md: depth floor waived — shipped the "
+                f"longest hard-clean rejected attempt ({len(best)} chars) "
+                f"from .rejects/ ({'; '.join(depth)})")
+            return violations
     if prior + 1 >= MAX_ANALYSIS_QUARANTINES:
         # Retry cap: flag for drop review instead of requeuing forever
         # (2026-09-25: one story burned an agent run every hour for 10+
@@ -791,14 +967,7 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print):
         log(f"CAPPED analysis/{sid}.md: failed the gate {prior + 1} times — "
             f"flagged for drop review, will not re-analyze "
             f"(remove .rejects/{sid}.capped to reset)")
-    sp = os.path.join(stories_dir, sid + ".json")
-    try:
-        with open(sp, encoding="utf-8") as f:
-            st = json.load(f)
-    except (OSError, ValueError):
-        st = None
-    if st is not None and isinstance(st, dict) \
-            and st.pop("analysis", None) is not None:
+    if st is not None and st.pop("analysis", None) is not None:
         with open(sp, "w", encoding="utf-8") as f:
             json.dump(st, f, indent=1)
     log(f"WARN analysis/{sid}.md: quarantined to .rejects/{name} "

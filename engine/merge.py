@@ -37,6 +37,15 @@ CTI_DIR = os.path.join(DATA, "cti")
 # ioc.py, build_registry, the audit) stops seeing them without any change.
 CTI_ARCHIVE_DIR = os.path.join(CTI_DIR, ".archive")
 HOT_THRESHOLD = 3.3      # analysis-queue gate on the 0-10 scale (was 2.0 on 0-6); deliberately below the display 5.0 for coverage
+# Retry instruction for a story the analysis gate already rejected
+# (2026-11-30 owner decision 813337214ed0, option (b)): the floor is stated
+# explicitly and a shorter second attempt is refused (prose_lint keeps the
+# LONGEST attempt, so the shorter rewrite never ships). Values mirror
+# prose_lint.SIGNIFICANT_MIN_LEN / SIGNIFICANT_MIN_PARAS.
+ANALYSIS_RETRY_FLOOR = (
+    "at least 900 characters and at least three paragraphs for a story at "
+    "or above SIGNIFICANT_SCORE (engine/prose_lint.py); a shorter second "
+    "attempt is refused — rewrite to the floor instead of compressing")
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.IGNORECASE)
 
 # Collector channels (x-collector, social-collector) feed events that may
@@ -902,9 +911,17 @@ def emit_needs(stories, exclude=None):
     story that has ZERO events to ground an analysis in (2026-11-14 audit:
     12 of 13 queued ids were merged redirect shells, burning a full
     free-rung agent run every hour). triage.apply's own queue loop already
-    skips them; this is the same contract for the mechanical merge path."""
+    skips them; this is the same contract for the mechanical merge path.
+
+    RETRY FLOOR (2026-11-30 owner decision 813337214ed0, option (b)): a story
+    queued again after a rejection carries ANALYSIS_RETRY_FLOOR in the payload
+    under "retry_floor", so the retry instruction states the floor explicitly
+    (900 characters / three paragraphs) and a shorter second attempt is
+    refused — prose_lint's depth-floor rescue keeps the LONGEST attempt, so a
+    shorter rewrite can never displace the fuller text."""
     exclude = exclude or set()
     queue = []
+    retry = []
     for s in stories.values():
         if s["id"] in exclude:
             continue
@@ -936,6 +953,8 @@ def emit_needs(stories, exclude=None):
             if not newest_dt or newest_dt.timestamp() <= last_reject:
                 continue
         marker = (s.get("analysis") or {}).get("updated_at", "")
+        if prior_rejects:
+            retry.append(s["id"])
         if not os.path.exists(analysis_path):
             queue.append(s["id"])
             continue
@@ -946,8 +965,17 @@ def emit_needs(stories, exclude=None):
                       for ref in s.get("events", []) if ref["event_id"] in events), default="")
         if newest and parse_utc(newest) > parse_utc(marker):
             queue.append(s["id"])
-    write_json(NEEDS, {"updated_at": datetime.now(timezone.utc).isoformat(),
-                       "stories": queue})
+    payload = {"updated_at": datetime.now(timezone.utc).isoformat(),
+               "stories": queue}
+    if retry:
+        # Retry instruction floored explicitly (2026-11-30 owner decision
+        # 813337214ed0, option (b)): the hourly prompt states the same floor,
+        # and this machine-readable note makes it visible per queued id.
+        payload["retry_floor"] = {
+            "slugs": sorted(set(retry) & set(queue)),
+            "instruction": ANALYSIS_RETRY_FLOOR,
+        }
+    write_json(NEEDS, payload)
     return len(queue)
 
 
