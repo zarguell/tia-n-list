@@ -1,0 +1,1 @@
+The BBC reported that the Department for Work and Pensions confirmed the incident that forced pension and benefits systems offline was a deliberate cyber attack. The report documents the department's confirmation step between the November 27 incident announcement and the Prime Minister's December 1 statement that the attack was AI-enabled.

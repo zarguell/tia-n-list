@@ -1,0 +1,1 @@
+The Record reported that Britain's National Cyber Security Centre said it had observed a marked rise since September 2026 in cyberattacks assisted by artificial intelligence. The report is the NCSC warning that the Prime Minister's later AI attribution was framed against, and it predates the DWP incident by two days.
