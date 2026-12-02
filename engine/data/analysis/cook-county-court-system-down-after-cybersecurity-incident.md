@@ -1,5 +1,5 @@
-The Clerk of the Circuit Court of Cook County's online portal and case search have been offline since at least Tuesday following a cybersecurity incident. The outage affects public access to court records and case information for one of the largest court systems in the United States.
+The Clerk of the Circuit Court of Cook County's online portal and case search have been dark since at least November 24 following a cybersecurity incident, and the court has now shifted to paper-only operations. CBS Chicago reports filing delays as the clerk's office works around the outage, which affects public access to records in one of the largest court systems in the United States.
 
-Beyond the immediate service disruption, the incident raises questions about data integrity and whether case records or personal information were accessed. The extended downtime suggests a significant recovery effort rather than a routine outage.
+The outage has stretched past a week with no confirmed restoration date and no public statement yet on whether case records or personal information were accessed. The extended downtime and the move to manual filings point to a significant recovery effort rather than a brief disruption.
 
-Watch for an official statement from the Clerk's office clarifying scope, whether data was exfiltrated, and the expected restoration timeline. Legal filings and record lookups may face delays until systems return.
+Watch for an official statement from the clerk's office on scope, data exposure, and restoration timeline. Filings, record lookups, and case tracking face continued delays until systems return.
