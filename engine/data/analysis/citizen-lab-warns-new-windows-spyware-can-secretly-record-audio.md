@@ -1,0 +1,5 @@
+Citizen Lab and Access Now have documented a previously unknown Windows remote access tool called Protopterus that targets Azerbaijani civil society. The malware steals files, logs keystrokes and clipboard contents, and records application audio, a combination aimed at surveillance of activists, journalists, and their networks rather than financial crime. Access Now supplied two samples in May 2026, one compiled in 2024 and one in 2026, indicating development across at least two years.
+
+Both samples contacted command-and-control servers over the unusual URI paths /aboutcurrenttask and /mldkent, which gives defenders concrete network indicators to hunt for. The multi-year compile gap plus fresh 2026 samples suggests an active operation that is still being maintained, not a leftover implant.
+
+What to watch is attribution to a specific operator, the initial infection vector, and whether additional victims surface outside Azerbaijan. Civil society groups in the region should check for the published indicators and review who had access to machines that may have been compromised, since spyware of this kind is typically delivered through trusted-contact lures.
