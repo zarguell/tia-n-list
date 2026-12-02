@@ -1,0 +1,5 @@
+Employer Solutions Staffing Group has confirmed a data breach following an Akira ransomware attack, the disclosure that anchors this story. Beyond Machines carried the original report on November 18, and the file remains the only confirmed-breach record in the set.
+
+On December 1 the Akira group also claimed two fresh victims through leak-site statements summarized by malware.news. Master Chemical (masterfluids.com), a US maker of metalworking fluids serving aerospace, automotive, medical and energy customers, faces a threat to release 20GB of corporate data including employee personal information, contracts, financials and NDAs. Sicoma OMG (themixingsolution.com), an Italian machinery company tracing back to a 1947 workshop, faces a threat to release 37GB covering employee personal and financial data, projects and client data.
+
+Treat the two December claims as unconfirmed actor statements, not confirmed breaches. Watch for victim confirmations, ransom negotiations, or actual data publication, and note this story currently groups three distinct Akira victims under one title, so future coverage should separate them.
