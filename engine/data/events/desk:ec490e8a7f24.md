@@ -1,0 +1,1 @@
+Anthropic said research using unreleased Claude models found flaws in future-proof lattice encryption and published the work so others can test it. The company shared results in advance with outside cryptographers and the government. Coverage stresses the findings are theoretical rather than a working break of deployed encryption.
