@@ -1,0 +1,3 @@
+Google's Android 17 QPR2 security notes disclose 85 flaws, with a patch level of 2026-12-01 or later marking a device as protected. Three of the flaws are the ones that matter most: remote code execution with no user interaction, located in the video decoder and IMS components per Google's CVE descriptions.
+
+The exposure path is the concern. A no-interaction flaw in media parsing or telephony signaling is reachable through content the user never chose to open. Fleet owners should treat the December QPR2 rollout as a priority update rather than a routine quarterly bundle, and confirm patch level across managed devices.
