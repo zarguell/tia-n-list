@@ -1,0 +1,1 @@
+MikroTik's stable changelog for RouterOS 7.25, dated 2026-10-22, lists `ssh - add host key verification for the SSH client` alongside related SSH hardening entries (connection id in log entries, Ed25519 default host key, weak-RSA warnings). This is the vendor-side fix for the flaw later assigned CVE-2026-67280, shipped more than five weeks before the public disclosure.

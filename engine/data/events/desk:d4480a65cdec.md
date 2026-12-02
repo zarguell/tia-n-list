@@ -1,0 +1,1 @@
+Wionews reported on November 28, 2026 that Telegram founder Pavel Durov warned in a November 27 post on X that iPhones running outdated iOS were being targeted at scale. Durov said simply visiting a website could be enough to get hacked, and Telegram began pushing an in-app security alert to users on older iOS versions with steps to update.

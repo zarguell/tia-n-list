@@ -1,0 +1,1 @@
+Apple released iOS and iPadOS 27.2 on October 26-27, 2026, fixing 163 flaws in those platforms as part of 286 vulnerabilities addressed across iOS and macOS 27.2. The release included many WebKit and kernel memory corruption bugs plus sandbox escapes, and Apple backported the fix for exploited CVE-2026-86950 to iOS and iPadOS 18.7.11 for older devices capped at iOS 18.
