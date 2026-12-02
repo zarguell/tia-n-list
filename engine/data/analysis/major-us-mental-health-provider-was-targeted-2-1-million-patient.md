@@ -1,0 +1,5 @@
+Telehealth provider LifeStance Health has disclosed a data breach affecting around 2.1 million patient records, as reported by Reuters on December 2 and surfaced via r/cybersecurity. The story is a disclosure, not yet a confirmed exfiltration count: the figure is described as allegedly exposed, and no attacker claim or ransomwareangle has been attached to it in the single event collected so far.
+
+The sensitivity is the point. Mental health records carry diagnoses, session notes and medication history, which makes them high leverage for extortion and fraud even in encrypted or partial form. LifeStance is a large US outpatient behavioral health platform, so a breach at this scale will draw regulatory attention under HIPAA and state breach-notification laws.
+
+Watch for the breach notification itself and any regulatory filing, which should pin down what was accessed, over what period, and whether the data was exfiltrated or only exposed. If a threat actor claims the data or samples appear for sale, this moves from disclosure to active incident. Until then, treat the 2.1 million figure as the claimed scope, not a verified theft.
