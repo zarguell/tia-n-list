@@ -1,0 +1,1 @@
+NVD published the CVE-2026-137285 record on Dec 1 2026 with CVSS 3.1 base score 10.0 and vector AV:N/AC:L/PR:N/UI:N/S:C. The description states hard-coded credentials in COP let an unauthenticated attacker with network access log in to the appliance over SSH and gain full administrative control. HPE is listed as the assigning CNA with internal security research credited.
