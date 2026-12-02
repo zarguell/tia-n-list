@@ -1,0 +1,5 @@
+JERA, Japan's largest power generator, disclosed a data breach after attackers penetrated its network and stole data. The company is a joint venture of Chubu Electric Power and Tokyo Electric Power founded in 2015, with about 67 gigawatts of capacity producing roughly one-third of the country's electricity. A Sunday statement said generation facilities and power supply operations were unaffected.
+
+A Monday follow-up said the stolen data includes business partner information and an undisclosed number of email addresses, with the content and scope still under investigation. JERA says it has found no exposed personal financial data such as credit card details, and nothing so far indicating an impact on stable electricity supply or plant operation.
+
+Watch for the final scope of the partner and email exposure, for phishing campaigns reusing the stolen contact data, and for regulator notices. The operational separation held in this case, but business-system intrusions at utilities remain a path worth tracking for follow-on targeting.

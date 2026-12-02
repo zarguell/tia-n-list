@@ -1,0 +1,3 @@
+Nice research by Salt Labs. Everyone is talking about prompt injection, but the OAuth side of MCP is just as interesting from a security perspective...
+
+via reddit r/netsec: Registered Is Not Trusted: One-Click Account Takeovers Through MCP OAuth

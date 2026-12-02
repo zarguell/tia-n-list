@@ -1,0 +1,5 @@
+CISA says it has observed and responded to numerous incidents involving agentic offensive frameworks as of November 2026, spanning Federal Civilian Executive Branch agencies, state, local, tribal and territorial governments, and critical infrastructure organizations. The named frameworks are Artex, Cairn, CyberStrikeAI, HexStrike AI, and PentAGI, all five of which Google flagged in mid-November.
+
+CISA's core point is that these frameworks do not change attacker tactics or the vulnerabilities targeted. They automate intrusion stages with AI agents, which increases the speed and scale of attacks, the number of organizations hit, and the variety of attack paths tried.
+
+The agency's guidance is standard defense in depth: reduce internet exposure, patch promptly, adopt phishing-resistant MFA, enforce least privilege and segmentation, and improve detection. Watch for future incident disclosures to name which framework was used, since attribution to a specific agentic tool is still rare in public reporting.
