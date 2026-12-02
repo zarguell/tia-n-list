@@ -1,0 +1,1 @@
+F5 published Security Advisory K000163940 for CVE-2026-120292 on November 18, 2026 and updated it November 19, 2026. The advisory documents a BIG-IP iRule vulnerability with F5 as the assigning CNA, and the matching CVE.org record shows a November 18 publication date. This is the primary source behind the aggregator report that seeded the story two weeks later.
