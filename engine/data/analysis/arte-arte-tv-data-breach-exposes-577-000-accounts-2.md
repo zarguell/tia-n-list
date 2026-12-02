@@ -1,0 +1,5 @@
+Two corroborating reports describe a data breach at Franco-German broadcaster ARTE affecting 576,724 accounts on arte.tv. The compromised data is reported as email addresses and names, with the incident dated November 11 and disclosed roughly 21 days later. One tracker marks the breach verified, and French press coverage names the same account count, so the figures are consistent across independent posts.
+
+No reporting yet describes the intrusion vector, whether passwords or other fields were included, or whether the exposure extends beyond registered site accounts. An email-and-name set of this size is primarily phishing and credential-stuffing fuel, and a public broadcaster's audience makes an attractive targeting list.
+
+ARTE account holders should change reused passwords and watch for phishing using the stolen addresses, while defenders can treat the address list as likely to circulate in credential-stuffing combos. Watch for ARTE's own notification for confirmation of the full data scope and the attack vector.

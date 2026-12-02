@@ -1,0 +1,5 @@
+HPE released Central On-Premises 2.5.8.13 fixing 21 flaws, led by two CVSS 10.0 hard-coded credential vulnerabilities, CVE-2026-137285 and CVE-2026-137286. Hard-coded credentials at maximum severity mean an attacker who can reach the service may authenticate without any stolen secret or user interaction, which is about as bad as a network-device flaw gets. Central On-Premises is the management plane for HPE network estates, so compromise there cascades to every managed switch, gateway, and access point.
+
+The reporting does not yet detail which components carry the hard-coded accounts or whether exploitation has been seen, so defenders should treat the pair as exposed-by-default until proven otherwise. Management interfaces for network gear are routinely scanned within hours of a max-severity disclosure, and credential bugs need no exploit chain beyond a login attempt.
+
+Upgrade to COP 2.5.8.13 immediately, restrict management-plane reachability from untrusted networks, and rotate any credentials that shared values with the shipped defaults. Watch HPE's advisory for component-level detail and for any update on in-the-wild activity.
