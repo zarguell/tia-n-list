@@ -1,0 +1,3 @@
+Canada's Cyber Centre published advisory AV26-1221 on December 2 flagging vulnerabilities in the Advantech WISE-6610 industrial cellular gateway, with the fix in version 1.2.6. The advisory follows the standard pattern: review the vendor links and patch as updates become available. Italy's ACN separately noted multiple Advantech flaws under remediation the same week. No CVE identifiers or severity scores appear in the events seen so far.
+
+WISE-6610 units sit at the OT edge as cellular gateways, so unpatched firmware with reachable management is the exposure to check first. Watch for the vendor bulletin itself with CVE assignments and severity, and for ICS-CERT or CISA mirrors that usually add exploitability context this advisory lacks.
