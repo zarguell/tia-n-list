@@ -1,0 +1,1 @@
+The first time I met Dr. Ullrich was on a call about an internship with the Internet Storm Center. I already knew the ISC through its many publications, skilled handlers, and daily Stormcast. It was my first time diving deeply into honeypot data and exploring many services that the ISC provides. Article Link: ?Yes!?: A Look, a Nod, and a Nudge to Dig Deeper - SANS ISC

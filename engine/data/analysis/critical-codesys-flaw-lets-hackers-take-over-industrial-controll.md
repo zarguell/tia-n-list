@@ -1,0 +1,3 @@
+A critical flaw in CODESYS Control, the runtime inside programmable logic controllers sold by many industrial vendors, allows an attacker with network access to run code on the controller without a password and without user interaction. The entry point is the controller's online services, the interface used to program and manage it. Thirteen of the 26 affected products have a fixed version so far.
+
+The reporting is still thin: a single feed item with no CVE, no vendor bulletin excerpt, and no exploitation claim. Treat it as an early warning rather than a fully scoped advisory. OT operators should check CODESYS vendor notices for their specific product lines and confirm that controller programming interfaces are not reachable from untrusted networks.
