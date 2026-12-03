@@ -1,0 +1,1 @@
+CODESYS GmbH issued Security Advisory 2026-17 on November 30, 2026 covering the same Control runtime flaws, including CVE-2026-127146 through CVE-2026-127150. The vendor advisory confirms the unauthenticated remote code execution severity and the split fix state across Windows-based and Linux-based product lines. It is the primary vendor source behind the CERT@VDE publication.
