@@ -1,0 +1,789 @@
+{
+ "date": "2026-12-03",
+ "decisions_path": "engine/data/triage/decisions-2026-12-03T1304.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "masto:117722449254084809",
+   "title": "The most clicked page on the web is one nobody reads. This one is not Cloudflare and it actually does something - a verify click, then it ha",
+   "source": "bloomberg-occur-rejected-hearts.trycloudflare.com",
+   "published_at": "2026-12-03T12:47:01.088Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The most clicked page on the web is one nobody reads. This one is not Cloudflare and it actually does something - a verify click, then it ha  via Mastodon https://bloomberg-occur-rejected-hearts.trycloudflare.com/fb34730"
+  },
+  {
+   "id": "masto:117722440992938941",
+   "title": "\ud83d\udd10 Apple, Google, Microsoft a dal\u0161\u00ed technologi\u010dt\u00ed giganti bij\u00ed na poplach. AI pom\u00e1h\u00e1 odhalovat potenci\u00e1ln\u00ed slabiny postkvantov\u00e9ho \u0161ifrov\u00e1n\u00ed. ",
+   "source": "www.ceskymac.cz",
+   "published_at": "2026-12-03T12:44:25.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udd10 Apple, Google, Microsoft a dal\u0161\u00ed technologi\u010dt\u00ed giganti bij\u00ed na poplach. AI pom\u00e1h\u00e1 odhalovat potenci\u00e1ln\u00ed slabiny postkvantov\u00e9ho \u0161ifrov\u00e1n\u00ed.   via Mastodon https://www.ceskymac.cz/apple-ai-postkvantove-sifrovani/ "
+  },
+  {
+   "id": "masto:117722439487194917",
+   "title": "1 BMO: #Equitymarkets point to a softer open this morning on #cybersecurity concerns in the #tech space. #S&P500 futures are pointing down a",
+   "source": "bsky.app",
+   "published_at": "2026-12-03T12:44:22.412Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "1 BMO: #Equitymarkets point to a softer open this morning on #cybersecurity concerns in the #tech space. #S&P500 futures are pointing down a  via Mastodon https://bsky.app/search?q=%23Equitymarkets "
+  },
+  {
+   "id": "masto:117722436063796190",
+   "title": "IBM Aspera HTTP Gateway 1.4.1 to 2.3.5 allows unauthenticated command execution (CVE-2026-125618, CVSS 9.8). No exploitation reported yet. U",
+   "source": "errorbudget.io",
+   "published_at": "2026-12-03T12:43:39.000Z",
+   "cves": [
+    "CVE-2026-125618"
+   ],
+   "low_trust": true,
+   "attribution_urls": [],
+   "snippet": "IBM Aspera HTTP Gateway 1.4.1 to 2.3.5 allows unauthenticated command execution (CVE-2026-125618, CVSS 9.8). No exploitation reported yet. U  via Mastodon https://errorbudget.io/fixes/cve-2026-125618-ibm-aspera-http-gate"
+  },
+  {
+   "id": "masto:117722435435709368",
+   "title": "New from iFynx: a monthly breach index for the Gulf and Egypt. November 2026: 3 reported incidents (UAE 2, Saudi Arabia 1), only 1 confirmed",
+   "source": "ifynx.com",
+   "published_at": "2026-12-03T12:43:30.245Z",
+   "cves": [],
+   "low_trust": true,
+   "attribution_urls": [],
+   "snippet": "New from iFynx: a monthly breach index for the Gulf and Egypt. November 2026: 3 reported incidents (UAE 2, Saudi Arabia 1), only 1 confirmed  via Mastodon https://ifynx.com/blog/gulf-egypt-breach-index-november-2026/ "
+  },
+  {
+   "id": "rss:3f205324fcb81b90",
+   "title": "Bloody Cert Certified: Digital Certificate Security Explained",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:41:05Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Most certificate warnings come from a failed trust check, not a broken website. Bloody Cert Certified: Digital Certificate Security Explained starts with one key fact: \u201cBloody Cert Certified\u201d isn't a widely recognized ce"
+  },
+  {
+   "id": "rss:6f5af62037921980",
+   "title": "RDP Security Risks: Stay Safe While Working Remotely",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:41:01Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Most RDP attacks succeed because a remote login is left open to the public internet. RDP: Remote Desktop Protocol and Its Security Risks starts with one clear point: RDP is useful, but exposing it without strong controls"
+  },
+  {
+   "id": "rss:a44ccfd48281bda3",
+   "title": "DNSSEC CH1: An Introduction to DNS Security",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:59Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "A single forged DNS reply can send a visitor to the wrong website while the web address still looks right. DNSSEC CH1: An Introduction to DNS Security explains how signed DNS records block that trick and how DNSSEC works"
+  },
+  {
+   "id": "rss:4ed84444ccea6888",
+   "title": "Dakarand: Randomness and Cryptographic Security",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:56Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Dakarand: Reviewing Randomness and Cryptographic Security starts with one fact: random data helps security only when attackers can't predict or control it. No public specification or verified implementation for Dakarand "
+  },
+  {
+   "id": "rss:a215cb8d86661941",
+   "title": "Ronwhit: Exploring Historical Perspectives on Cybersecurity",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:53Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Old cyberattacks still shape computer security because each one exposed a weakness that defenders could fix or prevent later. Ronwhit: Exploring Historical Perspectives on Cybersecurity offers a useful way to study that "
+  },
+  {
+   "id": "rss:2850fefd60f3b82d",
+   "title": "Interpolique: Practical Ways to Prevent Injection Attacks",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:51Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Most injection attacks start with one simple mistake: untrusted data reaches a place where software expects code. Interpolique: Exploring Innovative Approaches to Injection Prevention is best treated as a practical secur"
+  },
+  {
+   "id": "rss:abf2725b44ec77a8",
+   "title": "V vs G: Security Research and Technical Innovation",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:48Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "V stands for vulnerability research, while G stands for general technical innovation. V vs G: Security Research and Technical Innovation shows why both paths matter, where they differ, when a team should use each one. V "
+  },
+  {
+   "id": "rss:144f71ca9d8f6f65",
+   "title": "Mindless Equals Blown: Unexpected Discoveries in Cybersecurity",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:45Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "One tired employee clicked a harmless-looking link, and a quiet security gap came into view. Mindless Equals Blown: Unexpected Discoveries in Cybersecurity tells a hard truth: careless actions often show more about a com"
+  },
+  {
+   "id": "rss:6f8e45e270539080",
+   "title": "Why So Serious? Internet Security Explained",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:43Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "A stolen password can give a stranger access to your money, messages, photos, and work files. Why Internet Security Matters comes down to one fact: the internet holds too much of your life to treat safety as an afterthou"
+  },
+  {
+   "id": "rss:711c5036311160f5",
+   "title": "Salt the Fries: Some Notes on Password Complexity and Security",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:40:40Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "A strong password is long, unique, and protected with a slow password hash plus a unique salt. Salt the Fries: Some Notes on Password Complexity and Security explains why old rules about symbols and mixed case often miss"
+  },
+  {
+   "id": "rss:7ea2ace7b4781ee3",
+   "title": "Character.AI has a buyer and your private chats could go with it",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:35:38Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": ".kadence-column494606_d78bfe-43 > .kt-inside-inner-col{padding-top:20px;padding-right:20px;padding-bottom:10px;padding-left:20px;}.kadence-column494606_d78bfe-43 > .kt-inside-inner-col{column-gap:var(\u2013global-kb-gap-sm, 1"
+  },
+  {
+   "id": "masto:117722397842663064",
+   "title": "Dec. 3, 2026 \u2014 The NSA is urging National Security Systems operators and suppliers to accelerate post-quantum cryptography adoption. Agencie",
+   "source": "cyberinsider.com",
+   "published_at": "2026-12-03T12:33:56.044Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Dec. 3, 2026 \u2014 The NSA is urging National Security Systems operators and suppliers to accelerate post-quantum cryptography adoption. Agencie  via Mastodon https://cyberinsider.com/nsa-urges-immediate-post-quantum-cryptog"
+  },
+  {
+   "id": "masto:117722387112124573",
+   "title": "\ud83d\udea8 Datalek bij Foxconn: hackers eisen $15M! Hoe veilig zijn onze gegevens nog? # Cybersecurity https:// itinsights.nl/cybersecurity/da talek-",
+   "source": "itinsights.nl",
+   "published_at": "2026-12-03T12:31:12.890Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udea8 Datalek bij Foxconn: hackers eisen $15M! Hoe veilig zijn onze gegevens nog? # Cybersecurity https:// itinsights.nl/cybersecurity/da talek-  via Mastodon https://itinsights.nl/cybersecurity/datalek-bij-techgigant-foxcon"
+  },
+  {
+   "id": "masto:117722375027846555",
+   "title": "And here we go with another \"crypto scare\", this time a public advisory from NSA to hasten the quantum-secure transition: https://www. nsa.g",
+   "source": "www.nsa.gov",
+   "published_at": "2026-12-03T12:28:07.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "And here we go with another \"crypto scare\", this time a public advisory from NSA to hasten the quantum-secure transition: https://www. nsa.g  via Mastodon https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Re"
+  },
+  {
+   "id": "masto:117722373059078877",
+   "title": "The one that works on non-technical people: a delivery-tracking check. Same one command behind it. # infosec # phishing https:// toe-moderat",
+   "source": "toe-moderators-livestock-theoretical.trycloudflare.com",
+   "published_at": "2026-12-03T12:27:38.456Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The one that works on non-technical people: a delivery-tracking check. Same one command behind it. # infosec # phishing https:// toe-moderat  via Mastodon https://toe-moderators-livestock-theoretical.trycloudflare.com/t/"
+  },
+  {
+   "id": "rss:4669d5bd72c4a114",
+   "title": "NSA Urging Transition to Post-Quantum Cryptography",
+   "source": "schneier.com",
+   "published_at": "2026-12-03T12:25:37Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The NSA just published a press release \u2014\u201dNSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems\u201d: Frontier SI companies have engaged with the U.S. government to responsibly dis"
+  },
+  {
+   "id": "masto:117722363092765377",
+   "title": "\ud83d\udcec PDF-Dateien und vieles mehr sicher \u00f6ffnen mit Dangerzone # Cyberangriffe # ITSicherheit # Softwareentwicklung # ClamTK # Dangerzone # EMai",
+   "source": "sc.tarnkappe.info",
+   "published_at": "2026-12-03T12:25:05.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udcec PDF-Dateien und vieles mehr sicher \u00f6ffnen mit Dangerzone # Cyberangriffe # ITSicherheit # Softwareentwicklung # ClamTK # Dangerzone # EMai  via Mastodon https://sc.tarnkappe.info/70882d "
+  },
+  {
+   "id": "rss:32e6fc5dc32e4fe6",
+   "title": "CISO Conversations: Pascal Andrei \u2013 Why Airbus Has a CSO and Not a CISO",
+   "source": "securityweek.com",
+   "published_at": "2026-12-03T12:23:15Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Cybersecurity is a limiting misnomer. Contemporary security combines cyber and physical security. Pascal Andrei, chief security officer (CSO) at Airbus, was already with the company when his security career began \u2014 befor"
+  },
+  {
+   "id": "masto:117722352236704975",
+   "title": "DFIR \u0432 Windows: \u043e\u0441\u043d\u043e\u0432\u044b \u0440\u0430\u0441\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u044f \u0438 \u0446\u0438\u0444\u0440\u043e\u0432\u044b\u0435 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u044b \u041c\u0430\u043a\u0441\u0438\u043c \u041f\u043e\u043b\u0435\u0436\u0430\u0435\u0432, Security Vision \u0414\u043e\u0431\u0440\u043e\u0433\u043e \u0432\u0440\u0435\u043c\u0435\u043d\u0438 \u0441\u0443\u0442\u043e\u043a, \u0443\u0432\u0430\u0436\u0430\u0435\u043c\u044b\u0435 \u0447\u0438\u0442\u0430\u0442\u0435\u043b\u0438! \u041c\u0435\u043d\u044f \u0437",
+   "source": "habr.com",
+   "published_at": "2026-12-03T12:22:17.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "DFIR \u0432 Windows: \u043e\u0441\u043d\u043e\u0432\u044b \u0440\u0430\u0441\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u044f \u0438 \u0446\u0438\u0444\u0440\u043e\u0432\u044b\u0435 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u044b \u041c\u0430\u043a\u0441\u0438\u043c \u041f\u043e\u043b\u0435\u0436\u0430\u0435\u0432, Security Vision \u0414\u043e\u0431\u0440\u043e\u0433\u043e \u0432\u0440\u0435\u043c\u0435\u043d\u0438 \u0441\u0443\u0442\u043e\u043a, \u0443\u0432\u0430\u0436\u0430\u0435\u043c\u044b\u0435 \u0447\u0438\u0442\u0430\u0442\u0435\u043b\u0438! \u041c\u0435\u043d\u044f \u0437  via Mastodon https://habr.com/ru/companies/securityvison/articles/1115540/ "
+  },
+  {
+   "id": "rss:a32c9bac53add083",
+   "title": "Countering AI with AI: Reconstructing UAT-10147\u2019s observed operational attack chain",
+   "source": "malware.news",
+   "published_at": "2026-12-03T12:20:51Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Cisco Talos analyzed 6,360 files from an exposed UAT-10147 server. The files included target lists, exploit scripts, password dictionaries, execution logs, and web shells. The data included target lists and scanning acti"
+  },
+  {
+   "id": "masto:117722343541089396",
+   "title": "Passwortgesch\u00fctzte PDF-Dokumente sind aufgrund einer Sicherheitsl\u00fccke in Foxit m\u00f6glicherweise ohne Kenntnis des Passworts entschl\u00fcsselbar. C",
+   "source": "www.foxit.com",
+   "published_at": "2026-12-03T12:20:08.041Z",
+   "cves": [
+    "CVE-2026-130470"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Passwortgesch\u00fctzte PDF-Dokumente sind aufgrund einer Sicherheitsl\u00fccke in Foxit m\u00f6glicherweise ohne Kenntnis des Passworts entschl\u00fcsselbar. C  via Mastodon https://www.foxit.com/support/security-bulletins/ "
+  },
+  {
+   "id": "masto:117722343506368592",
+   "title": "A self-destructing note is only as good as its deletion logic. BurnNote uses transactional row-locking in PostgreSQL to return ciphertext an",
+   "source": "burnnote-vault.vercel.app",
+   "published_at": "2026-12-03T12:20:07.586Z",
+   "cves": [],
+   "low_trust": true,
+   "attribution_urls": [],
+   "snippet": "A self-destructing note is only as good as its deletion logic. BurnNote uses transactional row-locking in PostgreSQL to return ciphertext an  via Mastodon https://burnnote-vault.vercel.app/?utm_source=mastodon "
+  },
+  {
+   "id": "masto:117722335352292310",
+   "title": "Ransomware-Angriff: Stadtverwaltung East Greenwich # Ransomware # Ausfall # Cyberangriff # TeamInfoSec # cyberangriff https://www. security-",
+   "source": "www.security-incidents.de",
+   "published_at": "2026-12-03T12:18:02.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Ransomware-Angriff: Stadtverwaltung East Greenwich # Ransomware # Ausfall # Cyberangriff # TeamInfoSec # cyberangriff https://www. security-  via Mastodon https://www.security-incidents.de/sicherheitsvorfaelle/ransomware"
+  },
+  {
+   "id": "masto:117722321822941315",
+   "title": "\ud83d\udd10 THE ENCRYPTION EMERGENCY AI research, quantum computing and cryptographic migration are reshaping digital security priorities. Explore the",
+   "source": "openchronicle.org",
+   "published_at": "2026-12-03T12:14:36.645Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udd10 THE ENCRYPTION EMERGENCY AI research, quantum computing and cryptographic migration are reshaping digital security priorities. Explore the  via Mastodon https://openchronicle.org/2026/12/03/the-encryption-emergency-big"
+  },
+  {
+   "id": "rss:c8a456a1d4a6bf2a",
+   "title": "Wireshark 5.0.0 Released With Process-Level Packet Tracking and Enhanced Network Traffic Analysis",
+   "source": "gbhackers.com",
+   "published_at": "2026-12-03T12:14:22Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Wireshark 5.0.0 can now show which application on a Windows, Linux, or macOS machine sent or received a packet. The Wireshark project announced the release on December 2, opening the 5.0 branch with process tracking that"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "critical-unauthenticated-os-command-injection-in-ibm-aspera-http",
+   "title": "Critical unauthenticated OS command injection in IBM Aspera HTTP Gateway (CVE-2026-125618)",
+   "n_events": 4,
+   "last_seen": "2026-12-03T12:43:39.000Z",
+   "first_event_title": "CVE-2026-125618: IBM Aspera HTTP Gateway v1.4.1 \u2013 2.3.5 has a CRITICAL OS command injection (CVSS 9.8) \ud83d\udee1\ufe0f. Unauthenticated attackers can run"
+  },
+  {
+   "id": "bloody-cert-certified-digital-certificate-security-explained",
+   "title": "Bloody Cert Certified: Digital Certificate Security Explained",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:41:05Z",
+   "first_event_title": "Bloody Cert Certified: Digital Certificate Security Explained"
+  },
+  {
+   "id": "rdp-security-risks-stay-safe-while-working-remotely",
+   "title": "RDP Security Risks: Stay Safe While Working Remotely",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:41:01Z",
+   "first_event_title": "RDP Security Risks: Stay Safe While Working Remotely"
+  },
+  {
+   "id": "dnssec-ch1-an-introduction-to-dns-security",
+   "title": "DNSSEC CH1: An Introduction to DNS Security",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:59Z",
+   "first_event_title": "DNSSEC CH1: An Introduction to DNS Security"
+  },
+  {
+   "id": "dakarand-randomness-and-cryptographic-security",
+   "title": "Dakarand: Randomness and Cryptographic Security",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:56Z",
+   "first_event_title": "Dakarand: Randomness and Cryptographic Security"
+  },
+  {
+   "id": "ronwhit-exploring-historical-perspectives-on-cybersecurity",
+   "title": "Ronwhit: Exploring Historical Perspectives on Cybersecurity",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:53Z",
+   "first_event_title": "Ronwhit: Exploring Historical Perspectives on Cybersecurity"
+  },
+  {
+   "id": "interpolique-practical-ways-to-prevent-injection-attacks",
+   "title": "Interpolique: Practical Ways to Prevent Injection Attacks",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:51Z",
+   "first_event_title": "Interpolique: Practical Ways to Prevent Injection Attacks"
+  },
+  {
+   "id": "v-vs-g-security-research-and-technical-innovation",
+   "title": "V vs G: Security Research and Technical Innovation",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:48Z",
+   "first_event_title": "V vs G: Security Research and Technical Innovation"
+  },
+  {
+   "id": "mindless-equals-blown-unexpected-discoveries-in-cybersecurity",
+   "title": "Mindless Equals Blown: Unexpected Discoveries in Cybersecurity",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:45Z",
+   "first_event_title": "Mindless Equals Blown: Unexpected Discoveries in Cybersecurity"
+  },
+  {
+   "id": "why-so-serious-internet-security-explained",
+   "title": "Why So Serious? Internet Security Explained",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:43Z",
+   "first_event_title": "Why So Serious? Internet Security Explained"
+  },
+  {
+   "id": "salt-the-fries-some-notes-on-password-complexity-and-security",
+   "title": "Salt the Fries: Some Notes on Password Complexity and Security",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:40:40Z",
+   "first_event_title": "Salt the Fries: Some Notes on Password Complexity and Security"
+  },
+  {
+   "id": "character-ai-has-a-buyer-and-your-private-chats-could-go-with-it",
+   "title": "Character.AI has a buyer and your private chats could go with it",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:35:38Z",
+   "first_event_title": "Character.AI has a buyer and your private chats could go with it"
+  },
+  {
+   "id": "feds-ai-firms-disclosed-recent-discoveries-on-cryptography-nsa-w",
+   "title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance",
+   "n_events": 37,
+   "last_seen": "2026-12-03T12:28:07.000Z",
+   "first_event_title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance"
+  },
+  {
+   "id": "nsa-urging-transition-to-post-quantum-cryptography",
+   "title": "NSA Urging Transition to Post-Quantum Cryptography",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:25:37Z",
+   "first_event_title": "NSA Urging Transition to Post-Quantum Cryptography"
+  },
+  {
+   "id": "ciso-conversations-pascal-andrei-why-airbus-has-a-cso-and-not-a",
+   "title": "CISO Conversations: Pascal Andrei \u2013 Why Airbus Has a CSO and Not a CISO",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:23:15Z",
+   "first_event_title": "CISO Conversations: Pascal Andrei \u2013 Why Airbus Has a CSO and Not a CISO"
+  },
+  {
+   "id": "countering-ai-with-ai-reconstructing-uat-10147-s-observed-operat",
+   "title": "Countering AI with AI: Reconstructing UAT-10147\u2019s observed operational attack chain",
+   "n_events": 2,
+   "last_seen": "2026-12-03T12:20:51Z",
+   "first_event_title": "Countering AI with AI: Reconstructing UAT-10147\u2019s observed operational attack chain"
+  },
+  {
+   "id": "wireshark-5-0-0-released-with-process-level-packet-tracking-and",
+   "title": "Wireshark 5.0.0 Released With Process-Level Packet Tracking and Enhanced Network Traffic Analysis",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:14:22Z",
+   "first_event_title": "Wireshark 5.0.0 Released With Process-Level Packet Tracking and Enhanced Network Traffic Analysis"
+  },
+  {
+   "id": "django-patches-django4shell-flaw-leading-to-rce",
+   "title": "Django Patches \u2018Django4Shell\u2019 Flaw Leading to RCE",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:13:50Z",
+   "first_event_title": "Django Patches \u2018Django4Shell\u2019 Flaw Leading to RCE"
+  },
+  {
+   "id": "multiple-axios-vulnerabilities-could-let-hackers-steal-credentia",
+   "title": "Multiple Axios Vulnerabilities Could Let Hackers Steal Credentials and Crash Node.js Applications",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:10:01Z",
+   "first_event_title": "Multiple Axios Vulnerabilities Could Let Hackers Steal Credentials and Crash Node.js Applications"
+  },
+  {
+   "id": "uk-forced-to-admit-it-served-apple-with-a-secret-decryption-orde",
+   "title": "UK Forced to Admit it Served Apple with a Secret Decryption Order",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:07:51Z",
+   "first_event_title": "UK Forced to Admit it Served Apple with a Secret Decryption Order"
+  },
+  {
+   "id": "critical-vbulletin-flaw-gets-public-exploit-for-unauthenticated",
+   "title": "Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution",
+   "n_events": 9,
+   "last_seen": "2026-12-03T12:05:39.000Z",
+   "first_event_title": "Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution"
+  },
+  {
+   "id": "patches-take-weeks-here-s-what-to-do-until-then",
+   "title": "Patches Take Weeks, Here's What to Do Until Then",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:03:32Z",
+   "first_event_title": "Patches Take Weeks, Here's What to Do Until Then"
+  },
+  {
+   "id": "accenture-responds-to-inc-ransomware-group-s-data-theft-claims",
+   "title": "Accenture Responds to INC Ransomware Group\u2019s Data Theft Claims",
+   "n_events": 1,
+   "last_seen": "2026-12-03T12:01:49Z",
+   "first_event_title": "Accenture Responds to INC Ransomware Group\u2019s Data Theft Claims"
+  },
+  {
+   "id": "hpe-central-on-premises-2-5-8-13-fixes-21-flaws-including-two-cv",
+   "title": "HPE Central On-Premises 2.5.8.13 fixes 21 flaws including two CVSS 10.0 hard-coded credential bugs",
+   "n_events": 14,
+   "last_seen": "2026-12-03T12:00:39.000Z",
+   "first_event_title": "HPE COP 2.5.8.13 fixes 21 HPE Central On-Premises flaws, led by two CVSS 10.0 hard-coded credential bugs (CVE-2026-137285, CVE-2026-137286)."
+  },
+  {
+   "id": "fake-captcha-checks-on-hacked-websites-trick-windows-and-mac-use",
+   "title": "Fake CAPTCHA Checks on Hacked Websites Trick Windows and Mac Users Into Installing Malware",
+   "n_events": 1,
+   "last_seen": "2026-12-03T11:59:51Z",
+   "first_event_title": "Fake CAPTCHA Checks on Hacked Websites Trick Windows and Mac Users Into Installing Malware"
+  },
+  {
+   "id": "let-s-talk-about-ambient-execution-context-new-ade-framework-cat",
+   "title": "Let\u2019s talk about \u201cAmbient Execution Context\u201d (New ADE framework category!)",
+   "n_events": 0,
+   "last_seen": "2026-12-03T11:40:39Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "uk-announces-ransomware-payment-ban-for-public-sector-orgs",
+   "title": "UK announces ransomware payment ban for public sector orgs",
+   "n_events": 1,
+   "last_seen": "2026-12-03T11:33:14Z",
+   "first_event_title": "UK announces ransomware payment ban for public sector orgs"
+  },
+  {
+   "id": "my-plan-for-baddiehub-crypto-coin-a-safer-start",
+   "title": "My Plan for Baddiehub Crypto Coin: A Safer Start",
+   "n_events": 0,
+   "last_seen": "2026-12-03T11:30:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "ethereum-s-5k-question-meets-quantum-clock",
+   "title": "Ethereum\u2019s $5K Question Meets Quantum Clock",
+   "n_events": 0,
+   "last_seen": "2026-12-03T11:20:56Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "bulgarian-led-europol-taskforce-leads-to-136-arrests-for-migrant",
+   "title": "Bulgarian-led Europol taskforce leads to 136 arrests for migrant smuggling across the Eastern Balkans",
+   "n_events": 0,
+   "last_seen": "2026-12-03T11:10:42Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "former-la-cybers-curit-votre-avis-en-5-minutes",
+   "title": "Former \u00e0 la cybers\u00e9curit\u00e9 : votre avis en 5 minutes",
+   "n_events": 0,
+   "last_seen": "2026-12-03T10:52:07Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "hackers-plant-multiple-backdoors-in-government-networks-to-steal",
+   "title": "Hackers Plant Multiple Backdoors in Government Networks to Steal Files and Credentials",
+   "n_events": 1,
+   "last_seen": "2026-12-03T10:47:59Z",
+   "first_event_title": "Hackers Plant Multiple Backdoors in Government Networks to Steal Files and Credentials"
+  },
+  {
+   "id": "android-s-december-2026-updates-patch-vulnerabilities-improve-pr",
+   "title": "Android\u2019s December 2026 Updates Patch Vulnerabilities, Improve Protections",
+   "n_events": 1,
+   "last_seen": "2026-12-03T10:32:11Z",
+   "first_event_title": "Android\u2019s December 2026 Updates Patch Vulnerabilities, Improve Protections"
+  },
+  {
+   "id": "russian-apt29-linked-hackers-abuse-hotel-wi-fi-to-steal-login-cr",
+   "title": "Russian APT29-Linked Hackers Abuse Hotel Wi-Fi to Steal Login Credentials",
+   "n_events": 1,
+   "last_seen": "2026-12-03T10:21:45Z",
+   "first_event_title": "Russian APT29-Linked Hackers Abuse Hotel Wi-Fi to Steal Login Credentials"
+  },
+  {
+   "id": "microsoft-november-windows-updates-break-autodesk-cloud-sync",
+   "title": "Microsoft: November Windows updates break Autodesk cloud sync",
+   "n_events": 1,
+   "last_seen": "2026-12-03T10:20:08Z",
+   "first_event_title": "Microsoft: November Windows updates break Autodesk cloud sync"
+  },
+  {
+   "id": "jetbrains-patches-teamcity-authentication-bypass-and-flaws-acros",
+   "title": "JetBrains patches TeamCity authentication bypass and flaws across Ktor and Kotlin",
+   "n_events": 6,
+   "last_seen": "2026-12-03T10:14:44.234Z",
+   "first_event_title": "JetBrains patched 12 JetBrains security vulnerabilities across TeamCity, Ktor, and Kotlin, led by CVSS 9.1 TeamCity authentication bypass CV"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "fusion-fireside-22-exploring-the-mitre-fight-fraud-framework-f3",
+   "title": "Fusion Fireside 22: Exploring the MITRE Fight Fraud Framework\u2122 (F3) with Mike Cunningham",
+   "n_events": 0,
+   "last_seen": "2026-12-03T10:05:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "cve-2026-123007-critical-nginx-http-2-integer-underflow-leads-to",
+   "title": "CVE-2026-123007: Critical NGINX HTTP/2 Integer Underflow Leads to RCE (FIXED)",
+   "n_events": 100,
+   "last_seen": "2026-12-03T10:03:09.599Z",
+   "first_event_title": "CVE-2026-123007: Critical NGINX HTTP/2 Integer Underflow Leads to RCE (FIXED)"
+  },
+  {
+   "id": "gemini-cli-cve-2026-85259-cvss-10-flaw-in-github-triage-workflow",
+   "title": "Gemini CLI CVE-2026-85259: CVSS 10 Flaw in GitHub Triage Workflows",
+   "n_events": 5,
+   "last_seen": "2026-12-03T10:01:25.000Z",
+   "first_event_title": "Gemini CLI CVE-2026-85259: CVSS 10 Flaw in GitHub Triage Workflows"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apple-security-advisory-av26-839",
+   "title": "Apple security advisory (AV26-839)",
+   "n_events": 1,
+   "last_seen": "2026-08-21T13:55:45Z",
+   "first_event_title": "Apple security advisory (AV26-839)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "control-systems-abb-security-advisory-av26-1215",
+   "title": "ABB KNXnet/IP Interface vulnerability advisory (AV26-1215)",
+   "n_events": 1,
+   "last_seen": "2026-11-30T15:20:42Z",
+   "first_event_title": "[Control systems] ABB security advisory (AV26-1215)"
+  },
+  {
+   "id": "control-systems-codesys-security-advisory-av26-1216",
+   "title": "[Control systems] Codesys security advisory (AV26-1216)",
+   "n_events": 1,
+   "last_seen": "2026-12-01T17:00:41Z",
+   "first_event_title": "[Control systems] Codesys security advisory (AV26-1216)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "dell-security-advisory-av26-1213",
+   "title": "Dell security advisory AV26-1213: Enterprise Sonic Distribution and Secure Connect Gateway vulnerabilities",
+   "n_events": 1,
+   "last_seen": "2026-11-30T14:30:44Z",
+   "first_event_title": "Dell security advisory (AV26-1213)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "google-security-advisory-av26-904",
+   "title": "Google security advisory (AV26-904)",
+   "n_events": 2,
+   "last_seen": "2026-09-09T20:49:30Z",
+   "first_event_title": "Google security advisory (AV26-904)"
+  },
+  {
+   "id": "google-security-advisory-av26-939",
+   "title": "Google security advisory (AV26-939)",
+   "n_events": 1,
+   "last_seen": "2026-09-18T15:55:39Z",
+   "first_event_title": "Google security advisory (AV26-939)"
+  },
+  {
+   "id": "grafana-security-advisory-av26-860",
+   "title": "Grafana Alloy Vulnerability CVE-2026-19516",
+   "n_events": 3,
+   "last_seen": "2026-10-13T16:00:56.470Z",
+   "first_event_title": "Grafana security advisory (AV26-860)"
+  },
+  {
+   "id": "hashicorp-security-advisory-av26-791",
+   "title": "HashiCorp security advisory (AV26-791)",
+   "n_events": 1,
+   "last_seen": "2026-08-10T14:15:44Z",
+   "first_event_title": "HashiCorp security advisory (AV26-791)"
+  },
+  {
+   "id": "nsa-announces-post-quantum-cryptography-measures-to-safeguard-na",
+   "title": "NSA Announces Post-Quantum Cryptography Measures to Safeguard National Security Systems Ag",
+   "n_events": 2,
+   "last_seen": "2026-10-02T18:52:36Z",
+   "first_event_title": "NSA Announces Post-Quantum Cryptography Measures to Safeguard National Security Systems Ag"
+  },
+  {
+   "id": "getting-past-the-post-quantum-cryptography-discovery-phase",
+   "title": "Getting Past the Post-Quantum Cryptography Discovery Phase",
+   "n_events": 1,
+   "last_seen": "2026-11-14T19:23:14.614Z",
+   "first_event_title": "Getting past the post-quantum cryptography discovery phase"
+  },
+  {
+   "id": "play-ransomware-strikes-the-innovation-group",
+   "title": "Play Ransomware Strikes The Innovation Group",
+   "n_events": 1,
+   "last_seen": "2026-10-14T00:05:49Z",
+   "first_event_title": "Play Ransomware Strikes The Innovation Group"
+  },
+  {
+   "id": "d-link-r95-command-injection-cve-2026-138355-allows-unauthentica",
+   "title": "D-Link R95 Command Injection CVE-2026-138355 Allows Unauthenticated Remote Code Execution",
+   "n_events": 1,
+   "last_seen": "2026-11-30T10:30:35.000Z",
+   "first_event_title": "CVE-2026-138355: CRITICAL command injection in D-Link R95 (1.04B04Beta). Remote unauthenticated OS command execution via DHMAPI SOAP Handler"
+  },
+  {
+   "id": "openssh-urges-users-to-adopt-post-quantum-cryptography-to-preven",
+   "title": "OpenSSH Urges Users to Adopt Post-Quantum Cryptography to Prevent Future Decryption Attacks",
+   "n_events": 1,
+   "last_seen": "2026-12-03T06:01:09Z",
+   "first_event_title": "OpenSSH Urges Users to Adopt Post-Quantum Cryptography to Prevent Future Decryption Attacks"
+  },
+  {
+   "id": "nist-releases-new-guidelines-to-protect-encryption-against-futur",
+   "title": "NIST Releases Finalized Post-Quantum Cryptography Migration Guidance",
+   "n_events": 3,
+   "last_seen": "2026-11-17T13:22:15Z",
+   "first_event_title": "NIST Releases New Guidelines to Protect Encryption Against Future Quantum Computer Attacks"
+  },
+  {
+   "id": "researchers-continue-to-find-serious-vulnerabilities-in-internet",
+   "title": "Researchers continue to find serious vulnerabilities in internet connected refrigerators",
+   "n_events": 1,
+   "last_seen": "2026-11-13T21:20:51Z",
+   "first_event_title": "Researchers continue to find serious vulnerabilities in internet connected refrigerators"
+  },
+  {
+   "id": "1-1-1-1-now-supports-post-quantum-dnssec-all-2-420-bytes-of-it-i",
+   "title": "Cloudflare 1.1.1.1 Enables Post-Quantum DNSSEC",
+   "n_events": 2,
+   "last_seen": "2026-09-10T19:44:02.720Z",
+   "first_event_title": "1.1.1.1 now supports post-quantum DNSSEC, all 2,420 bytes of it Indicators extracted from public reporting. Source: https:// datatracker.iet"
+  }
+ ]
+}
