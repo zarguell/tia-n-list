@@ -1,0 +1,5 @@
+OpenVPN 2.7.10 is a security release fixing three flaws: CVE-2026-142094, a UDP/TAP crash; CVE-2026-135412, an mbedTLS issue with oversized certificates; and CVE-2026-142125, reported alongside DCO crash fixes. The notice comes via Hungarian community press (linuxmint.hu), which is the only event in the story so far, so per-CVE severity and fixed-build detail beyond 2.7.10 is thin.
+
+The practical read is routine but not ignorable. A UDP-triggerable crash is a remote denial of service against VPN gateways, and certificate-parsing flaws in mbedTLS builds sit on the unauthenticated edge of the TLS handshake. Neither matches a code execution primitive from what is reported, but both threaten availability of remote-access infrastructure. Upgrading clients and servers to 2.7.10 closes all three at once.
+
+Watch for the upstream OpenVPN security announcement with severity ratings and for distribution packaging (Debian, Ubuntu, Fedora) to pick up 2.7.10. Administrators should confirm which TLS library their builds use, since the mbedTLS certificate issue may not affect OpenSSL builds, and prioritize externally reachable servers first.
