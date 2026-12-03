@@ -1,0 +1,1 @@
+The GitHub Advisory Database entry for CVE-2026-108122 was published on 30 November 2026 at 23:17 UTC and updated on 1 December 2026. It records the FreeIPA flaw in which disabling NT hash generation causes a predictable all-zero NT hash to be accepted for Samba pass-the-hash authentication. The entry tracks the Red Hat disclosure and carries no independent exploit telemetry.
