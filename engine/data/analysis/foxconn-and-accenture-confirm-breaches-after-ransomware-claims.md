@@ -1,0 +1,5 @@
+Foxconn (Hon Hai) and Accenture both confirmed security breaches on December 2 after ransomware groups listed them on dark web leak sites. Foxconn was listed by WhiteArmor, a recently emerged group, with attacker claims of stolen HR and recruitment data and a 15 million dollar demand. Accenture faces a separate claim of about 35 GB taken during its intrusion.
+
+Volume and ransom figures such as 55 GB, 35 GB and 15 million dollars remain attacker claims, not confirmed totals. The Record and follow-on coverage confirm the intrusions themselves while noting the data-theft amounts come from the groups. The two events are separate breaches confirmed on the same day, not a single shared intrusion.
+
+The near-term questions are data confirmation and customer impact. Watch for company notifications, leak-site updates ahead of stated deadlines such as December 19 for Foxconn, and any evidence of customer or supply-chain data in the claimed sets. For defenders, the pair is another reminder to track new leak-site groups such as WhiteArmor alongside established actors.

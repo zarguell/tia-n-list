@@ -1,0 +1,5 @@
+RabbitMQ fixed a critical flaw in the management plugin OAuth2 login that lets anyone able to reach the management port mint privileged access tokens without credentials. The HackerNews write-up describes it as an administrator-access-without-credentials issue. Tracked as GHSA-cfvg-5q96-8mhm, it affects deployments using OAuth2 for the management interface.
+
+Fixed releases 4.4.1 and 4.3.8 have been available since November 16. The disclosure came late last week, so exposed brokers that have not yet upgraded remain at risk of full management compromise from network-reachable attackers.
+
+The priority is patching plus exposure reduction. Restrict management port access, verify which brokers use OAuth2 login, and upgrade to the fixed branches. Watch for follow-up detail on exploitability and any reports of scanning against management ports.

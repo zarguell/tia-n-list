@@ -1,0 +1,5 @@
+Rapid7 detailed nine Zimbra flaws that let outside senders forge meetings and run code in webmail. The lead issue is calendar processing that lets an unauthenticated sender rewrite a recipient copy, moving a meeting to Trash or changing its time, place, subject or attendee list. The set also includes webmail code execution paths tied to identity boundary failures.
+
+Rapid7 own blog and vulnerability database carry the underlying research, including calendar forgery and business-email-compromise rewriting themes. The aggregator summary verified against those primary pages supports treating this as a real disclosure batch, not a single isolated bug.
+
+For operators the risk is trusted-mail forgery plus webmail session impact. Patch Zimbra Collaboration Suite to the Rapid7-documented fixes, review calendar and mailbox anomalies for forged updates, and treat external meeting responses with extra scrutiny until upgrades are complete.
