@@ -1,0 +1,43 @@
+title: Neural Override RAT - Python SCADA Tasking Module Invocation
+id: 4a0a4097-f049-4dca-8835-03f0a16fb2bc
+status: experimental
+description: >
+    Detects execution of scada_commander.py, the external module the Neural
+    Override Python RAT invokes for its SCADA tasking path. Unit 42 documented
+    the module reference in the August 4 2026 builds, where scada_attack and
+    grid_attack routines order Modbus scans of 192.168.1.0/24 against ports
+    502 and 20000; the module itself was never recovered and the August 8
+    rollback build stripped the SCADA references. A hit on a Windows host
+    running a Python interpreter therefore indicates a build of the RAT beyond
+    the published samples or a reimplementation of the same tasking, and it
+    should be triaged as an active intrusion rather than a developer script:
+    the autopilot loop plans its own ransomware, DDoS and credential-theft
+    actions between check-ins, so containment latency is the whole ballgame.
+    Pair this rule with egress monitoring for api.telegram.org and
+    openrouter.ai from the same host, and treat any OT-adjacent host that
+    fires it as a potential route toward engineering workstations.
+references:
+    - https://unit42.paloaltonetworks.com/neural-override-ai-telegram-rat/
+    - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-09-15-Neural-Override-AI-Orchestrated-RAT.txt
+author: Tia N. List
+date: 2026/12/03
+tags:
+    - attack.t1059
+    - attack.t1046
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_image:
+        Image|endswith:
+            - '\python.exe'
+            - '\pythonw.exe'
+            - '\python3.exe'
+    selection_module:
+        CommandLine|contains:
+            - 'scada_commander'
+    condition: selection_image and selection_module
+falsepositives:
+    - Industrial or lab engineering teams that keep their own Modbus tooling in a script with the same name
+    - Malware analysis or purple-team replay of the published Neural Override behaviour on a sandbox host
+level: high

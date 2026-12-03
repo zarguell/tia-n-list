@@ -1,0 +1,37 @@
+title: Network Connection to GreedyRat Botnet C2 Domains
+id: c7944ed1-cda4-4b34-bb7c-2f028ed3c120
+status: experimental
+description: >
+    Detects name resolution or a direct connection to aibigdatausa.com or
+    iot.pansy.pw, the infrastructure behind the GreedyRat Golang botnet that
+    ships pre-installed or via the firmware upgrade channel of cheap Android
+    TV boxes and projectors (T95MAX, T95N, MXQ PRO, A95X F3, HK1 RBOX). XLab
+    followed an ELF sample named daemon12138 to aibigdatausa.com, and passive
+    DNS shows iot.pansy.pw resolving since November 2022 with in-the-wild
+    samples from August 2023. An infected box runs six to eight commercial
+    bandwidth-sharing SDKs and relays DDoS, ad-click and cloud-phone traffic
+    through the owner's residential connection, so a hit is the botnet
+    beaconing, not a user browsing the vendor site. Domain-based blocking is
+    only a stopgap - the operator rotated C2 after the November 2026 seizure
+    and pushes fresh samples through the upgrade channel.
+references:
+    - https://thehackernews.com/2026/11/greedyrat-botnet-turns-hijacked-android.html
+    - https://securityaffairs.com/204483/malware/greedyrat-malware-uses-android-tv-boxes-for-proxy-fraud-and-cloud-phone-farms.html
+    - https://gbhackers.com/greedyrat-malware-campaign/
+author: Tia N. List
+date: 2026/12/03
+tags:
+    - attack.t1496
+    - attack.t1071
+logsource:
+    category: network_connection
+detection:
+    selection_c2:
+        DestinationHostname|endswith:
+            - 'aibigdatausa.com'
+            - 'iot.pansy.pw'
+    condition: selection_c2
+falsepositives:
+    - Threat-intel research, sandbox detonation or URL scanners that deliberately resolve the reported botnet domains
+    - Residual traffic from a repaired or reflashed set-top box whose cached DNS entry is still being retried
+level: high
