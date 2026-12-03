@@ -1,0 +1,5 @@
+Apache has fixed 74 vulnerabilities across 11 projects, with the most serious a CVSS 9.8 unauthenticated remote code execution flaw in Apache Roller tracked as CVE-2026-134176. Researcher Haruna Genri found the issue in the setup path, where the installer page title can be abused for code execution. Roller 6.1.8 addresses 22 vulnerabilities affecting 6.1.7 and earlier, and the wider batch includes TinkerPop bugs.
+
+Roller is a legacy Java blogging server, so the install base is small but the flaw needs no login and no user interaction, which makes unpatched instances easy targets for sweeping. The TinkerPop graph-database flaws add exposure for analytics backends. Per the event content, oss-security notices and NVD records confirm no live attacks and no public exploit code at press time.
+
+Anyone still running Roller should upgrade to 6.1.8 and confirm the installer endpoint is not exposed, since setup-path flaws get probed fast once details circulate. Teams shipping other Apache components should work through the project advisories in the same batch rather than cherry-picking Roller, given the breadth of the 74-flaw set.
