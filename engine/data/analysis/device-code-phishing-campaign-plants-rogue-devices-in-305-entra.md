@@ -1,0 +1,3 @@
+Attackers running an ongoing device-code phishing campaign have registered more than 400 rogue Windows devices inside Microsoft Entra ID environments belonging to 305 organizations. Device-code phishing tricks a victim into approving a sign-in on an attacker device, which then inherits session access to the victim's tenant.
+
+The scale here is what stands out. Four hundred joined devices across more than three hundred tenants points to an automated, ongoing operation rather than a targeted intrusion. Defenders should audit Entra ID for unfamiliar device registrations and tighten or block device-code flow where it is not needed.

@@ -1,0 +1,5 @@
+Telehealth provider LifeStance Health said on December 2 that a third party gained unauthorized access to certain data, confirming a breach its systems. The confirmation followed claims from a newly surfaced extortion group calling itself Redwire, which says it stole 2.5GB of patient data covering about 2.1 million people and published it.
+
+Redwire escalated in an unusual way: TechCrunch reported the group mass-emailed patients directly with a link to the leaked data, cutting out the usual leak-site waiting game. Direct-to-victim pressure raises the odds of follow-on fraud and phishing against people already dealing with health-care privacy exposure.
+
+The incident is still a claim-plus-confirmation rather than a fully scoped breach, since the exact data types and patient count rest on the attacker's word so far. Watch for LifeStance's formal notifications and any regulator filings to pin down what was taken and how the third party was compromised.
