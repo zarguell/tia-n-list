@@ -1,0 +1,5 @@
+A critical OS command injection flaw, CVE-2026-125618, has been reported in IBM Aspera HTTP Gateway versions 1.4.1 through 2.3.5. The weakness is classed as CWE-78 and carries a CVSS score of 9.8. According to the report, unauthenticated attackers can run commands on the host, which puts this at the top end of remotely exploitable server flaws.
+
+So far the story rests on a single report, and public detail is thin: no vendor advisory text, no fixed version, and no word on exploitation in the wild have surfaced in the available events. Command injection in a network-facing gateway is the kind of flaw that typically yields full host control without credentials, so exposed instances deserve attention even before fuller detail lands. Treat the version range and severity as preliminary until IBM confirms them.
+
+Watch for IBM's security bulletin naming the patched release, and for scanner and CISA KEV movement if exploitation is confirmed. Administrators running Aspera HTTP Gateway in the affected range should inventory internet-facing instances now and plan to patch as soon as a fixed build is published.
