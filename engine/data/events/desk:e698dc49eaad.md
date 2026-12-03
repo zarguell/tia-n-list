@@ -1,0 +1,1 @@
+This page mirrors Canadian Cyber Centre advisory AV26-1222, dated December 2, 2026, covering the WatchGuard Endpoint Security flaws. It states that Endpoint Security versions prior to 8.00.26.00013 are affected. It is the earliest government advisory echo of the batch found before the story's first-seen time.
