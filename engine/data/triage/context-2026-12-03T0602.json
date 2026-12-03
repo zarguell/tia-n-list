@@ -1,0 +1,515 @@
+{
+ "date": "2026-12-03",
+ "decisions_path": "engine/data/triage/decisions-2026-12-03T0602.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:4579c4531f8bae31",
+   "title": "Iran-Linked Hackers Escalate Campaign Targeting U.S. and U.K. Water and Energy Systems",
+   "source": "thehackernews.com",
+   "published_at": "2026-12-03T05:44:47Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "A pro-Iranian group has been linked to a \"sustained campaign\" targeting internet-exposed industrial control systems (ICS) spanning water, wastewater, and energy organizations in the U.S. and the U.K. The activity has bee"
+  },
+  {
+   "id": "rd:t3_1ybl6nl",
+   "title": "Shorts addiction",
+   "source": "reddit.com",
+   "published_at": "2026-12-03T04:54:48Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Don\u2019t hesitate to translate it! I believe we\u2019ve been trapped, being a kind of digital slaves.  via reddit r/cybersecurity: Shorts addiction "
+  },
+  {
+   "id": "rd:t3_1ybk5mz",
+   "title": "Joint statement on transition to post-quantum cryptography",
+   "source": "anthropic.com",
+   "published_at": "2026-12-03T04:02:01Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "via reddit r/cybersecurity: Joint statement on transition to post-quantum cryptography "
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "iran-linked-cyberav3ngers-manipulate-safety-controls-at-u-s-wate",
+   "title": "Iran-Linked CyberAv3ngers Manipulate Safety Controls at U.S. Water and U.K. Energy Systems",
+   "n_events": 2,
+   "last_seen": "2026-12-03T05:44:47Z",
+   "first_event_title": "Iran-Linked CyberAv3ngers Manipulate Safety Controls at U.S. Water and U.K. Energy Systems"
+  },
+  {
+   "id": "shorts-addiction",
+   "title": "Shorts addiction",
+   "n_events": 1,
+   "last_seen": "2026-12-03T04:54:48Z",
+   "first_event_title": "Shorts addiction"
+  },
+  {
+   "id": "accenture-foxconn-confirm-breaches-after-ransomware-groups-claim",
+   "title": "Accenture, Foxconn confirm breaches after ransomware groups claim attacks",
+   "n_events": 13,
+   "last_seen": "2026-12-03T04:35:03.841Z",
+   "first_event_title": "Accenture, Foxconn confirm breaches after ransomware groups claim attacks"
+  },
+  {
+   "id": "critical-unauthenticated-os-command-injection-in-ibm-aspera-http",
+   "title": "Critical unauthenticated OS command injection in IBM Aspera HTTP Gateway (CVE-2026-125618)",
+   "n_events": 3,
+   "last_seen": "2026-12-03T04:30:38.000Z",
+   "first_event_title": "CVE-2026-125618: IBM Aspera HTTP Gateway v1.4.1 \u2013 2.3.5 has a CRITICAL OS command injection (CVSS 9.8) \ud83d\udee1\ufe0f. Unauthenticated attackers can run"
+  },
+  {
+   "id": "feds-ai-firms-disclosed-recent-discoveries-on-cryptography-nsa-w",
+   "title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance",
+   "n_events": 24,
+   "last_seen": "2026-12-03T04:02:01Z",
+   "first_event_title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance"
+  },
+  {
+   "id": "attackers-actively-exploit-cubecart-rce-zero-day-alongside-sql-i",
+   "title": "Attackers actively exploit CubeCart RCE zero-day alongside SQL injection flaw",
+   "n_events": 1,
+   "last_seen": "2026-12-03T03:55:41.000Z",
+   "first_event_title": "Attackers actively exploit a critical CubeCart RCE zero-day alongside a CubeCart SQL injection bug (GHSA-jfqc-r63w-28cp). Patch now. # CubeC"
+  },
+  {
+   "id": "monash-ivf-halts-services-after-hack-sensitive-patient-data-poss",
+   "title": "Monash IVF halts services after hack, sensitive patient data possibly compromised",
+   "n_events": 1,
+   "last_seen": "2026-12-03T03:53:24.124Z",
+   "first_event_title": "There's a very good chance that a whole mess of super sensitive patient data has been compromised, and is likely to pop up somewhere on the "
+  },
+  {
+   "id": "google-fixes-85-flaws-in-android-17-qpr2-including-three-no-inte",
+   "title": "Google fixes 85 flaws in Android 17 QPR2 including three no-interaction code execution bugs",
+   "n_events": 1,
+   "last_seen": "2026-12-03T03:41:22.000Z",
+   "first_event_title": "Google fixes 85 flaws in Android 17 QPR2; three can execute code without interaction Google fixes 85 flaws in Android 17 QPR2; three can execute code with no user action"
+  },
+  {
+   "id": "for-growing-b2b-saas-startups-soc-2-compliance-often-arrives-as",
+   "title": "For growing B2B SaaS startups, SOC 2 compliance often arrives as a sudden bottleneck. A high-value enterprise prospect loves your product, completes technical evaluations, and then hands over a detailed security questionnaire or asks for a SOC 2 report. At that moment, many teams scramble",
+   "n_events": 0,
+   "last_seen": "2026-12-03T03:26:59Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "guest-diary-shell-probes-exposed-a-potential-honeypot-fingerprin",
+   "title": "[Guest Diary] Shell probes exposed a potential honeypot fingerprint, (Thu, Dec 3rd)",
+   "n_events": 0,
+   "last_seen": "2026-12-03T03:20:38Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "daixin-starts-to-leak-data-from-florida-hospice-and-home-health",
+   "title": "Daixin starts to leak data from Florida hospice and home health care network breach",
+   "n_events": 1,
+   "last_seen": "2026-12-03T03:10:40Z",
+   "first_event_title": "Daixin starts to leak data from Florida hospice and home health care network breach"
+  },
+  {
+   "id": "i-designed-a-wasm-friendly-vdf-like-cpu-frequency-tester-that-ru",
+   "title": "I designed a Wasm-friendly, VDF-like CPU frequency tester that runs as fast in the browser as native code",
+   "n_events": 0,
+   "last_seen": "2026-12-03T02:48:38Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "pcloud-says-last-week-s-breach-exposed-encrypted-password-vaults",
+   "title": "pCloud says last week\u2019s breach exposed encrypted password vaults",
+   "n_events": 10,
+   "last_seen": "2026-12-03T02:46:46.000Z",
+   "first_event_title": "pCloud says last week\u2019s breach exposed encrypted password vaults"
+  },
+  {
+   "id": "unpacking-the-softwareok-attack-chain-a-python-rat-and-native-ba",
+   "title": "Unpacking the SoftwareOK attack chain: A Python RAT and native backdoor",
+   "n_events": 1,
+   "last_seen": "2026-12-03T02:34:26Z",
+   "first_event_title": "Unpacking the SoftwareOK attack chain: A Python RAT and native backdoor"
+  },
+  {
+   "id": "apache-fixes-74-vulnerabilities-across-11-projects-led-by-roller",
+   "title": "Apache fixes 74 vulnerabilities across 11 projects led by Roller RCE",
+   "n_events": 3,
+   "last_seen": "2026-12-03T02:33:18.000Z",
+   "first_event_title": "Apache fixed 74 Apache security vulnerabilities across 11 projects, led by CVSS 9.8 Apache Roller RCE (CVE-2026-134176) and TinkerPop bugs. "
+  },
+  {
+   "id": "osaic-wealth-data-breach-impacts-personal-info-of-3-3-million-pe",
+   "title": "Osaic Wealth data breach impacts personal info of 3.3 million people",
+   "n_events": 8,
+   "last_seen": "2026-12-03T02:20:23.383Z",
+   "first_event_title": "Osaic Wealth data breach impacts personal info of 3.3 million people"
+  },
+  {
+   "id": "lifestance-health-confirms-security-incident-investigating-scope",
+   "title": "LifeStance Health Confirms Security Incident, Investigating Scope",
+   "n_events": 1,
+   "last_seen": "2026-12-03T02:10:56Z",
+   "first_event_title": "LifeStance Health Confirms Security Incident, Investigating Scope"
+  },
+  {
+   "id": "isc-stormcast-for-thursday-december-3rd-2026-https-isc-sans-edu",
+   "title": "ISC Stormcast For Thursday, December 3rd, 2026 (Thu, Dec 3rd)",
+   "n_events": 1,
+   "last_seen": "2026-12-03T02:05:38Z",
+   "first_event_title": "ISC Stormcast For Thursday, December 3rd, 2026 https://isc.sans.edu/podcastdetail/10202, (Thu, Dec 3rd)"
+  },
+  {
+   "id": "jetbrains-patches-teamcity-authentication-bypass-and-flaws-acros",
+   "title": "JetBrains patches TeamCity authentication bypass and flaws across Ktor and Kotlin",
+   "n_events": 3,
+   "last_seen": "2026-12-03T01:54:20.000Z",
+   "first_event_title": "JetBrains patched 12 JetBrains security vulnerabilities across TeamCity, Ktor, and Kotlin, led by CVSS 9.1 TeamCity authentication bypass CV"
+  },
+  {
+   "id": "watchguard-patches-29-endpoint-security-flaws-led-by-kernel-rce",
+   "title": "WatchGuard patches 29 Endpoint Security flaws led by kernel RCE",
+   "n_events": 5,
+   "last_seen": "2026-12-03T01:45:07.000Z",
+   "first_event_title": "WatchGuard patched 29 WatchGuard Endpoint Security flaws in 8.00.26.00013, led by CVSS 9.5 WatchGuard kernel RCE (CVE-2026-138715) and CVE-2"
+  },
+  {
+   "id": "debunk-pypi",
+   "title": "debunk \u00b7 PyPI",
+   "n_events": 0,
+   "last_seen": "2026-12-03T01:42:35Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "jackson-madison-county-school-system-discloses-cybersecurity-inc",
+   "title": "Jackson-Madison County school system discloses cybersecurity incident",
+   "n_events": 1,
+   "last_seen": "2026-12-03T01:08:02.000Z",
+   "first_event_title": "Tennessee\u2019s Jackson-Madison County School System says it may reschedule state end-of-course exams after a cybersecurity incident disrupted i"
+  },
+  {
+   "id": "unit-42-details-pplhost-poc-for-windows-ppl-bypass-and-edr-tampe",
+   "title": "Unit 42 details PPLhost PoC for Windows PPL bypass and EDR tampering",
+   "n_events": 1,
+   "last_seen": "2026-12-03T01:06:53.005Z",
+   "first_event_title": "\ud83d\udcf0 Unit 42 Details PPLhost PoC for Windows PPL Bypass and EDR Tampering Unit 42 researchers detail PPLhost, a new PoC that bypasses Windows P"
+  },
+  {
+   "id": "security-alert-alert-regarding-os-command-injection-vulnerabilit",
+   "title": "Security Alert: Alert Regarding OS Command Injection Vulnerability (CVE-2026-125615) in Movable Type",
+   "n_events": 11,
+   "last_seen": "2026-12-03T01:06:46.611Z",
+   "first_event_title": "Security Alert: Alert Regarding OS Command Injection Vulnerability (CVE-2026-125615) in Movable Type"
+  },
+  {
+   "id": "cve-2026-136998-docker-sandboxes-vulnerability-allows-malicious",
+   "title": "CVE-2026-136998: Docker Sandboxes Vulnerability Allows Malicious AI Agent Kits to Steal Developers' API Keys",
+   "n_events": 15,
+   "last_seen": "2026-12-03T01:06:43.306Z",
+   "first_event_title": "CVE-2026-136998: Docker Sandboxes Vulnerability Allows Malicious AI Agent Kits to Steal Developers' API Keys"
+  },
+  {
+   "id": "cve-2026-61500-rejetto-hfs-critical-session-key-flaw",
+   "title": "CVE-2026-61500 Rejetto HFS critical session-key flaw",
+   "n_events": 35,
+   "last_seen": "2026-12-03T01:06:39.445Z",
+   "first_event_title": "\ud83e\udd16 CVE-2026-61500 (CVSS 9.3): critical flaw in Rejetto HTTP File Server (HFS). A weak PRNG makes the session key predictable, letting an atta"
+  },
+  {
+   "id": "mirth-connect-fixes-critical-and-high-vulnerabilities-acn-adviso",
+   "title": "Mirth Connect fixes critical and high vulnerabilities (ACN advisory)",
+   "n_events": 6,
+   "last_seen": "2026-12-03T01:00:29.000Z",
+   "first_event_title": "Risolte vulnerabilit\u00e0 in Mirth Connect Risolte tre vulnerabilit\u00e0, di cui una con gravit\u00e0 \"critica\" e una con gravit\u00e0 \"alta\", in Mirth Connec"
+  },
+  {
+   "id": "django4shell-vulnerability-enables-django-rce-via-geodjango-form",
+   "title": "Django4Shell Vulnerability Enables Django RCE via GeoDjango Form Validation",
+   "n_events": 13,
+   "last_seen": "2026-12-03T00:48:23.522Z",
+   "first_event_title": "Django4Shell Vulnerability Enables Django RCE via GeoDjango Form Validation"
+  },
+  {
+   "id": "mitrastar-hgu-routers-allow-over-the-air-root-rce-without-keys-o",
+   "title": "MitraStar HGU routers allow over-the-air root RCE without keys or WPS PIN",
+   "n_events": 1,
+   "last_seen": "2026-12-03T00:46:40.000Z",
+   "first_event_title": "MitraStar HGU (Movistar / O2): from the air to root RCE. No keys, no WPS PIN. Bought one for # infosec # IoT https:// dan1t0.com/2026/12/03/"
+  },
+  {
+   "id": "rapid7-discloses-zimbra-flaws-allowing-meeting-forgery-and-code",
+   "title": "Rapid7 discloses Zimbra flaws allowing meeting forgery and code execution in webmail",
+   "n_events": 1,
+   "last_seen": "2026-12-03T00:37:17.000Z",
+   "first_event_title": "Rapid7 finds Zimbra flaws that let outside emails forge meetings and run code in webmail Rapid7 detailed nine Zimbra flaws that let senders "
+  },
+  {
+   "id": "freeipa-zero-nt-hash-flaw-enables-samba-authentication-bypass-cv",
+   "title": "FreeIPA zero NT hash flaw enables Samba authentication bypass (CVE-2026-108122)",
+   "n_events": 5,
+   "last_seen": "2026-12-03T00:11:01.000Z",
+   "first_event_title": "CVE-2026-108122: FreeIPA servers with AD trust and NT hash generation turned off store an all-zero NT hash that Samba accepts. CVSS 9.8, not"
+  },
+  {
+   "id": "telegram-whatsapp-urge-users-to-immediately-update-older-iphones",
+   "title": "Telegram, WhatsApp Urge Users to Immediately Update Older iPhones",
+   "n_events": 8,
+   "last_seen": "2026-12-03T00:10:26.000Z",
+   "first_event_title": "Telegram, WhatsApp Urge Users to Immediately Update Older iPhones"
+  },
+  {
+   "id": "the-gentlemen-strike-jks-architects-engineers",
+   "title": "The Gentlemen Strike JKS Architects Engineers",
+   "n_events": 1,
+   "last_seen": "2026-12-03T00:05:45Z",
+   "first_event_title": "The Gentlemen Strike JKS Architects Engineers"
+  },
+  {
+   "id": "thegentlemen-strikes-tv9-network-in-india",
+   "title": "TheGentlemen Strikes TV9 Network in India",
+   "n_events": 1,
+   "last_seen": "2026-12-03T00:05:43Z",
+   "first_event_title": "TheGentlemen Strikes TV9 Network in India"
+  },
+  {
+   "id": "the-gentlemen-ransomware-group-lists-nvidia-on-leak-site-with-10",
+   "title": "The Gentlemen ransomware group lists NVIDIA on leak site with 10-day countdown",
+   "n_events": 14,
+   "last_seen": "2026-12-03T00:05:41Z",
+   "first_event_title": "The Gentlemen ransomware group has listed NVIDIA on their leak site as of November 18, 2026, accompanied by a 10-day countdown timer. Despit"
+  },
+  {
+   "id": "n0n-strikes-unigen-corporation-in-ransomware-attack",
+   "title": "N0n Strikes Unigen Corporation in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-03T00:05:39Z",
+   "first_event_title": "N0n Strikes Unigen Corporation in Ransomware Attack"
+  },
+  {
+   "id": "wazuh-rules-for-ai-agents-cloud-and-identity-136-detections-and",
+   "title": "Wazuh Rules for AI Agents, Cloud and Identity: 136 Detections and the Stock-Rule Traps We Found",
+   "n_events": 0,
+   "last_seen": "2026-12-03T00:04:38Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "uk-s-hardest-ai-hacking-test-doesn-t-survive-its-first-round",
+   "title": "UK\u2019s Hardest AI Hacking Test Doesn\u2019t Survive Its First Round",
+   "n_events": 11,
+   "last_seen": "2026-12-03T00:01:40.938Z",
+   "first_event_title": "UK\u2019s Hardest AI Hacking Test Doesn\u2019t Survive Its First Round"
+  },
+  {
+   "id": "open-sourcing-caprun-a-single-binary-rust-defense-stack-ebpf-xdp",
+   "title": "Open-sourcing caprun: a single-binary Rust defense stack (eBPF/XDP, JA4, YARA, hash-chained SQLite WAL, STIX 2.1) + 3 edge/BYOD forks",
+   "n_events": 0,
+   "last_seen": "2026-12-02T23:59:21Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "283-keyboard-brands-any-website-can-inject-macros-via-driver",
+   "title": "283 keyboard brands: any website can inject macros via driver.",
+   "n_events": 3,
+   "last_seen": "2026-12-02T23:49:01Z",
+   "first_event_title": "283 keyboard brands: any website can inject macros via driver."
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apple-security-advisory-av26-839",
+   "title": "Apple security advisory (AV26-839)",
+   "n_events": 1,
+   "last_seen": "2026-08-21T13:55:45Z",
+   "first_event_title": "Apple security advisory (AV26-839)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "control-systems-abb-security-advisory-av26-1215",
+   "title": "ABB KNXnet/IP Interface vulnerability advisory (AV26-1215)",
+   "n_events": 1,
+   "last_seen": "2026-11-30T15:20:42Z",
+   "first_event_title": "[Control systems] ABB security advisory (AV26-1215)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T16:50:46Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-codesys-security-advisory-av26-1216",
+   "title": "[Control systems] Codesys security advisory (AV26-1216)",
+   "n_events": 1,
+   "last_seen": "2026-12-01T17:00:41Z",
+   "first_event_title": "[Control systems] Codesys security advisory (AV26-1216)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "dell-security-advisory-av26-1213",
+   "title": "Dell security advisory AV26-1213: Enterprise Sonic Distribution and Secure Connect Gateway vulnerabilities",
+   "n_events": 1,
+   "last_seen": "2026-11-30T14:30:44Z",
+   "first_event_title": "Dell security advisory (AV26-1213)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "google-security-advisory-av26-904",
+   "title": "Google security advisory (AV26-904)",
+   "n_events": 2,
+   "last_seen": "2026-09-09T20:49:30Z",
+   "first_event_title": "Google security advisory (AV26-904)"
+  },
+  {
+   "id": "google-security-advisory-av26-939",
+   "title": "Google security advisory (AV26-939)",
+   "n_events": 1,
+   "last_seen": "2026-09-18T15:55:39Z",
+   "first_event_title": "Google security advisory (AV26-939)"
+  },
+  {
+   "id": "grafana-security-advisory-av26-860",
+   "title": "Grafana Alloy Vulnerability CVE-2026-19516",
+   "n_events": 3,
+   "last_seen": "2026-10-13T16:00:56.470Z",
+   "first_event_title": "Grafana security advisory (AV26-860)"
+  },
+  {
+   "id": "post-quantum-cryptography-is-breaking-government-censors",
+   "title": "Post-quantum cryptography is breaking government censors",
+   "n_events": 0,
+   "last_seen": "2026-11-29T21:41:42Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "pro-iran-adversary-builds-attack-platform-to-target-us-water-sys",
+   "title": "Pro-Iran Adversary Builds Attack Platform to Target US Water Systems",
+   "n_events": 2,
+   "last_seen": "2026-12-01T21:23:44.000Z",
+   "first_event_title": "Pro-Iran Adversary Builds Attack Platform to Target US Water Systems"
+  },
+  {
+   "id": "getting-past-the-post-quantum-cryptography-discovery-phase",
+   "title": "Getting Past the Post-Quantum Cryptography Discovery Phase",
+   "n_events": 1,
+   "last_seen": "2026-11-14T19:23:14.614Z",
+   "first_event_title": "Getting past the post-quantum cryptography discovery phase"
+  },
+  {
+   "id": "iran-linked-crew-takes-aim-at-us-waterworks-britain-s-energy-sec",
+   "title": "Iran-linked crew takes aim at US waterworks, Britain\u2019s energy sector",
+   "n_events": 1,
+   "last_seen": "2026-12-02T14:15:44Z",
+   "first_event_title": "Iran-linked crew takes aim at US waterworks, Britain\u2019s energy sector"
+  },
+  {
+   "id": "nsa-announces-post-quantum-cryptography-measures-to-safeguard-na",
+   "title": "NSA Announces Post-Quantum Cryptography Measures to Safeguard National Security Systems Ag",
+   "n_events": 2,
+   "last_seen": "2026-10-02T18:52:36Z",
+   "first_event_title": "NSA Announces Post-Quantum Cryptography Measures to Safeguard National Security Systems Ag"
+  },
+  {
+   "id": "cisa-over-100-internet-exposed-water-systems-targeted-in-july-cy",
+   "title": "CISA: Over 100 Internet-Exposed Water Systems Targeted in July Cyberattacks",
+   "n_events": 3,
+   "last_seen": "2026-10-19T06:04:28.799Z",
+   "first_event_title": "CISA: Over 100 Internet-Exposed Water Systems Targeted in July Cyberattacks"
+  },
+  {
+   "id": "nist-releases-new-guidelines-to-protect-encryption-against-futur",
+   "title": "NIST Releases Finalized Post-Quantum Cryptography Migration Guidance",
+   "n_events": 3,
+   "last_seen": "2026-11-17T13:22:15Z",
+   "first_event_title": "NIST Releases New Guidelines to Protect Encryption Against Future Quantum Computer Attacks"
+  },
+  {
+   "id": "foreign-hackers-targeted-colorado-water-systems-in-august-govern",
+   "title": "Foreign Hackers Target Colorado Water Systems",
+   "n_events": 3,
+   "last_seen": "2026-09-21T23:03:39.000Z",
+   "first_event_title": "Foreign hackers targeted # Colorado # water systems in August, governor's office says https://www. reuters.com/legal/litigation/f oreign-hac"
+  }
+ ]
+}
