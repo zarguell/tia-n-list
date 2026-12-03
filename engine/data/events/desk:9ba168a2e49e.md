@@ -1,0 +1,1 @@
+Practitioner writeup of the 6.2.2 and 5.4.12 security release published within hours of the fix, describing the critical file cache flaw and urging immediate updates. A companion post from the same team ships a one-click patch tool for Joomla 3, which received no vendor release for this flaw.

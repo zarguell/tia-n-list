@@ -1,0 +1,1 @@
+Pre-release notice reporting that Joomla would ship a critical-impact core fix for the 5.4.x and 6.2.x lines on December 1 at 16:00 UTC. The piece explains the JSST critical rating and urges administrators to prepare backups and update plans ahead of the release window.

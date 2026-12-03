@@ -1,0 +1,1 @@
+The official Joomla release announcement for versions 6.2.2 and 5.4.12, created December 1, carrying the single security fix tracked as advisory 20261201. It tells administrators to update immediately via System Update in the backend after taking a backup, and points to mitigation guidance for sites that cannot update right away.
