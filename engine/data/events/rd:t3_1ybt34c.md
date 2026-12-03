@@ -1,0 +1,3 @@
+There was a time where we didn't like agents (security not AI kind) on endpoints - and incident response was a big rock in changing that with EDR. On GPU and AI infrastructure, it looks like we're back to guessing. This post covers a few of the difficulties with investigating AI Runtime infra, even if to determine whether something is broken or breached. A few problems... * **Host agents stop at the driver** * **Ops telemetry can mislead you** * **Patching takes months** * **Public disclosures say little about the workload itself** Thoughts?
+
+via reddit r/cybersecurity: Hour Six: Why AI Runtime (GPU) Incidents Are So Hard To Investigate
