@@ -42,6 +42,10 @@ from markdown import markdown as md_to_html
 import bleach
 
 import redirects as redir_mod
+# Same predicate triage uses when it stamps, so the render gate can never drift
+# from the stamp again (2026-12-04: it tested a `verified` key the stamp never
+# writes, and every verified low-trust story silently stopped rendering).
+from store import provenance_verified
 
 # merged story id -> canonical id, filled by load_stories() (one pass over the
 # store) and consumed by write() so no generated page links a merged-away URL.
@@ -484,7 +488,7 @@ def _build_card(st, evs, max_score):
     # Verified-provenance events render (the primary source was checked).
     evs = [ev for ev in evs
            if not (ev.get("low_trust")
-                   and not (ev.get("provenance") or {}).get("verified"))]
+                   and not provenance_verified(ev))]
     if not evs:
         return None
     evs_sorted = sorted(evs, key=lambda e: e["published_at"])
@@ -1361,6 +1365,17 @@ def main():
         ref_errs = lint_md_refs(story_ids, digest_dates, ref_srcs)
         for e in ref_errs:
             print(f"REF FAIL {e}", file=sys.stderr)
+        # Digest backlinks (2026-12-04): the remote build fails closed when a
+        # digest links a story it does not render (lint_backlinks, run after
+        # the render). Story-JSON existence is NOT that bar — a story whose
+        # every event is unrenderable (low-trust without a verified provenance
+        # stamp) or that the cold tier froze has a JSON file and no page, and
+        # the push went through to a red deploy that left the whole site
+        # stale. Same function the remote build reds on, so the VPS refuses
+        # the push instead of the deploy failing hours later.
+        backlink_errs = lint_backlinks(cards)
+        for e in backlink_errs:
+            print(f"BACKLINK FAIL {e}", file=sys.stderr)
         # Stray root-level HTML (2026-11-19): render-free and deterministic, so
         # the VPS gate can catch what only the remote link lint used to see.
         # A stray is committed scratch from the prod checkout — remove the file
@@ -1373,11 +1388,12 @@ def main():
                   file=sys.stderr)
         errs = (len(cti_errs) + len(sigma_errs) + len(yara_errs)
                 + len(prose_digest_errs) + len(html_errs) + len(ref_errs)
-                + len(stray))
+                + len(backlink_errs) + len(stray))
         if errs:
             print(f"LINT-ONLY FAIL: {len(cti_errs)} CTI + {len(sigma_errs)} Sigma "
                   f"+ {len(yara_errs)} YARA + {len(prose_digest_errs)} prose + "
-                  f"{len(html_errs)} HTML + {len(ref_errs)} ref + {len(stray)} stray "
+                  f"{len(html_errs)} HTML + {len(ref_errs)} ref + "
+                  f"{len(backlink_errs)} backlink + {len(stray)} stray "
                   f"root HTML errors.",
                   file=sys.stderr)
             sys.exit(1)

@@ -10,6 +10,12 @@ pins the demotion contract (amplify-never-establish, NOT a block):
      allows attaching the same event to an existing story.
   2. digest_candidates.build_rows() never lets a low-trust event set the
      development clock (evolved/stale_days), while keeping it in ev_dates.
+  3. the render gate (ssg) and the dev clock read the SAME predicate
+     (store.provenance_verified) over the stamp triage ACTUALLY writes —
+     verified_at, not the decision's `verified` flag (2026-12-04: both gates
+     tested a key the stamp never carries, so no verified low-trust story
+     rendered while the digest still linked it; the site deploy went red and
+     stayed red, leaving the whole site stale).
 
 Run: python3 engine/test_lowtrust.py   (exit 0 = pass)
 """
@@ -207,6 +213,25 @@ try:
     check("provenance stamped on event", ev["provenance"]["source"], "watchtowr.com")
     check("provenance kept original event url", ev["url"],
           "https://intel.threadlinqs.com/threat/TL-9")
+    # 2026-12-04: the stamp carries verified_at, NOT the decision's `verified`
+    # flag. Two gates (ssg's render gate, digest_candidates' dev clock) tested
+    # .get("verified") instead of the stamp, so every verified low-trust story
+    # silently stopped rendering; the digest linked one and the site deploy
+    # went red on a story URL no page answered. The stamp shape IS the
+    # contract — pin it here, and pin the predicate every consumer uses.
+    check("stamp carries a confirmation time, not the decision's verified flag",
+          ("verified" in ev["provenance"], "verified_at" in ev["provenance"]),
+          (False, True))
+    check("triage-stamped event counts as verified provenance",
+          store_mod.provenance_verified(ev), True)
+    check("unstamped low-trust event is not verified provenance",
+          store_mod.provenance_verified({"low_trust": True}), False)
+    check("legacy hand-built verified record still counts",
+          store_mod.provenance_verified(
+              {"provenance": {"url": "https://x.example/a", "verified": True}}),
+          True)
+    check("non-dict provenance is not verified",
+          store_mod.provenance_verified({"provenance": "not a dict"}), False)
 finally:
     _restore_stubs()
     shutil.rmtree(tmp)
@@ -222,12 +247,18 @@ check("provenance object carried through", _dec[0]["provenance"].get("verified")
 check("non-dict provenance neutralized", _dec[1]["provenance"], {})
 
 # digest freshness: a verified-provenance low-trust event counts as a dev
+# row. The event carries the REAL stamped shape (verified_at, no `verified`) —
+# a hand-built `verified: True` here is what let the 2026-12-04 regression
+# through the suite: it tested a shape triage never writes.
 rows = digest_candidates.build_rows(
     {"s": _story([{"event_id": "e_old", "label": "update"},
                   {"event_id": "e_pv", "label": "update"}])},
     {"e_old": _ev("e_old", "2026-09-22T10:00:00Z"),
      "e_pv": dict(_ev("e_pv", "2026-09-27T10:00:00Z", low=True),
-                  provenance={"url": "https://watchtowr.com/x", "verified": True})},
+                  provenance={"url": "https://watchtowr.com/x",
+                              "source": "watchtowr.com",
+                              "evidence": "vendor advisory confirms",
+                              "verified_at": "2026-09-27T09:00:00Z"})},
     {}, {}, lambda s: s,
     since=datetime(2026, 9, 26, tzinfo=timezone.utc),
     recent_cutoff="2026-09-24", today="2026-09-27", last_digest="2026-09-26")

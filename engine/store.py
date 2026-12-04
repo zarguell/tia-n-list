@@ -33,6 +33,27 @@ def safe_url(url):
         return ""
 
 
+def provenance_verified(ev):
+    """True when a low-trust event carries a VERIFIED triage provenance stamp.
+
+    triage.py writes `provenance` ONLY for an attribution it verified against
+    the primary source, and stamps the confirmation time as `verified_at` —
+    the stamp never carries a `verified` key (that key belongs to the triage
+    DECISION the agent writes one step upstream, and is consumed and dropped
+    by the stamp). Consumers must therefore test the stamp, never
+    `.get("verified")`: ssg's render gate and digest_candidates' development
+    clock both tested that phantom key, so every verified low-trust story
+    silently stopped rendering — has been so since 2026-09-27 without a
+    symptom, until the digest headlined one and the site build went red on a
+    story URL no page answered (2026-12-04; 7 verified stories invisible).
+    A hand-built `verified: true` record stays accepted for compatibility.
+    """
+    prov = ev.get("provenance")
+    if not isinstance(prov, dict):
+        return False
+    return bool(prov.get("verified") or prov.get("verified_at"))
+
+
 def write_json(path, obj, indent=1):
     """Write a JSON record atomically (temp file in the same directory, then
     os.replace).

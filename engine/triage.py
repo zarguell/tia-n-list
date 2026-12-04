@@ -602,6 +602,10 @@ def apply(decisions_path):
         # A verified stamp exempts a low-trust event from the mint/freshness
         # bans (it inherits the primary source's credibility) and credits
         # the primary's domain to the story's sources at attach time.
+        # The decision's `verified` flag is CONSUMED here, not stored: the
+        # stamp carries `verified_at`, and every consumer tests it through
+        # store.provenance_verified(). Never re-add a `verified` key here —
+        # testing for it is what made verified stories unrenderable.
         prov = d.get("provenance") or {}
         if ev.get("low_trust") and prov.get("verified") and prov.get("url"):
             ev["provenance"] = {

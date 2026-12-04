@@ -425,6 +425,59 @@ def main():
     ok &= check("stray root html: unreadable root is not a crash",
                 ssg.stray_root_html(os.path.join(sd, "gone")), [])
 
+    # 10. low-trust render gate reads the TRIAGE STAMP (2026-12-04): the gate
+    #     tested provenance["verified"], a key the stamp never carries (triage
+    #     writes verified_at), so every verified low-trust story rendered
+    #     nothing. The digest still linked one, the site build failed closed on
+    #     a story URL with no page, and the deploy left the whole site stale.
+    lt = {"low_trust": True,
+          "low_trust_reason": "source reliability: AI-drafted aggregator reposts"}
+    stamp = {"url": "https://mitel.com/support/security-advisories/misa-2026-0015",
+             "source": "mitel.com", "evidence": "vendor advisory MISA-2026-0015",
+             "verified_at": "2026-12-04T07:04:52Z"}
+
+    def lt_card(sid, provenance=None):
+        e = dict(ev(f"e-{sid}", text=f"Body of {sid}."), **lt)
+        if provenance is not None:
+            e["provenance"] = provenance
+        st = {"id": sid, "title": sid, "sources": ["errorbudget.io"], "cves": [],
+              "score": 6.0, "last_seen": "2026-12-04T06:00:00Z", "events": []}
+        return ssg._build_card(st, [e], 6.0)
+
+    ok &= check("low-trust event without a stamp renders no card",
+                lt_card("lt-unstamped"), None)
+    ok &= check("triage-stamped low-trust event renders a card",
+                (lt_card("lt-stamped", stamp) or {}).get("id"), "lt-stamped")
+    ok &= check("legacy hand-built verified provenance still renders",
+                (lt_card("lt-legacy", {"url": "https://x.example/a",
+                                       "verified": True}) or {}).get("id"),
+                "lt-legacy")
+
+    # 11. digest backlinks resolve to a story the build RENDERS (2026-12-04,
+    #     same function `ssg.py --lint-only` now runs before a push): a story
+    #     JSON on disk is not a page. Merged-away stories stay legal — they
+    #     render as redirect pages.
+    real_digests, real_stories = ssg.DIGESTS_DIR, ssg.STORIES_DIR
+    dg = tempfile.mkdtemp(prefix="tia-digests-")
+    ls = tempfile.mkdtemp(prefix="tia-lint-stories-")
+    try:
+        ssg.DIGESTS_DIR, ssg.STORIES_DIR = dg, ls
+        with open(os.path.join(ls, "merged-shell.json"), "w") as f:
+            json.dump({"id": "merged-shell", "merged_into": "renderable-story"}, f)
+        with open(os.path.join(dg, "2026-12-04.md"), "w") as f:
+            f.write("[a](stories/renderable-story/) [b](stories/merged-shell/) "
+                    "[c](stories/low-trust-only/)\n")
+        errs = ssg.lint_backlinks([{"id": "renderable-story"}])
+        ok &= check("digest link to a non-rendered story is a hard error",
+                    [e for e in errs if "low-trust-only" in e],
+                    ["digest 2026-12-04.md: link to unknown story low-trust-only"])
+        ok &= check("digest links to rendered + merged stories stay clean",
+                    [e for e in errs if "low-trust-only" not in e], [])
+    finally:
+        ssg.DIGESTS_DIR, ssg.STORIES_DIR = real_digests, real_stories
+        shutil.rmtree(dg, ignore_errors=True)
+        shutil.rmtree(ls, ignore_errors=True)
+
     print("ALL PASS" if ok else "FAILURES")
     return 0 if ok else 1
 

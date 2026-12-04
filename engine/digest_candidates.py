@@ -30,6 +30,9 @@ traps are handled deterministically:
    `low_trust` (AI-drafted aggregator reposts — late, overstated) never set
    the development clock by themselves. They stay in ev_dates (visible), but
    only a non-low-trust event can make a story evolve or look fresh today.
+   The one exception is a triage-verified provenance stamp (the stamp itself,
+   see store.provenance_verified — NOT a `verified` key the stamp never
+   carries, which is how this rule silently inverted on 2026-12-04).
 3. SOCIAL ECHOES / COLD-STORY REVIVALS (2026-09-27 Cisco SD-WAN incident):
    a social event (masto:/x:/bsky:) published more than
    TIA_SOCIAL_REVIVE_GAP_DAYS (default 3) after the story's newest
@@ -91,6 +94,7 @@ KEV_DATA_DIR = os.path.normpath(os.path.join(ENGINE, "..", "kevrichment", "data"
 OUT_JSON = os.path.join(DATA, "digest-candidates.json")
 
 from score import is_rereport  # noqa: E402  (feed re-report dev-clock rule)
+from store import provenance_verified  # noqa: E402  (verified stamp predicate)
 
 ANALYSIS_GATE = 3.3  # merge.py's analysis-queue threshold on the 0-10 scale (was 2.0); the digest's coverage bar
 COVERAGE_WINDOW = 3  # a story covered within the last N digests counts as covered
@@ -279,7 +283,7 @@ def build_rows(stories, events, kev_map, coverage, canonical, since, recent_cuto
             if e.get("id") in rereports:
                 # re-report echo: display-only (2026-10-03 score.py parity)
                 continue
-            if e.get("low_trust") and not (e.get("provenance") or {}).get("verified"):
+            if e.get("low_trust") and not provenance_verified(e):
                 # amplify-never-establish: a low-trust repost cannot make the
                 # story look fresh today (2026-09-27 threadlinqs incident:
                 # a 5-day-late KEV repost read as stale_days=0). VERIFIED
