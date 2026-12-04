@@ -1,0 +1,1 @@
+Politico reported that the ban seeks to deter would-be criminals from targeting public sector services for cash, covering hospitals, councils and schools. The article is authored by Mizy Clifton and Sam Clark. It frames the measure as part of the forthcoming National Cyber Action Plan and the National Security Bill.
