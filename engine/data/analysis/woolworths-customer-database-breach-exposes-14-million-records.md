@@ -1,0 +1,5 @@
+Woolworths Group confirmed that hackers accessed a customer database holding about 14 million records, exposing names, birth dates, addresses, email addresses, phone numbers and Everyday Rewards card numbers. Reports based on the company statement say bank details and passwords were not affected, though the number of records actually exfiltrated remains unclear. The claim was verified against ABC News and Reuters coverage of the company's disclosure.
+
+The exposure is significant consumer PII at a major Australian retailer, raising immediate risks of targeted phishing, identity fraud and credential-stuffing attempts against reused passwords. The gap between records accessed and records confirmed stolen is the key uncertainty for impact assessment.
+
+Watch for Woolworths' completed forensic investigation, regulatory notifications under Australian privacy law, any evidence of data appearing on leak sites, and whether affected customers are offered monitoring or remediation.

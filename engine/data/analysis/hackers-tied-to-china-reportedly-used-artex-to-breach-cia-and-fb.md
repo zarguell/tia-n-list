@@ -1,0 +1,5 @@
+Unnamed US officials, cited by The New York Times and relayed by Reuters in December 2026, say hackers tied to China were likely behind several recent intrusions into US government computer systems, including sensitive CIA, FBI and Agriculture Department networks, using an advanced AI hacking tool called ARTEX. The reporting is second-hand and attribution remains tentative, with no technical details or indicators released.
+
+The significance lies less in confirmed damage than in the method: an AI-driven intrusion tool operating against multiple federal agencies suggests automated, persistent access at a scale that outpaces manual defense. Until officials publish scope, affected systems or forensic findings, the claim rests on anonymous sourcing.
+
+Watch for an official US government statement confirming or denying the intrusions, any release of ARTEX technical details or IOCs, and whether the incident prompts changes to federal cybersecurity posture or AI-related export controls.
