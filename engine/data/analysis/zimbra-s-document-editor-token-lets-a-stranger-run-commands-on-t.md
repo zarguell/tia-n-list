@@ -1,0 +1,3 @@
+A researcher report flagged as CVE-2026-93646 describes a remote code execution path in Zimbra through its document editor integration token. Per the report title, a token meant for the editor flow can be abused by an unauthenticated remote party to run commands on the mail server, which would put any exposed Zimbra host at risk of full compromise.
+
+The notable second claim is that the available patch does not fully resolve the issue, leaving the underlying token logic in place. That means upgrading alone may not close the path, so Zimbra operators should treat this as an active exposure until a corrected fix or mitigation is confirmed. Watch for vendor confirmation, a revised patch, and any evidence of scanning or exploitation against Zimbra endpoints.
