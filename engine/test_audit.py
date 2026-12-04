@@ -10,7 +10,9 @@ auditor catches that failure class same-day:
      advisory codes exonerate same-base collisions; ghosts stay informational.
   2. duplicate_suspects finds real near-dups, excludes actor-only matches
      (one shared token) and distinct-advisory pairs.
-  3. language_scan flags CJK/Cyrillic bleed, ignores accents/emoji.
+  3. language_scan flags CJK/Cyrillic bleed, ignores accents/emoji, and
+     exempts backticked code spans plus a single native-script name that
+     carries an immediate English gloss in parentheses.
   4. triage_telemetry detects WARN drift, silent drift (runs, no decisions),
      and permissive triage; clean 24h passes.
   5. digest_overrides aggregates across digests.
@@ -566,6 +568,42 @@ artex_dir = os.path.dirname(os.path.abspath(__file__))
 check("store-wide scan has no non-span bleed left (ARTEX file exempt)",
       [h for h in jc.language_scan(os.path.join(artex_dir, "data"))
        if "unknown-threat-actor-uses-ai-driven-artex" in h], [])
+
+# ── 3c. a single native-script name with an immediate English gloss is legal
+# (2026-12-03 owner decision a4a772588e41): the kimsuky shape
+# "Defense Technology Promotion Institute (국방기술진흥연구소)" is a readable
+# institutional name, not bleed — while unglossed native prose still fails.
+# The exemption is deliberately narrow: the gloss must be a capitalized English
+# NAME phrase (>= 2 words) immediately before the paren, the paren must hold
+# ONE contiguous native-script run of name length, and nothing Latin or
+# sentence-punctuated inside it. The backticked ARTEX case stays exempt (3b).
+tmp_gloss = tempfile.mkdtemp()
+os.makedirs(os.path.join(tmp_gloss, "analysis"))
+os.makedirs(os.path.join(tmp_gloss, "digests"))
+open(os.path.join(tmp_gloss, "analysis", "glossed.md"), "w").write(
+    "The shard is tracked as the output of the Defense Technology Promotion "
+    "Institute (국방기술진흥연구소), a body the report names directly, and the "
+    "loader ran from a scheduled task.")
+open(os.path.join(tmp_gloss, "analysis", "unglossed.md"), "w").write(
+    "The group 악성코드 유포 remains at large after the takedown.")
+open(os.path.join(tmp_gloss, "analysis", "translated-term.md"), "w").write(
+    "The note describes the demand as ransomware (勒索软件要求支付比特币) and "
+    "nothing more.")
+open(os.path.join(tmp_gloss, "analysis", "native-in-parens.md"), "w").write(
+    "The console string (ARTEX-自主渗透测试控制台) appears in page titles.")
+open(os.path.join(tmp_gloss, "digests", "2026-12-03.md"), "w").write(
+    "Digest naming the National Police Agency (警察庁) run of `ARTEX-自主渗透测试控制台`.")
+gloss_hits = jc.language_scan(tmp_gloss)
+check("a glossed native name passes language_scan",
+      [h for h in gloss_hits if h.startswith("analysis/glossed.md")], [])
+check("an unglossed native bleed still fails",
+      any("unglossed.md" in h for h in gloss_hits), True)
+check("parenthesized native prose with a lowercase lead-in still fails",
+      any("translated-term.md" in h for h in gloss_hits), True)
+check("native text mixed with Latin in parens still fails",
+      any("native-in-parens.md" in h for h in gloss_hits), True)
+check("a glossed name next to a backticked IOC passes in a digest",
+      any("2026-12-03.md" in h for h in gloss_hits), False)
 
 # ── 4. triage_telemetry ──────────────────────────────────────────────────────
 tlog = tempfile.mkdtemp()
