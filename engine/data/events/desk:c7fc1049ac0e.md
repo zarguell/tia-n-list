@@ -1,0 +1,1 @@
+On April 30, 2024 the European Commission opened formal proceedings against Facebook and Instagram under the Digital Services Act, the case that produced the December 2026 preliminary scam-ads finding. The proceeding cited suspected failures against disinformation and deceptive advertising, including the Meta ad stack. Reuters reported the opening the same day from Brussels.
