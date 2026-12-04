@@ -1,0 +1,5 @@
+CVE-2026-105103 is an intentional backdoor in the firmware of the Elinktek UZ801 4G LTE USB dongle, affecting version UFI003S_V03_ZX_DD_250226 and earlier. OffSeq threat research describes it as a critical, unauthenticated issue that lets the manufacturer maintain persistent remote control over sold devices through a command-and-control channel. Owners of the dongle cannot mitigate this with settings changes since the functionality is built into the firmware itself.
+
+The risk is straightforward: a widely sold consumer cellular device with baked-in remote access, on a network path that bypasses most home and office perimeter controls. Anyone using the affected firmware should assume the device is not trustworthy until a fixed build is confirmed.
+
+What to watch is vendor response and fixed firmware. Elinktek has not yet been reported as shipping a cleaned build, and downstream sellers and carriers may keep moving old stock. Any report of the backdoor being abused beyond its built-in telemetry, or of the same firmware turning up in rebranded dongles, would widen the exposure well past one model.

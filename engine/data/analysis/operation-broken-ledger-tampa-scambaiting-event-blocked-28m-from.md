@@ -1,0 +1,5 @@
+Huntress organized a week-long event in Tampa bringing together more than 60 scambaiters, hackers, and law enforcement participants for what it calls Operation Broken Ledger, described in a Huntress blog post on December 3. The company says the effort kept more than $28 million from reaching scammers, a figure now circulating in secondary coverage of the operation.
+
+The substance here is the disruption model rather than a new threat: coordinated scambaiting that ties up scammer time and infrastructure, paired with police involvement that can convert baited calls into real interventions. The $28 million figure is Huntress's own accounting of prevented losses, and no independent or law-enforcement breakdown of the number has surfaced yet.
+
+What to watch is corroboration and method. A police statement or case outcome tied to the week would turn a vendor narrative into a confirmed disruption, and any detail on how the prevented-loss total was calculated would show how much weight to give it. Without that, treat the figure as a vendor claim about its own event.

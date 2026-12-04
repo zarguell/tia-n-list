@@ -1,0 +1,5 @@
+Woolworths Group has told customers its database of 14 million customers was breached by cyber criminals, in reporting published by ABC News on December 4. The company announced the breach itself, and the customer count makes this one of the larger Australian retail breaches by records held, even before any detail on how the attackers got in.
+
+The data confirmed as accessed so far is identity and contact information: full names, dates of birth, home addresses, emails, phone numbers, and Everyday Rewards card numbers. That combination supports identity fraud and highly credible phishing, since the Rewards numbers tie victims to the retailer. No payment or password detail has been reported as taken at this stage.
+
+What to watch is scope and cause. The company has not yet said how long the data was exposed, how the intrusion happened, or whether all 14 million records were exfiltrated or only a subset. Expect a notification program, regulatory attention under Australian breach-reporting rules, and follow-on phishing using the stolen contact graph.
