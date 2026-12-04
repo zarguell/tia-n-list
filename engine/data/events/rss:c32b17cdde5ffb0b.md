@@ -1,0 +1,1 @@
+NGINX2Root, a group of 5 critical vulnerabilities, in nginx is being actively exploited. Read more for technical details & impact to organizations. Article Link: NGINX2Root: Exposure Details & Fixes for All 5 nginx CVEs

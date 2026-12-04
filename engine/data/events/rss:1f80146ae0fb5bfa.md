@@ -1,0 +1,1 @@
+The Optimizely cyber attack injected malicious JavaScript into customer sites. Learn about CVE-2026-132224, cause, impact, & what security teams should do. Article Link: Optimizely CVE-2026-132224: Details, Impact, and Response
