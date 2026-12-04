@@ -1,0 +1,5 @@
+Foxconn has confirmed that attackers broke into some of its IT systems, after an extortion crew claimed the intrusion and reportedly demanded a 15 million dollar payment. The confirmation came via The Register, which framed the incident as the latest in a steady run of enterprise extortion cases.
+
+The details so far are thin: the crew's identity, how access was gained, and whether data was stolen or only access is being ransomed are all unconfirmed. Foxconn's scale as the world's largest electronics contract manufacturer means any operational disruption or customer-data exposure would have supply-chain resonance, but no such impact has been reported.
+
+What to watch: attribution of the extortion group, evidence of data theft beyond the intrusion claim, and any Foxconn customer notifications or filings that clarify scope. The ransom demand figure should be treated as reported rather than verified until more outlets corroborate it.

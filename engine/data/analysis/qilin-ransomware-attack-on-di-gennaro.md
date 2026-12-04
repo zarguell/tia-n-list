@@ -1,0 +1,5 @@
+Qilin claimed three victims on December 3 across three countries: Di Gennaro (digennaro.de), a German business services firm, Effico Servicios (efficoservicios.es), a Spanish energy service provider, and Newcon Builders (newconbuilders.com.sg), a construction company in Singapore. Each notice follows the group's standard formula, warning that the full leak will be published unless a company representative makes contact.
+
+The trio looks like a routine bulk listing rather than a targeted campaign: unrelated sectors and regions, identical extortion wording, no disclosed intrusion details. Qilin remains one of the more prolific leak-site operators, and volume days like this are its normal output. None of the three has publicly confirmed an incident yet.
+
+What to watch: whether any of the three victims acknowledges the attack, whether Qilin publishes the threatened data, and if the group sustains this pace through the week. As with all leak-site claims, treat these as alleged until confirmed.

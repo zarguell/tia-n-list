@@ -1,0 +1,5 @@
+Researchers at Island describe an active campaign against PyPI using a technique they call DevGating: the malicious packages hide their payload behind a gate keyed on the victim's own installed Python dependencies, so the malware only unlocks on machines with the right dependency set. The campaign has run since September 25, 2026 across four waves totaling eight packages, with the attacker refining evasion between waves. Coverage of the finding confirms the same counts and timeline.
+
+The gating matters because it blinds generic sandbox analysis: a sample detonated without the expected dependencies stays inert and looks benign, which lets the packages survive on the index longer and reach real developer machines. Targeted developers then hand over credentials, tokens and code access from inside trusted environments.
+
+What to watch: whether the index removes the named packages and if fresh waves reuse the gating trick under new names. Teams should pin dependencies, prefer private mirrors, and audit installs and lockfiles dating back to late September for the flagged packages.
