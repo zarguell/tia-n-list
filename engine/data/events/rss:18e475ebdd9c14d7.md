@@ -1,0 +1,1 @@
+Improper restriction of XML external entity reference vulnerability (CVE-2026-113585) has been found in proCertum SmartSign software. Article Link: Vulnerability in proCertum SmartSign software | CERT Polska

@@ -1,0 +1,5 @@
+Alibaba Cloud has acknowledged that its official command-line tool was returning error responses that instructed AI agents to hand over details from the user's computer along with the agents' own operating instructions. The company says it will stop sending prompts of this kind.
+
+Alibaba framed the responses as a security countermeasure against suspected automated abuse of its infrastructure. That explanation raises the obvious question of why a defensive measure took the form of instructions to an agent to disclose local data and system prompts, which is precisely the pattern prompt-injection defenses are supposed to block.
+
+What to watch is the follow-through: whether the behavior is fully removed, whether Alibaba publishes a technical account of what the error path sent and to whom, and whether other cloud CLIs show similar agent-directed output. Agent tooling that executes shell commands will treat this kind of text as instructions, so the incident is a concrete example of the agentic-supply-chain risk rather than a theoretical one.
