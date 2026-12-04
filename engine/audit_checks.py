@@ -46,6 +46,41 @@ SUSPECT_GENERIC = frozenset({"remote", "code", "execution", "critical",
 # fails.
 CODE_SPAN_RE = re.compile(r"(`+)([^`]+?)\1")
 
+# A single native-script NAME carrying an immediate English gloss in
+# parentheses is the one non-code shape that is readable prose, not bleed
+# (2026-12-03 owner decision a4a772588e41): the kimsuky file reads
+# "… the Defense Technology Promotion Institute (국방기술진흥연구소)". The gloss
+# must be a capitalized English name phrase (>= 2 words, lowercase name
+# connectors allowed) IMMEDIATELY before the paren, the paren must hold ONE
+# contiguous native-script run no longer than a name, and nothing Latin or
+# sentence-punctuated may ride inside it. Everything else stays detected:
+# unglossed native text, a lowercase lead-in ("ransomware (勒索软件要求支付比特币)"),
+# native script outside parens, or a mix with Latin/sentence punctuation.
+NATIVE_SCRIPT_CLASS = ("\\u0400-\\u04FF\\u4E00-\\u9FFF\\u3040-\\u30FF"
+                       "\\uAC00-\\uD7AF\\u0600-\\u06FF")
+_GLOSS_WORD = r"[A-Z][A-Za-z0-9'’&.\-]*"
+_GLOSS_CONNECTOR = r"(?:of|the|and|for|de|del|van|von|der|und|la|le|di|da)"
+GLOSSED_NATIVE_NAME_RE = re.compile(
+    r"(?<![A-Za-z])"
+    r"(?:" + _GLOSS_WORD + r"|" + _GLOSS_CONNECTOR + r")"
+    r"(?:[ \t]+(?:" + _GLOSS_WORD + r"|" + _GLOSS_CONNECTOR + r"))+"
+    r"[ \t]*\([ \t]*"
+    r"(?P<name>[" + NATIVE_SCRIPT_CLASS + r"]"
+    r"(?:[ \t'’·.\-]*[" + NATIVE_SCRIPT_CLASS + r"])*)"
+    r"[ \t]*\)")
+NATIVE_NAME_MAX = 60          # a name, not a sentence
+
+
+def _blank_glossed_names(text):
+    """Blank `English Name (原生名)` pairs to spaces (offsets stay aligned)."""
+    masked = list(text)
+    for m in GLOSSED_NATIVE_NAME_RE.finditer(text):
+        if len(m.group("name")) > NATIVE_NAME_MAX:
+            continue
+        for i in range(m.start(), m.end()):
+            masked[i] = " "
+    return "".join(masked)
+
 # Capitalized word in an original (case-preserving) title: a named product,
 # vendor, actor, or victim the headline bothers to name. Lowercase tokens
 # are phrasing; hyphen-compound fragments ("Use-After-Free") are phrasing
@@ -667,7 +702,11 @@ def language_scan(data_dir, max_files=800):
     prose — the 2026-08-23 'Chinese characters in an analysis' catch, made
     deterministic instead of luck-of-the-sample. Accented Latin and emoji are
     not flagged. Backticked code spans are exempt (2026-10-13 owner decision):
-    CJK inside `…`/```…``` passes, CJK in prose still fails."""
+    CJK inside `…`/```…``` passes, CJK in prose still fails. A single
+    native-script name with an immediate English gloss in parentheses is also
+    exempt (2026-12-03 owner decision a4a772588e41, the kimsuky shape
+    "Defense Technology Promotion Institute (국방기술진흥연구소)"); unglossed bleed
+    and native prose still fail."""
     hits = []
     for pat in ("analysis/*.md", "digests/*.md"):
         for f in glob.glob(os.path.join(data_dir, pat))[:max_files]:
@@ -676,6 +715,7 @@ def language_scan(data_dir, max_files=800):
             except Exception:
                 continue
             scrubbed = CODE_SPAN_RE.sub(lambda m: " " * len(m.group(0)), text)
+            scrubbed = _blank_glossed_names(scrubbed)
             m = CJK_RE.search(scrubbed)
             if m:
                 ctx = scrubbed[max(0, m.start() - 20):m.end() + 20].replace("\n", " ")
