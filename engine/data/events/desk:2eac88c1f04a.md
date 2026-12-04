@@ -1,0 +1,1 @@
+The OpenEMR community tagged version 8.3.0 on August 18, 2026, shipping new features alongside fixes. The release announcement points users to the GitHub release notes and the community forum thread. Later advisories reference 8.3.0 as the version fixing several stored cross-site scripting flaws.
