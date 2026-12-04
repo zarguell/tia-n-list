@@ -1,0 +1,3 @@
+Monash IVF has confirmed that attackers stole patient data including health and treatment information, dates of birth, and bank details. According to ITnews reporting, the company says social engineering helped the hackers copy the patient data. The ABC is also reporting the breach, which surfaced on December 4.
+
+The clinical nature of the stolen data makes this worse than a standard contact-info breach: fertility treatment records are highly sensitive and expose patients to targeted extortion. What to watch now is the confirmed scope of affected patients, how the social-engineering access worked and whether it reached internal clinical systems, and whether any of the stolen data surfaces publicly or draws a regulatory response.
