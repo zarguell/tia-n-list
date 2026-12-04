@@ -1,0 +1,5 @@
+Some patients of LifeStance Health, a large United States mental health provider, received emails directly from attackers containing links to leaked data. The material includes contact details and, in some cases, appointment dates and provider names. Published guidance tells recipients not to reply, follow the links, or download attached files. A company notice states the incident does not affect business operations.
+
+Direct contact with patients marks an escalation from a backend breach to personal pressure. Extortion crews use this tactic to multiply leverage: each frightened patient who clicks or pays validates the stolen set, and mental health records carry obvious sensitivity that raises the harm of any disclosure. The advice against engaging matters because follow-up messages often pose as support staff or payment channels.
+
+Watch for LifeStance to confirm how attackers obtained patient contact details and the size of the affected set, neither of which the current items establish. Patients should treat unexpected breach messages as hostile, verify through the company's published patient update page, and report the emails rather than answering them.
