@@ -1,0 +1,37 @@
+title: Lunex Stealer JScript Chain - Script Host Spawning a Hidden PowerShell Stager
+id: 4b2c8e0d-7a15-4d63-8f0a-93c5e7b1d284
+status: experimental
+description: Detects the entry stage of the Lunex Stealer delivery chain reported by ThreatDown in December 2026, where a 22 MB heavily obfuscated JScript file unpacks a PowerShell stager, a small loader, a custom-encrypted DLL and finally the stealer plus a rogue Google Translate browser extension. The JScript is executed by the Windows script host, which then starts PowerShell with a hidden window or an encoded/Base64 command so nothing of the chain is visible to the user. This behaviour is the pivot point that stays constant across the campaign's stages.
+references:
+  - https://threatdown.com/blog/lunex-stealer
+  - https://thehackernews.com/2026/12/lunex-stealer-targets-european.html
+  - https://gbhackers.com/fake-google-translate/
+author: Tia N. List
+date: 2026/12/04
+tags:
+  - attack.t1059
+  - attack.t1204
+  - attack.t1027
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\wscript.exe'
+      - '\cscript.exe'
+  selection_child:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_flags:
+    CommandLine|contains:
+      - '-EncodedCommand'
+      - 'FromBase64String'
+      - '-WindowStyle Hidden'
+      - '-w hidden'
+      - '-nop'
+  condition: selection_parent and selection_child and selection_flags
+falsepositives:
+  - Legacy logon scripts, software deployment wrappers and printer or drive-mapping scripts executed through wscript.exe or cscript.exe that call PowerShell with -nop or -WindowStyle Hidden; scope the rule to user workstations in the hospitality estate and review the parent script path before tuning
+level: medium
