@@ -1,0 +1,513 @@
+{
+ "date": "2026-12-04",
+ "decisions_path": "engine/data/triage/decisions-2026-12-04T0802.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:1341c441c03f3502",
+   "title": "Hackers exploit new Acronis Backup vulnerability in the wild",
+   "source": "bleepingcomputer.com",
+   "published_at": "2026-12-04T07:37:14Z",
+   "cves": [
+    "CVE-2026-87887"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Acronis has released hotfixes for an actively exploited vulnerability in its cPanel, WebHost Manager (WHM), and Plesk backup extension. The Acronis Backup plugin connects cPanel, WHM , and Plesk web-hosting control panel"
+  },
+  {
+   "id": "rss:2dd2f67fbe5e07f1",
+   "title": "Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets",
+   "source": "thehackernews.com",
+   "published_at": "2026-12-04T07:26:58Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "An attacker who takes over a mailbox in Zimbra Collaboration Suite, a self-hosted email and calendar platform, can quietly retain access after the owner changes their password, cybersecurity company Rapid7 said on Wednes"
+  },
+  {
+   "id": "rd:t3_1ychz8z",
+   "title": "How SCTPhantom escaped the Claude Cowork sandbox \u00b7 Bluebear",
+   "source": "bluebear.io",
+   "published_at": "2026-12-04T07:17:01Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "How SCTPhantom escaped the Claude Cowork sandbox (kernel bug to root, now patched)  via reddit r/netsec: How SCTPhantom escaped the Claude Cowork sandbox \u00b7 Bluebear "
+  },
+  {
+   "id": "rss:d67efff6277c00d7",
+   "title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs",
+   "source": "thehackernews.com",
+   "published_at": "2026-12-04T07:08:57Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The U.K. government has announced plans to bar public sector entities and critical national infrastructure (CNI) providers from paying ransomware gangs in an attempt to tackle cybercrime and cut the financial motive that"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "acronis-s-cpanel-backup-plugin-is-being-actively-exploited-for-s",
+   "title": "Acronis cPanel backup plugin actively exploited for root escalation",
+   "n_events": 22,
+   "last_seen": "2026-12-04T07:37:14Z",
+   "first_event_title": "Acronis's cPanel backup plugin is being actively exploited for silent root escalation - patch now. 9 detections, 15 IOCs. Full analysis + IO"
+  },
+  {
+   "id": "unpatched-zimbra-flaw-lets-hackers-keep-mailbox-access-even-afte",
+   "title": "Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets",
+   "n_events": 1,
+   "last_seen": "2026-12-04T07:26:58Z",
+   "first_event_title": "Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets"
+  },
+  {
+   "id": "how-sctphantom-escaped-the-claude-cowork-sandbox-bluebear",
+   "title": "How SCTPhantom escaped the Claude Cowork sandbox \u00b7 Bluebear",
+   "n_events": 1,
+   "last_seen": "2026-12-04T07:17:01Z",
+   "first_event_title": "How SCTPhantom escaped the Claude Cowork sandbox \u00b7 Bluebear"
+  },
+  {
+   "id": "u-k-to-ban-hospitals-schools-and-critical-infrastructure-from-pa",
+   "title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs",
+   "n_events": 1,
+   "last_seen": "2026-12-04T07:08:57Z",
+   "first_event_title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs"
+  },
+  {
+   "id": "best-antivirus-software-for-the-healthcare-sector-top-10-2027",
+   "title": "Best Antivirus Software for the Healthcare Sector: Top 10 (2027)",
+   "n_events": 0,
+   "last_seen": "2026-12-04T06:57:03Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "trojanized-microsoft-store-2fa-apps-hid-backdoors-hit-220-victim",
+   "title": "Trojanized Microsoft Store 2FA apps hid backdoors, hit 220 victims (Unit 42)",
+   "n_events": 1,
+   "last_seen": "2026-12-04T06:43:29.000Z",
+   "first_event_title": "Unit 42 found Microsoft Store 2FA malware inside four Trojanized Microsoft Store apps, hitting 220 victims with Telegram C2 and Electron bac"
+  },
+  {
+   "id": "woolworths-database-breached-14-million-customers-affected",
+   "title": "Woolworths database breached, 14 million customers affected",
+   "n_events": 4,
+   "last_seen": "2026-12-04T06:37:31.000Z",
+   "first_event_title": "Breaking: Woolworths database breached by cyber criminals Woolworths Group has announced that its database of 14 million customers has been "
+  },
+  {
+   "id": "operation-broken-ledger-tampa-scambaiting-event-blocked-28m-from",
+   "title": "Operation Broken Ledger: Tampa scambaiting event blocked $28M from scammers (Huntress)",
+   "n_events": 1,
+   "last_seen": "2026-12-04T06:37:15.000Z",
+   "first_event_title": "Huntress says Tampa scambaiting event stopped more than $28 million from reaching scammers A week-long Tampa event uniting scambaiters, hack"
+  },
+  {
+   "id": "aws-warns-hackers-could-steal-cloud-credentials-through-exposed",
+   "title": "AWS Warns Hackers Could Steal Cloud Credentials Through Exposed AI Servers as Attacks Surge",
+   "n_events": 1,
+   "last_seen": "2026-12-04T06:23:57Z",
+   "first_event_title": "AWS Warns Hackers Could Steal Cloud Credentials Through Exposed AI Servers as Attacks Surge"
+  },
+  {
+   "id": "critical-21-year-old-linux-flaw-lets-hackers-bypass-firewall-rul",
+   "title": "Critical 21-year-old Linux kernel flaw enables firewall bypass via IPv6",
+   "n_events": 12,
+   "last_seen": "2026-12-04T06:08:54Z",
+   "first_event_title": "Critical 21-year-old Linux flaw lets hackers bypass firewall rules"
+  },
+  {
+   "id": "doordash-discloses-data-breach-caused-by-ai-powered-cyberattack",
+   "title": "DoorDash discloses data breach caused by AI-powered cyberattack",
+   "n_events": 7,
+   "last_seen": "2026-12-04T06:01:00.484Z",
+   "first_event_title": "DoorDash discloses data breach caused by AI-powered cyberattack"
+  },
+  {
+   "id": "elinktek-uz801-4g-lte-dongle-backdoor-allows-unauthenticated-rem",
+   "title": "Elinktek UZ801 4G LTE dongle backdoor allows unauthenticated remote control (CVE-2026-105103)",
+   "n_events": 1,
+   "last_seen": "2026-12-04T06:00:40.000Z",
+   "first_event_title": "CVE-2026-105103: Elinktek UZ801 4G LTE USB Dongle firmware (\u2264 UFI003S_V03_ZX_DD_250226) has a CRITICAL, intentional backdoor \u2014 unauthenticat"
+  },
+  {
+   "id": "multiple-openvpn-vulnerabilities-let-hackers-crash-vpn-servers-a",
+   "title": "Multiple OpenVPN Vulnerabilities Let Hackers Crash VPN Servers and Gain Root Privileges",
+   "n_events": 1,
+   "last_seen": "2026-12-04T05:52:46Z",
+   "first_event_title": "Multiple OpenVPN Vulnerabilities Let Hackers Crash VPN Servers and Gain Root Privileges"
+  },
+  {
+   "id": "irahook-rat-hidden-in-fake-unoplay-game-could-steal-passwords-an",
+   "title": "IRAHook RAT Hidden in Fake UnoPlay Game Could Steal Passwords and Control Windows PCs",
+   "n_events": 1,
+   "last_seen": "2026-12-04T05:51:30Z",
+   "first_event_title": "IRAHook RAT Hidden in Fake UnoPlay Game Could Steal Passwords and Control Windows PCs"
+  },
+  {
+   "id": "how-to-protect-yourself-online-after-cloudflare-s-warning-on-ai",
+   "title": "How to Protect Yourself Online After Cloudflare\u2019s Warning on AI Encryption",
+   "n_events": 0,
+   "last_seen": "2026-12-04T05:39:27Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "eu-warns-meta-over-deceptive-ads-exposing-users-to-severe-financ",
+   "title": "EU Warns Meta Over Deceptive Ads Exposing Users to Severe Financial Losses",
+   "n_events": 1,
+   "last_seen": "2026-12-04T05:37:43Z",
+   "first_event_title": "EU Warns Meta Over Deceptive Ads Exposing Users to Severe Financial Losses"
+  },
+  {
+   "id": "microsoft-365-copilot-vulnerabilities-allow-hackers-to-steal-sen",
+   "title": "Microsoft 365 Copilot Vulnerabilities Allow Hackers to Steal Sensitive Data Without User Interaction",
+   "n_events": 1,
+   "last_seen": "2026-12-04T05:22:52Z",
+   "first_event_title": "Microsoft 365 Copilot Vulnerabilities Allow Hackers to Steal Sensitive Data Without User Interaction"
+  },
+  {
+   "id": "mitel-micollab-and-mivb-svi-flaws-actively-exploited-with-no-pat",
+   "title": "Mitel MiCollab and MiVB SVI flaws actively exploited with no patch (MISA-2026-0015)",
+   "n_events": 1,
+   "last_seen": "2026-12-04T05:15:11.000Z",
+   "first_event_title": "Mitel says new MiCollab and MiVB SVI flaws are exploited now, and there is no patch. Even 10.3.0.18 with last month's fix is affected. Harde"
+  },
+  {
+   "id": "internet-society-foundation-awards-3-85-million-to-strengthen-cy",
+   "title": "Internet Society Foundation Awards $3.85 Million to Strengthen Cybersecurity Worldwide",
+   "n_events": 0,
+   "last_seen": "2026-12-04T05:01:56Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "feds-ai-firms-disclosed-recent-discoveries-on-cryptography-nsa-w",
+   "title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance",
+   "n_events": 80,
+   "last_seen": "2026-12-04T04:43:16.059Z",
+   "first_event_title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance"
+  },
+  {
+   "id": "the-risk-of-consumer-to-corporate-re-sent-emails",
+   "title": "The Risk of Consumer-to-Corporate Re-Sent Emails",
+   "n_events": 2,
+   "last_seen": "2026-12-04T04:37:48.000Z",
+   "first_event_title": "The Risk of Consumer-to-Corporate Re-Sent Emails"
+  },
+  {
+   "id": "zimbra-s-document-editor-token-lets-a-stranger-run-commands-on-t",
+   "title": "Zimbra's document editor token lets a stranger run commands on the mail server, and the patch leaves the token logic in place (CVE-2026-93646)",
+   "n_events": 1,
+   "last_seen": "2026-12-04T04:29:45Z",
+   "first_event_title": "Zimbra's document editor token lets a stranger run commands on the mail server, and the patch leaves the token logic in place (CVE-2026-93646)"
+  },
+  {
+   "id": "openmage-lts-rce-exploited-to-drop-web-shell-fixed-in-20-19-4-an",
+   "title": "OpenMage LTS RCE exploited to drop web shell, fixed in 20.19.4 and 20.18.6",
+   "n_events": 1,
+   "last_seen": "2026-12-04T04:28:12.000Z",
+   "first_event_title": "Attackers chained an OpenMage LTS RCE flaw with SQL injection to drop a web shell. OpenMage LTS 20.19.4 and 20.18.6 fix the media API bug. #"
+  },
+  {
+   "id": "cjdoor-a-backdoor-abusing-cjdns",
+   "title": "CJDoor: A Backdoor Abusing cjdns",
+   "n_events": 1,
+   "last_seen": "2026-12-04T04:06:16Z",
+   "first_event_title": "CJDoor: A Backdoor Abusing cjdns"
+  },
+  {
+   "id": "github-repos-abused-for-c2-dead-drops-and-actions-tag-poisoning",
+   "title": "GitHub repos abused for C2 dead drops and Actions tag poisoning",
+   "n_events": 1,
+   "last_seen": "2026-12-04T03:31:54.337Z",
+   "first_event_title": "GitHub C2 is live: dead drops (GitDoor, DPRK), AI agent hijacking via issues, Actions tag poisoning (CVE-2026-31976). Pin Actions to commit "
+  },
+  {
+   "id": "smart-dental-care-breach-exposes-staff-ids-linked-to-11-prisons",
+   "title": "Smart Dental Care breach exposes staff IDs linked to 11 prisons",
+   "n_events": 6,
+   "last_seen": "2026-12-04T03:16:45.253Z",
+   "first_event_title": "Smart Dental Care Data Breach \u2013 Behind Bars. 102 staff IDs linked to 11 prisons. Home addresses, bank details, passport numbers and 73 emerg"
+  },
+  {
+   "id": "hpe-central-on-premises-2-5-8-13-fixes-21-flaws-including-two-cv",
+   "title": "HPE Central On-Premises 2.5.8.13 fixes 21 flaws including two CVSS 10.0 hard-coded credential bugs",
+   "n_events": 18,
+   "last_seen": "2026-12-04T02:38:21.572Z",
+   "first_event_title": "HPE COP 2.5.8.13 fixes 21 HPE Central On-Premises flaws, led by two CVSS 10.0 hard-coded credential bugs (CVE-2026-137285, CVE-2026-137286)."
+  },
+  {
+   "id": "isc-stormcast-for-friday-december-4th-2026-https-isc-sans-edu-po",
+   "title": "ISC Stormcast For Friday, December 4th, 2026 (Fri, Dec 4th)",
+   "n_events": 0,
+   "last_seen": "2026-12-04T02:35:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "monash-ivf-cyber-hack-exposes-bank-details-and-health-records",
+   "title": "Monash IVF cyber hack exposes bank details and health records",
+   "n_events": 2,
+   "last_seen": "2026-12-04T02:20:07.654Z",
+   "first_event_title": "Breaking: Bank details, health records stolen in Monash IVF cyber hack Monash IVF says health and treatment information, dates of births, an"
+  },
+  {
+   "id": "cve-2026-108142-critical-veeam-backup-replication-authorization",
+   "title": "CVE-2026-108142: Critical Veeam Backup & Replication Authorization Bypass",
+   "n_events": 4,
+   "last_seen": "2026-12-04T02:01:56.000Z",
+   "first_event_title": "CVE-2026-108142: Critical Veeam Backup & Replication Authorization Bypass"
+  },
+  {
+   "id": "def-con-34-cpv-relearning-the-lessons-from-the-year-of-the-data",
+   "title": "DEF CON 34 - CPV - Relearning the Lessons from the 'Year of the Data Breach' - Anthony Hendricks",
+   "n_events": 0,
+   "last_seen": "2026-12-04T01:50:15Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "canadian-cyber-centre-flags-in-the-wild-exploitation-of-veeam-se",
+   "title": "Canadian Cyber Centre flags in-the-wild exploitation of Veeam Service Provider Console flaws CVE-2026-58072 and CVE-2026-58073",
+   "n_events": 4,
+   "last_seen": "2026-12-04T01:46:58.639Z",
+   "first_event_title": "Exploited: two critical Veeam Service Provider Console flaws (CVE-2026-58073 CVSS 9.5, CVE-2026-58072). Canada's Cyber Centre flagged in-the"
+  },
+  {
+   "id": "django4shell-vulnerability-enables-django-rce-via-geodjango-form",
+   "title": "Django4Shell Vulnerability Enables Django RCE via GeoDjango Form Validation",
+   "n_events": 19,
+   "last_seen": "2026-12-04T01:25:25.828Z",
+   "first_event_title": "Django4Shell Vulnerability Enables Django RCE via GeoDjango Form Validation"
+  },
+  {
+   "id": "critical-vbulletin-flaw-gets-public-exploit-for-unauthenticated",
+   "title": "Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution",
+   "n_events": 16,
+   "last_seen": "2026-12-04T01:21:56Z",
+   "first_event_title": "Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution"
+  },
+  {
+   "id": "why-does-the-official-tiktok-live-installer-get-flagged-on-virus",
+   "title": "Why does the official tiktok live installer get flagged on virus total",
+   "n_events": 0,
+   "last_seen": "2026-12-04T00:56:04Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "mercurial-7-2-6-fixes-four-chained-code-execution-vulnerabilitie",
+   "title": "Mercurial 7.2.6 fixes four chained code-execution vulnerabilities",
+   "n_events": 1,
+   "last_seen": "2026-12-04T00:39:46.000Z",
+   "first_event_title": "Mercurial 7.2.6 fixes four chained Mercurial vulnerabilities that allow code execution on clients and servers. Upgrade now and disable archi"
+  },
+  {
+   "id": "jetbrains-patches-teamcity-authentication-bypass-and-flaws-acros",
+   "title": "JetBrains patches TeamCity authentication bypass and flaws across Ktor and Kotlin",
+   "n_events": 10,
+   "last_seen": "2026-12-04T00:37:02.000Z",
+   "first_event_title": "JetBrains patched 12 JetBrains security vulnerabilities across TeamCity, Ktor, and Kotlin, led by CVSS 9.1 TeamCity authentication bypass CV"
+  },
+  {
+   "id": "8-malicious-pypi-packages-use-python-dependencies-as-keys-to-unl",
+   "title": "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware",
+   "n_events": 2,
+   "last_seen": "2026-12-04T00:21:37.000Z",
+   "first_event_title": "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware"
+  },
+  {
+   "id": "apache-ofbiz-24-09-09-fixes-33-vulnerabilities-including-remote",
+   "title": "Apache OFBiz 24.09.09 fixes 33 vulnerabilities including remote code execution",
+   "n_events": 1,
+   "last_seen": "2026-12-04T00:11:19.000Z",
+   "first_event_title": "Apache OFBiz 24.09.09 fixes 33 Apache OFBiz vulnerabilities, including remote code execution, payment forgery and access control bugs. Upgra"
+  },
+  {
+   "id": "cve-2026-61500-rejetto-hfs-critical-session-key-flaw",
+   "title": "CVE-2026-61500 Rejetto HFS critical session-key flaw",
+   "n_events": 40,
+   "last_seen": "2026-12-04T00:07:04.000Z",
+   "first_event_title": "\ud83e\udd16 CVE-2026-61500 (CVSS 9.3): critical flaw in Rejetto HTTP File Server (HFS). A weak PRNG makes the session key predictable, letting an atta"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apple-security-advisory-av26-839",
+   "title": "Apple security advisory (AV26-839)",
+   "n_events": 1,
+   "last_seen": "2026-08-21T13:55:45Z",
+   "first_event_title": "Apple security advisory (AV26-839)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "control-systems-abb-security-advisory-av26-1215",
+   "title": "ABB KNXnet/IP Interface vulnerability advisory (AV26-1215)",
+   "n_events": 1,
+   "last_seen": "2026-11-30T15:20:42Z",
+   "first_event_title": "[Control systems] ABB security advisory (AV26-1215)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-codesys-security-advisory-av26-1216",
+   "title": "[Control systems] Codesys security advisory (AV26-1216)",
+   "n_events": 1,
+   "last_seen": "2026-12-01T17:00:41Z",
+   "first_event_title": "[Control systems] Codesys security advisory (AV26-1216)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "dell-security-advisory-av26-1213",
+   "title": "Dell security advisory AV26-1213: Enterprise Sonic Distribution and Secure Connect Gateway vulnerabilities",
+   "n_events": 1,
+   "last_seen": "2026-11-30T14:30:44Z",
+   "first_event_title": "Dell security advisory (AV26-1213)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "google-security-advisory-av26-904",
+   "title": "Google security advisory (AV26-904)",
+   "n_events": 2,
+   "last_seen": "2026-09-09T20:49:30Z",
+   "first_event_title": "Google security advisory (AV26-904)"
+  },
+  {
+   "id": "google-security-advisory-av26-939",
+   "title": "Google security advisory (AV26-939)",
+   "n_events": 1,
+   "last_seen": "2026-09-18T15:55:39Z",
+   "first_event_title": "Google security advisory (AV26-939)"
+  },
+  {
+   "id": "grafana-security-advisory-av26-860",
+   "title": "Grafana Alloy Vulnerability CVE-2026-19516",
+   "n_events": 3,
+   "last_seen": "2026-10-13T16:00:56.470Z",
+   "first_event_title": "Grafana security advisory (AV26-860)"
+  },
+  {
+   "id": "isc-stormcast-for-tuesday-october-6th-2026-https-isc-sans-edu-po",
+   "title": "More RMM Tools In the Wild, (Tue, Oct 6th)",
+   "n_events": 1,
+   "last_seen": "2026-10-06T09:40:38Z",
+   "first_event_title": "More RMM Tools In the Wild, (Tue, Oct 6th)"
+  },
+  {
+   "id": "ransomware-hackers-use-ai-assistant-to-target-hospitals-and-scho",
+   "title": "Ransomware Hackers Use AI Assistant to Target Hospitals and Schools",
+   "n_events": 1,
+   "last_seen": "2026-11-30T13:30:42Z",
+   "first_event_title": "Ransomware Hackers Use AI Assistant to Target Hospitals and Schools, Steal Data and Lock Files"
+  },
+  {
+   "id": "ransomware-has-a-new-target-is-your-backup-ready",
+   "title": "Ransomware has a new target. Is your backup ready?",
+   "n_events": 2,
+   "last_seen": "2026-10-07T14:32:48.963Z",
+   "first_event_title": "Ransomware has a new target. Is your backup ready?"
+  },
+  {
+   "id": "ai-genie-in-the-wild",
+   "title": "AI Genie in the Wild",
+   "n_events": 1,
+   "last_seen": "2026-08-11T15:55:11Z",
+   "first_event_title": "AI Genie in the Wild"
+  },
+  {
+   "id": "phishing-toolkit-uses-passkeys-to-maintain-access-after-password-3",
+   "title": "Phishing Toolkit Uses Passkeys to Maintain Access After Password Resets",
+   "n_events": 1,
+   "last_seen": "2026-08-21T14:22:06Z",
+   "first_event_title": "Phishing Toolkit Uses Passkeys to Maintain Access After Password Resets"
+  },
+  {
+   "id": "remus-malware-claims-gmail-access-even-after-you-change-your-pas",
+   "title": "Remus malware claims Gmail access even after you change your password",
+   "n_events": 3,
+   "last_seen": "2026-11-13T08:57:43.491Z",
+   "first_event_title": "Source: Malwarebytes Labs Read: https://www. malwarebytes.com/blog/news/202 6/11/remus-malware-claims-gmail-access-even-after-you-change-you"
+  }
+ ]
+}
