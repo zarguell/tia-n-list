@@ -1,0 +1,3 @@
+European law enforcement has taken down a money-laundering platform described as a cash-cleaning service for ransomware operations linked to Conti and Trickbot. Four people were arrested, according to The Register's December 4 report.
+
+Conti and Trickbot infrastructure has been a recurring target for joint European operations, and removing a shared laundering channel complicates cashout for affiliated crews even when the malware operations themselves persist under new branding. What to watch: official statements from Europol or participating national agencies confirming the arrests, naming the platform, and indicating whether seized infrastructure yields further indictments.

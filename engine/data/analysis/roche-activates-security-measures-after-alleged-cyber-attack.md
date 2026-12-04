@@ -1,0 +1,3 @@
+Roche says it has activated its incident response procedures after reports of a potential cybersecurity incident at the Swiss pharmaceutical company. In a company statement quoted on December 4, Roche said it was aware of the reports and had triggered its standard processes. No confirmed intrusion, ransomware claim, or data theft appears in the company statement as collected.
+
+A German incident tracker has tagged the episode as a ransomware attack with alleged data theft, but that characterization is unverified and goes beyond anything Roche has confirmed. What to watch: a follow-up statement from Roche clarifying whether an intrusion actually occurred, and whether any ransomware group names the company on a leak site.

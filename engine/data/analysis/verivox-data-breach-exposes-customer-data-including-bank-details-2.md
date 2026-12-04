@@ -1,0 +1,3 @@
+Attackers stole personal customer data from Verivox, the German price-comparison portal, including bank account details. The report comes from heise, a reputable German technology outlet, and was followed by consumer guidance from Finanztip on what affected customers should do now.
+
+Bank details raise the stakes beyond a routine contact-data breach, since stolen account information feeds direct-debit fraud and targeted phishing. What to watch: confirmation of how many customers are affected, how the attackers got in, and whether Verivox directly notifies account holders or offers protective measures.
