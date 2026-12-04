@@ -45,7 +45,7 @@ import redirects as redir_mod
 # Same predicate triage uses when it stamps, so the render gate can never drift
 # from the stamp again (2026-12-04: it tested a `verified` key the stamp never
 # writes, and every verified low-trust story silently stopped rendering).
-from store import provenance_verified
+from store import provenance_verified, write_json
 
 # merged story id -> canonical id, filled by load_stories() (one pass over the
 # store) and consumed by write() so no generated page links a merged-away URL.
@@ -59,6 +59,75 @@ STORIES_DIR = os.path.join(ENGINE, "data", "stories")
 DIGESTS_DIR = os.path.join(ENGINE, "data", "digests")
 CTI_DIR = os.path.join(ENGINE, "data", "cti")
 ANALYSIS_DIR = os.path.join(ENGINE, "data", "analysis")
+STATE_FILE = os.path.join(ENGINE, "data", "state.json")
+
+# Where the staged specificity meter (prose_lint.SPECIFICITY_STAGE "warn",
+# decision e732e816ab3e) remembers the backlog it last reported. Key only —
+# the value rides in state.json, the file ingest already owns (written here
+# through store.write_json, the store's atomic writer).
+SPECIFICITY_BACKLOG_KEY = "prose_specificity_backlog"
+
+
+def _read_specificity_backlog():
+    """The backlog (list of analysis slugs) recorded by the last build, or
+    None when state.json is absent, unreadable, or carries no such value.
+
+    None is the 'first build' signal: it must log the full WARN even though
+    there is nothing to compare against."""
+    try:
+        with open(STATE_FILE, encoding="utf-8") as fh:
+            state = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(state, dict):
+        return None
+    prev = state.get(SPECIFICITY_BACKLOG_KEY)
+    return sorted(prev) if isinstance(prev, list) else None
+
+
+def _write_specificity_backlog(backlog):
+    """Record the backlog in state.json via the store's atomic writer.
+
+    Read-modify-write so ingest's keys (rss watermarks, seen-reddit ring)
+    survive; a failure here is telemetry loss only, never a build failure.
+    """
+    state = {}
+    try:
+        with open(STATE_FILE, encoding="utf-8") as fh:
+            loaded = json.load(fh)
+        if isinstance(loaded, dict):
+            state = loaded
+    except (OSError, ValueError):
+        pass
+    state[SPECIFICITY_BACKLOG_KEY] = list(backlog)
+    try:
+        write_json(STATE_FILE, state, indent=1)
+    except OSError:
+        pass
+
+
+def log_specificity_backlog(backlog, probe_count, stage="warn", log=print):
+    """Log the store-wide stage-2 meter only when it CHANGED.
+
+    2026-12-03 owner decision 48c64e91703e: keep the meter, kill the
+    repetition. The count is useful the day it moves (a new analysis trips
+    the rule, a backfill clears one) and is pure noise on every other build,
+    so the sorted membership is compared against state.json's
+    "prose_specificity_backlog". An unchanged backlog logs nothing; a first
+    build (no stored value) and any count/membership change log the full
+    line. A zero backlog stays silent — an empty backlog is the signal to
+    flip the stage, not log noise (decision e732e816ab3e)."""
+    current = sorted(backlog)
+    previous = _read_specificity_backlog()
+    if previous == current:
+        return
+    if current:
+        log(f"WARN prose specificity (stage={stage}): "
+            f"{len(current)} of {probe_count} shipped analysis file(s) "
+            f"would newly fail (not quarantined): "
+            f"{', '.join(current[:20])}"
+            + (" ..." if len(current) > 20 else ""))
+    _write_specificity_backlog(current)
 
 # bleach allowlist for article/analysis/digest bodies (the ONLY |safe renders).
 # Tags/attrs/protocols here are the complete set that survives sanitize().
@@ -1071,7 +1140,10 @@ def run_prose_gate(cards_by_id, today=None, log=print):
     Under the staged specificity rule (prose_lint.SPECIFICITY_STAGE "warn",
     decision e732e816ab3e) this also logs the STORE-WIDE count of shipped
     analyses that would newly fail, so the backlog is measurable before the
-    stage flips to "hard" and files start being quarantined."""
+    stage flips to "hard" and files start being quarantined. Since decision
+    48c64e91703e that line is change-triggered only (see
+    log_specificity_backlog): the backlog is recorded in state.json and an
+    unchanged backlog is silent."""
     import prose_lint
     # Digest-linked set (2026-11-30 owner decision 813337214ed0): a page a
     # published digest already links must keep a Desk analysis even when the
@@ -1113,12 +1185,10 @@ def run_prose_gate(cards_by_id, today=None, log=print):
         backlog = [sid for sid in
                    prose_lint.specificity_backlog(ANALYSIS_DIR, probe)
                    if sid in probe]
-        if backlog:
-            log(f"WARN prose specificity (stage={prose_lint.SPECIFICITY_STAGE}): "
-                f"{len(backlog)} of {len(probe)} shipped analysis file(s) "
-                f"would newly fail (not quarantined): "
-                f"{', '.join(backlog[:20])}"
-                + (" ..." if len(backlog) > 20 else ""))
+        # 2026-12-03 owner decision 48c64e91703e: log the full line only
+        # when the backlog changed (see log_specificity_backlog).
+        log_specificity_backlog(backlog, len(probe),
+                                stage=prose_lint.SPECIFICITY_STAGE, log=log)
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     dp = os.path.join(DIGESTS_DIR, today + ".md")
     if not os.path.exists(dp):

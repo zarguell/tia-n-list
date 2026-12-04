@@ -635,6 +635,10 @@ with tempfile.TemporaryDirectory() as td:
     ssg.STORIES_DIR, ssg.ANALYSIS_DIR, ssg.DIGESTS_DIR = (stories_dir,
                                                           analysis_dir,
                                                           digests_dir)
+    # the meter records its backlog in state.json (decision 48c64e91703e) —
+    # point it at the fixture dir so a test run never dirties the real store
+    real_state_file = ssg.STATE_FILE
+    ssg.STATE_FILE = os.path.join(td, "state.json")
     gate_log = []
     ssg.run_prose_gate({"stub-story": {
         "id": "stub-story", "title": "",
@@ -645,6 +649,7 @@ with tempfile.TemporaryDirectory() as td:
           any("1 of 1 shipped analysis" in m for m in gate_log))
     check("prose gate still does not quarantine at stage=warn",
           os.path.exists(os.path.join(analysis_dir, "stub-story.md")))
+    ssg.STATE_FILE = real_state_file
 
 # flipping the stage makes the same text a HARD (quarantining) violation
 try:
@@ -670,6 +675,10 @@ with tempfile.TemporaryDirectory() as td:
     ssg.STORIES_DIR = stories_dir
     ssg.ANALYSIS_DIR = analysis_dir
     ssg.DIGESTS_DIR = digests_dir
+    # the specificity meter writes state.json (decision 48c64e91703e) — keep
+    # every gate call in this fixture away from the real store file
+    real_state_file = ssg.STATE_FILE
+    ssg.STATE_FILE = os.path.join(td, "state.json")
     log = []
     # live card with a bad analysis + an orphan analysis with NO card
     json.dump({"id": "live-story", "title": "t"},
@@ -738,6 +747,78 @@ with tempfile.TemporaryDirectory() as td:
           any("raw HTML" in m for m in prose_lint.lint_analysis(
               "CVE-2026-0000 is bad, versions 1.2.3 affected. Payload 1<img src=x> runs.")))
     log.clear()
+    ssg.STATE_FILE = real_state_file
+
+# --- 6b: the store-wide specificity meter is change-triggered only -------------
+# 2026-12-03 owner decision 48c64e91703e: keep the meter, kill the repetition.
+# The backlog line used to print on EVERY build (23 of 3691 shipped files,
+# day after day); it now prints only when the sorted membership moves, with
+# the last value recorded in state.json under "prose_specificity_backlog".
+# The per-file "specificity (kept, stage=warn)" WARNs are untouched — only the
+# store-wide line is throttled, and a first build (no stored value) logs it.
+with tempfile.TemporaryDirectory() as td:
+    stories_dir = os.path.join(td, "stories")
+    analysis_dir = os.path.join(td, "analysis")
+    digests_dir = os.path.join(td, "digests")
+    state_file = os.path.join(td, "state.json")
+    for d in (stories_dir, analysis_dir, digests_dir):
+        os.makedirs(d)
+    real_state_file = ssg.STATE_FILE
+    ssg.STORIES_DIR, ssg.ANALYSIS_DIR, ssg.DIGESTS_DIR = (stories_dir,
+                                                          analysis_dir,
+                                                          digests_dir)
+    ssg.STATE_FILE = state_file
+
+    def _card(sid):
+        json.dump({"id": sid, "title": ""},
+                  open(os.path.join(stories_dir, sid + ".json"), "w"), indent=1)
+        return {"id": sid, "title": "", "score": 1.0,
+                "events": [{"title": "Utilities hit",
+                            "snippet": "A cluster hit utilities."}]}
+
+    def _build(sids):
+        gate_log = []
+        ssg.run_prose_gate({sid: _card(sid) for sid in sids},
+                           today="2026-12-03", log=gate_log.append)
+        return [m for m in gate_log if "shipped analysis file(s)" in m]
+
+    def _analysis(sid):
+        open(os.path.join(analysis_dir, sid + ".md"), "w").write(YEAR_ONLY)
+
+    # state.json is ingest's file too: its keys must survive the meter's write
+    json.dump({"last_miniflux_id": 7}, open(state_file, "w"), indent=1)
+    for sid in ("alpha", "beta"):
+        _analysis(sid)
+    first = _build(["alpha", "beta"])
+    check("first build (no stored backlog) logs the full line",
+          len(first) == 1 and "2 of 2 shipped analysis" in first[0])
+    check("the meter records the backlog in state.json",
+          json.load(open(state_file)).get("prose_specificity_backlog")
+          == ["alpha", "beta"])
+    check("the meter preserves ingest's own state keys",
+          json.load(open(state_file)).get("last_miniflux_id") == 7)
+    check("an unchanged backlog logs nothing on the next build",
+          _build(["alpha", "beta"]) == [])
+
+    _analysis("gamma")
+    gained = _build(["alpha", "beta", "gamma"])
+    check("a backlog that gains a slug logs the full line again",
+          len(gained) == 1 and "3 of 3 shipped analysis" in gained[0]
+          and "gamma" in gained[0])
+    check("the gain is recorded, so the same set stays silent",
+          _build(["alpha", "beta", "gamma"]) == []
+          and json.load(open(state_file))["prose_specificity_backlog"]
+          == ["alpha", "beta", "gamma"])
+
+    os.remove(os.path.join(analysis_dir, "beta.md"))   # card still exists
+    lost = _build(["alpha", "beta", "gamma"])
+    check("a backlog that loses one logs the full line again",
+          len(lost) == 1 and "2 of 3 shipped analysis" in lost[0])
+    check("the shrink is recorded, so the same set stays silent",
+          _build(["alpha", "beta", "gamma"]) == []
+          and json.load(open(state_file))["prose_specificity_backlog"]
+          == ["alpha", "gamma"])
+    ssg.STATE_FILE = real_state_file
 
 # --- 7: internal triage bookkeeping = DISTINCT WARN, never a hard fail -----
 # (2026-10-17 audit Issue 2 / Rec 4b. The two shipped analyses below leaked
