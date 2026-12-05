@@ -1,0 +1,1 @@
+Ransomware.live detected that F. Hoffmann-La Roche AG was listed on the Inception extortion group's leak site on 2 December 2026 at 23:51 UTC, with an estimated attack date of 2 December 2026 and a publication deadline of 4 December 2026. The tracker records the group's claim of data on roughly 3 million people and a 169 GB archive as unverified.
