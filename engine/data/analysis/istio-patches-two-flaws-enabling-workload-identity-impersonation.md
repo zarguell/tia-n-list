@@ -1,0 +1,5 @@
+Istio published a security advisory covering two vulnerabilities: CVE-2026-145366 and CVE-2026-145368. CVE-2026-145366 allows workload identity impersonation when an external certificate is used, letting an attacker assume a workload's identity. The advisory was posted on GitHub (GHSA-jjv7-h974-mjch) and the flaws are tracked as patched, with affected users expected to update.
+
+CVE-2026-145368 is the second patched flaw; the advisory's short summary does not detail its mechanism beyond inclusion in the same fix. The available event content does not name fixed versions or affected release branches, so operators should consult the advisory for the precise upgrade path. Workload identity impersonation in a service mesh context can enable unauthorized service-to-service access and lateral movement.
+
+Defenders running Istio should apply the patched release and review configurations involving external certificates for workload identity. Until upgraded, restrict who can present external certificates and monitor for unexpected workload identity assertions. Re-check mesh policies after upgrade to ensure impersonation paths are closed.
