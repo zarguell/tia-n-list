@@ -1,0 +1,1 @@
+Wisevoter reported on December 4, 2026 that NRG Energy confirmed a cybersecurity incident in which an unauthorized party accessed personal information on customers and prospective customers while the company advances a 4.9 GW generation asset sale.
