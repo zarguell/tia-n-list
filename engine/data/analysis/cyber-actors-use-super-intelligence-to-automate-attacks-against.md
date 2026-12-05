@@ -1,0 +1,5 @@
+The FBI, via IC3, has warned that cyber actors are using advanced AI-powered attack frameworks, including ARTEX, to automate attacks against US government, law enforcement, and critical infrastructure targets. The alert frames the threat as AI-driven automation of intrusion activity rather than a single vulnerability, and the Mastodon-sourced reports echo the same FBI warning under the "super intelligence" label.
+
+The warning arrives without named CVEs, victim counts, or specific incidents, so its immediate value is as a strategic signal rather than a patching directive. ARTEX is the concrete framework named in both the IC3 title and the FBI alert coverage, which gives defenders a specific tool name to hunt for in telemetry and threat-intelligence feeds.
+
+Security teams should review detection coverage for automated reconnaissance, credential abuse, and lateral movement that an AI-driven framework could accelerate. Watch for follow-up reporting that ties ARTEX or comparable frameworks to specific breaches, indicators of compromise, or affected agencies, which would shift this from an advisory into an incident-driven response.

@@ -1,0 +1,3 @@
+A widely circulated analysis argues that a recent NSA advisory implies 256-bit elliptic curve cryptography can no longer be considered secure, prompting debate over whether hardware security keys and other ECC-dependent systems need migration. The companion post, "Are Your Hardware Keys Still Safe?", frames the issue as steelmanning the panic rather than asserting a demonstrated break.
+
+The claim rests on interpretation of the advisory rather than on a published cryptanalytic result, so the practical impact remains unconfirmed. Watch for clarification from NSA or standards bodies, and for vendor guidance on key migration timelines, before changing hardware key or certificate deployments.
