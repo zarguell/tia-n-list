@@ -1,0 +1,1 @@
+Check Point Research published an inside view of ARTEX cybercrime campaigns, including operator console data and campaign details. The report states that over 1,600 publicly exposed ARTEX console instances were identified as of early November 2026. It adds indicators of compromise and context on how operators use the framework.
