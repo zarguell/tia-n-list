@@ -1,0 +1,3 @@
+Anthropic's AI discovered a more efficient quantum algorithm targeting mathematical problems underlying certain post-quantum cryptographic standards, including ML-KEM and ML-DSA. However, the attack remains theoretical and would require computational resources far beyond the capabilities of today's quantum computers. The bigger concern is AI's ability to accelerate cryptographic research and discover mathematical weaknesses faster than previously anticipated. This research does not demonstrate a practical attack against AES-256, RSA-2048 or the cryptographic algorithms currently used by Bitcoin and Tor. There is reason for concern, but not panic.
+
+via reddit r/cybersecurity: Anthropic Didn't Break Encryption, but Cryptographers Are Still Concerned
