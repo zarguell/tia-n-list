@@ -1,0 +1,1 @@
+Solar 4RAYS published a technical analysis of the Obstinate Mogwai toolset including the Donnect backdoor, also known as EAGERBEE. The report documents the backdoor's persistence as a service-registered DLL using the zmm_tls module name.

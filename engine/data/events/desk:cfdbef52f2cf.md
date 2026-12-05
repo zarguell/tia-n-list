@@ -1,0 +1,1 @@
+Kaspersky GReAT linked EAGERBEE, ShadowRelay, and a new PhantomNet variant to the HelloNet campaign in Russia and Belarus, disclosing the HiveMind plugin with more than 50 commands and the WasmLoader. The report attributes the toolset to the CoughingDown group and notes fewer than ten organizations affected by the new PhantomNet variant.
