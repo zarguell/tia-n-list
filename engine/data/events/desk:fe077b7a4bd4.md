@@ -1,0 +1,1 @@
+Sensitive patient information, including health and bank account details, held by Australia's second-largest fertility services provider was stolen by cybercriminals. Monash IVF released further details of the breach and said investigations were ongoing, but it would take time to determine who was affected.
