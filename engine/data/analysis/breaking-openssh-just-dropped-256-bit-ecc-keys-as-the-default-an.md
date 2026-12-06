@@ -1,0 +1,3 @@
+OpenSSH's ssh-keygen is changing its default generated key type from Ed25519 to ECDSA P-384, a shift surfaced through a Hacker News discussion. P-384 has been supported for some time, so the change affects only newly generated keys and leaves existing keys untouched.
+
+Operators who automate key generation or rely on default key types in provisioning scripts should pin an explicit algorithm flag to avoid surprises. Environments with FIPS or compliance constraints may welcome P-384 as a default, while others may prefer to keep Ed25519.
