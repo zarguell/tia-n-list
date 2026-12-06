@@ -1,0 +1,1 @@
+pnpm 12.10.0 release notes list a security fix that stops dependency versions with path traversal from writing files outside the global virtual store, alongside other security changes. The release also ships minor features such as an experimental loaded node linker. Affected installs should move to 12.10.0 or later.
