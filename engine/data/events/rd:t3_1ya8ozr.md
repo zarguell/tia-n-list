@@ -1,0 +1,3 @@
+I found a prompt injection to RCE vulnerability in **ARTEX** that allows for persistence and other report information exfiltration. Any ARTEX run on a site with some hidden prompting can cause full compromise of the ARTEX environment. The dangers of running automated tooling like ARTEX only compounds with the ease of access nowadays. Please please please be careful when running these kinds of tools and ONLY run them on scopes YOU own. Too much discourse is going on around "hacking back" to be blindly running these kinds of tools.
+
+via reddit r/netsec: ARTEX vulnerability: prompt injection to RCE in an AI pentest agent (GHSA-9fqx-7xv3-gj58)
