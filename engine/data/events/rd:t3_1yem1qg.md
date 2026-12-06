@@ -1,0 +1,3 @@
+Jim Manico, co-leader of the OWASP Cheat Sheet Series, and many OWASP community members have committed updates to many Cheat Sheet articles, including the PQC Cheat Sheet, to encompass the latest advice on post-quantum cryptography. These updates will help those who need to upgrade to PQC today, such as those who must adhere to government timelines. As this is a fast-moving topic and we're not yet sure whether this is a "harvest now, break later" scenario or whether certain algorithms are truly broken, there might be further updates when more is known.
+
+via reddit r/cybersecurity: OWASP updates Cheat Sheet Series for PQC
