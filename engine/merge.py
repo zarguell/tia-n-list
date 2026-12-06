@@ -1063,10 +1063,32 @@ def strip_title_debris(title):
     return re.sub(r"\s+", " ", t).strip()
 
 
+def sentence_case_lower_title(title):
+    """Capitalise the first alphabetic character of an all-lowercase headline.
+
+    2026-11-06 audit Issue 4: ingest stored the source headline verbatim, so
+    the OpenSSH lead rendered as an all-lowercase H1 and CTI case title.
+    Rule (owner decision e34a2e86cded): touch ONLY titles with no uppercase
+    letter at all, and change ONLY the first alphabetic character. A title
+    carrying any capital (macOS, miniOrange, iPhone, FreeRDP, a sentence-case
+    headline) is already deliberate and must never be rewritten. Digits and
+    punctuation before the first letter are preserved.
+    """
+    t = title or ""
+    if not re.search(r"[A-Za-z]", t) or any(c.isupper() for c in t):
+        return t
+    m = re.search(r"[^\W\d_]", t)
+    if not m:
+        return t
+    return t[:m.start()] + m.group(0).upper() + t[m.end():]
+
+
 def _display_title(title):
     """A story title fit to publish: emoji/marker-stripped, debris-stripped,
-    no leading/trailing zero-width residue."""
-    return clean_title(strip_title_debris(title)).strip(TITLE_ZW_RESIDUE).strip()
+    no leading/trailing zero-width residue, all-lowercase headlines sentence
+    -cased."""
+    return sentence_case_lower_title(
+        clean_title(strip_title_debris(title)).strip(TITLE_ZW_RESIDUE).strip())
 
 
 def _raw_title(title):
@@ -1090,8 +1112,14 @@ def preferred_title(story, events_by_id=None):
     if events_by_id is None:
         events_by_id = globals().get("events") or {}
     cur = (story.get("title") or "").strip()
-    if not cur or not _raw_title(cur):
+    if not cur:
         return None
+    if not _raw_title(cur):
+        # A clean headline with NO capitals is the 2026-11-06 defect: the
+        # old heal returned None here, so an all-lowercase title survived
+        # forever. Sentence-case it; mixed-case brands stay untouched.
+        t = sentence_case_lower_title(cur)
+        return t if t != cur else None
     cands = [events_by_id[r["event_id"]]
              for r in story.get("events", [])
              if r.get("event_id") in events_by_id
@@ -1145,8 +1173,15 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
             r = json.load(open(p))
         except (json.JSONDecodeError, ValueError, OSError):
             continue
-        if _raw_title(r.get("title")):
-            r["title"] = s["title"]
+        # Raw CTI debris still heals to the story title (the older contract);
+        # an otherwise clean all-lowercase case title is sentence-cased in
+        # place, so the CTI case page cannot keep an all-lowercase H1.
+        r_title = r.get("title") or ""
+        new_title = (sentence_case_lower_title(s["title"])
+                     if _raw_title(r_title)
+                     else sentence_case_lower_title(r_title))
+        if new_title != r_title:
+            r["title"] = new_title
             write_json(p, r)
             cti_healed += 1
     return healed, cti_healed

@@ -584,6 +584,28 @@ finally:
     shutil.rmtree(tmp)
 
 
+# ── mint path: a clean all-lowercase headline is sentence-cased once ────────
+# 2026-11-06 audit Issue 4 / owner decision e34a2e86cded. The slug is
+# lowercase by construction; only the display title gains the first capital.
+print("== minted title sentence-casing ==")
+_mint_stories = {}
+_mint_slug = triage._new_story(
+    _mint_stories,
+    "openssh on musl linux has been letting people into password-less accounts",
+    {"published_at": "2026-11-06T10:00:00Z", "url": "https://x.test/a"},
+    "mf:1")
+check("minted story title is sentence-cased",
+      _mint_stories[_mint_slug]["title"],
+      "Openssh on musl linux has been letting people into password-less accounts")
+check("slug stays lowercase",
+      _mint_slug,
+      "openssh-on-musl-linux-has-been-letting-people-into-password-less")
+_brand_slug = triage._new_story(
+    _mint_stories, "macOS patch notes",
+    {"published_at": "2026-11-06T10:00:00Z"}, "mf:2")
+check("a minted brand title is never rewritten",
+      _mint_stories[_brand_slug]["title"], "macOS patch notes")
+
 print()
 if failures:
     print(f"FAIL: {len(failures)} triage checks failed")
