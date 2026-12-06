@@ -1,0 +1,1 @@
+GHSA-w4c7-34wj-hqm8, rated CVSS 10.0, let an unauthenticated request make an Enterprise-licensed LiteLLM proxy read a local file and send its contents to an attacker-chosen URL. Defenders are advised to reject or strip POST request bodies containing standard_callback_dynamic_params, gcs_path_service_account, callbacks, success_callback, or failure_callback.
