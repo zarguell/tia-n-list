@@ -41,7 +41,8 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
-from merge import title_jaccard, norm_url, CVE_RE, absorb_cti_on_merge
+from merge import (title_jaccard, norm_url, CVE_RE, absorb_cti_on_merge,
+                   sentence_case_lower_title)
 import lifecycle
 from store import write_json
 
@@ -491,7 +492,8 @@ def _absorb(story, ev, label):
 def _new_story(stories, title, ev, eid):
     slug = _slugify(title, set(stories))
     stories[slug] = {
-        "id": slug, "title": re.sub(r"\s+", " ", title).strip(),
+        "id": slug, "title": sentence_case_lower_title(
+            re.sub(r"\s+", " ", title).strip()),
         "first_seen": ev.get("published_at", ""), "last_seen": ev.get("published_at", ""),
         "sources": [dom for dom in [_domain(ev.get("url"))] if dom],
         "n_sources": 1 if ev.get("url") else 0,

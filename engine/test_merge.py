@@ -412,6 +412,29 @@ _social_newer = dict(_t_events,
 check("newest clean title wins across routes",
       merge.preferred_title(_t_story, _social_newer), CLEAN)
 
+# 2026-11-06 audit Issue 4 / owner decision e34a2e86cded: a clean headline
+# with no uppercase at all must be sentence-cased at mint AND on heal,
+# while a title that already carries capitals (brands, sentence case) is
+# NEVER rewritten.
+print("== all-lowercase headline sentence-casing ==")
+_LOW = "openssh on musl linux has been letting people into password-less accounts"
+check("all-lowercase headline is sentence-cased",
+      merge.sentence_case_lower_title(_LOW), _LOW.capitalize())
+check("first ALPHABETIC character after a digit is capitalised",
+      merge.sentence_case_lower_title("41 deceptive download sites"),
+      "41 Deceptive download sites")
+check("brand with capitals is untouched",
+      merge.sentence_case_lower_title("macOS and miniOrange and iPhone fixes"),
+      "macOS and miniOrange and iPhone fixes")
+check("sentence-case headline is untouched",
+      merge.sentence_case_lower_title("OpenSSH flaw patched"),
+      "OpenSSH flaw patched")
+check("display transform applies the rule",
+      merge._display_title(_LOW), _LOW.capitalize())
+check("heal path sentence-cases a clean lowercase title",
+      merge.preferred_title({"id": "low", "title": _LOW, "events": []}, {}),
+      _LOW.capitalize())
+
 # the attach seam applies the rule (the FreeRDP story heals on its next
 # event); the global events map is what _attach_event already uses elsewhere
 _orig_events = globals().get("merge").events if hasattr(merge, "events") else None
@@ -451,6 +474,8 @@ _h_stories = {
                       "sources": [], "cves": []},
     "shell": {"id": "shell", "title": "raw # shell debris https:// x.y",
               "events": [], "merged_into": "healed"},
+    "lowercase": {"id": "lowercase", "title": _LOW,
+                  "events": [], "sources": [], "cves": []},
 }
 os.makedirs(os.path.join(_h_dir, "cti"), exist_ok=True)
 json.dump({"story_id": "healed", "title": "raw # debris https:// x.y",
@@ -459,6 +484,9 @@ json.dump({"story_id": "healed", "title": "raw # debris https:// x.y",
 json.dump({"story_id": "already-clean", "title": "Analyst case title",
            "references": []},
           open(os.path.join(_h_dir, "cti", "already-clean.json"), "w"))
+json.dump({"story_id": "lowercase", "title": _LOW,
+           "references": []},
+          open(os.path.join(_h_dir, "cti", "lowercase.json"), "w"))
 _h_n, _h_c = merge.heal_raw_titles(_h_stories, _h_events, stories_dir=_h_dir,
                                    cti_dir=os.path.join(_h_dir, "cti"))
 check("raw live story healed; clean title untouched",
@@ -467,7 +495,12 @@ check("raw live story healed; clean title untouched",
        "Analyst picked this headline"))
 check("merged redirect shell is not healed",
       _h_stories["shell"]["title"], "raw # shell debris https:// x.y")
-check("heal counts stories and cti records", (_h_n, _h_c), (1, 1))
+check("heal counts stories and cti records", (_h_n, _h_c), (2, 2))
+check("lowercase live story sentence-cased",
+      _h_stories["lowercase"]["title"], _LOW.capitalize())
+check("lowercase CTI case title sentence-cased",
+      json.load(open(os.path.join(_h_dir, "cti", "lowercase.json")))["title"],
+      _LOW.capitalize())
 check("raw CTI record title healed to the story title",
       json.load(open(os.path.join(_h_dir, "cti", "healed.json")))["title"],
       "A clean event headline about the FreeRDP release")
