@@ -1,0 +1,1 @@
+The Hacker News reported that OpenAI and Anthropic confirmed weaknesses in internet cryptography found during testing of unreleased AI models, disclosed to the government. The report frames the findings as the trigger for the US government call to speed up post-quantum adoption. It notes the companies assessed the weaknesses as no immediate threat to the public.
