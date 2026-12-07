@@ -1,0 +1,5 @@
+Attackers used two HashiCorp bot accounts, hc-github-team-secure-vault-core and hashibot-web, to steal CI/CD secrets including release-signing credentials from at least six repositories, pushing malicious branches to twelve repositories on December 5. No malicious release has been published yet, but the next release of an affected project is the main risk, since it could be signed with the stolen keys.
+
+The blast radius covers the Terraform and Vault ecosystems: any consumer who installs a future release without verifying its signature could receive a tampered artifact. Because the signing keys are compromised, signature verification alone is no longer sufficient until HashiCorp rotates them and publishes new trust anchors.
+
+Users should treat upcoming HashiCorp releases with caution, verify release provenance through HashiCorp's official channels, and watch for a key-rotation and revocation advisory. Monitor for any malicious release publication and for guidance on re-verifying installed binaries.

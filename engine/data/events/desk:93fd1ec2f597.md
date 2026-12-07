@@ -1,0 +1,1 @@
+The Trump administration launched a 90-day campaign to help government institutions and businesses protect critical infrastructure from AI-driven cyber-attacks. The FBI-led Countershift initiative started on November 30, 2026 and runs until early March 2027, providing security actions organizations can take against advanced AI-driven attacks.

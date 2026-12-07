@@ -1,0 +1,1 @@
+Federal investigators rolled out a plan to help organizations fight off cyberattacks after the White House said its cyber chief was not cutting it. The FBI launched Countershift on Monday, November 30, 2026, a 90-day campaign urging businesses and other organizations to take six steps to counter AI-speed threats.

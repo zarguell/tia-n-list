@@ -1,0 +1,1 @@
+The FBI warned that hackers are using ARTEX, an open-source AI penetration-testing tool, to automate cyberattacks, with some intrusions reaching privileged access in under three hours. The tool was built for authorized security testing and has been repurposed by threat actors to accelerate multi-target operations with minimal human intervention.

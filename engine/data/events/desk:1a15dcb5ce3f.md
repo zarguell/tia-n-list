@@ -1,0 +1,1 @@
+The FBI announced Countershift on Monday, November 30, 2026, a campaign to help private-sector firms and other organizations counter AI-enabled cyberattacks and build operational resilience. The campaign is designed to help organizations build resilience at a time when security teams are being overwhelmed by automated intrusions.
