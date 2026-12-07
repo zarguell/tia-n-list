@@ -28,6 +28,7 @@ import json
 import os
 import sys
 
+import cti as cti_mod
 import ioc as ioc_mod
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
@@ -78,11 +79,20 @@ def write_queue(cards=None, stories_dir=STORIES, cti_dir=CTI, queue_path=None):
 
     PHASE1 calls it before PHASE2, PHASE3 calls it again after PHASE2's
     records land (--refresh-queue), so the committed queue never contains
-    just-authored records. Writes ONLY the queue file."""
+    just-authored records. Writes ONLY the queue file.
+
+    The 2026-11-12 audit Issue 2 / Rec 4 reference-quality invariant rides
+    on this file: ``reference_flags`` names existing records whose ONLY
+    supporting links are known rewrite-mill hosts, so the authoring step
+    sees the problem instead of silently treating a 250-character rewrite
+    as independent evidence. The flag does not delete or edit a record,
+    and it does not change which stories are in ``stories`` (a covered id
+    stays out of the queue)."""
     if cards is None:
         cards = load_story_cards(stories_dir=stories_dir)
     queue = compute_queue(cards, covered_ids(cti_dir))
-    json.dump({"stories": queue},
+    flags = cti_mod.reference_quality_flags(cti_mod.load_records(cti_dir))
+    json.dump({"stories": queue, "reference_flags": flags},
               open(queue_path or os.path.join(DATA, "cti-queue.json"), "w"), indent=1)
     return queue
 

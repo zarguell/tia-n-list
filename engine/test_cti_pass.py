@@ -83,6 +83,27 @@ cards = cp.load_story_cards(stories_dir=sdir)
 check("compute_queue pure recompute agrees",
       cp.compute_queue(cards, {"case-a"}) == q2)
 
+# 2026-11-12 audit Issue 2 / Rec 4: a record whose only references are
+# rewrite-mill hosts must be flagged IN THE QUEUE, not silently accepted.
+flag_root = tempfile.mkdtemp()
+flag_stories = os.path.join(flag_root, "stories")
+flag_cti = os.path.join(flag_root, "cti")
+os.makedirs(flag_stories)
+os.makedirs(flag_cti)
+mkstory(flag_stories, "flagged-story")
+with open(os.path.join(flag_cti, "flagged-story.json"), "w") as fh:
+    json.dump({"story_id": "flagged-story", "title": "Title flagged-story",
+               "references": ["https://secquill.com/articles/rewrite-of-a-primary-report/"]}, fh)
+flag_q = cp.write_queue(stories_dir=flag_stories, cti_dir=flag_cti,
+                        queue_path=os.path.join(flag_root, "cti-queue.json"))
+payload = json.load(open(os.path.join(flag_root, "cti-queue.json")))
+check("flagged record does not displace eligible queue entries",
+      [e["id"] for e in flag_q] == [])
+check("queue surfaces the rewrite-mill reference flag",
+      [f["id"] for f in payload.get("reference_flags", [])] == ["flagged-story"])
+check("queue flag names the rewrite-mill host",
+      "secquill.com" in payload["reference_flags"][0]["reason"])
+
 if FAILS:
     print(f"{len(FAILS)} FAILURES: {FAILS}")
     sys.exit(1)
