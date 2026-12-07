@@ -576,7 +576,7 @@
   "current_release": "2026-12-06T23:59:59"
  },
  "collected_at": "2026-12-07T12:05:04Z",
- "updated_at": "2026-12-07T12:05:04Z",
+ "updated_at": "2026-12-07T12:07:22Z",
  "next": {
   "release": "2026-W50",
   "date": "2026-12-14",
@@ -47479,7 +47479,112 @@
   }
  ],
  "analysis": {
-  "source": "pending"
+  "headline": "Brotli KEV and native-code bugs drive Red Hat W49 patching",
+  "summary": [
+   "This is a platform-wide Linux patch load, not a single-product event. RHEL is the center of gravity, with OpenShift, Quay, Discovery and GitOps forming most of the rest. Severity skews important/critical, but confirmed exploitation is narrow: one KEV, no exploited or disclosed flags, and no KB mapping supplied.",
+   "Prioritization should separate incident response from modeled risk. The KEV is the only immediate response item; the larger problem is clustered native-code exposure in HTTP/2 stacks, kernel networking, identity services and runtimes that map to several Red Hat families."
+  ],
+  "themes": [
+   {
+    "title": "One KEV, many modeled priorities",
+    "detail": "Proven risk is concentrated in the OpenShift Service Mesh brotli bug; the rest are score-, EPSS- or severity-driven. Newsroom volume follows the same item, which is useful but does not rank the rest of the estate.",
+    "cves": [
+     "CVE-2026-111497"
+    ]
+   },
+   {
+    "title": "Quay is the nginx concentration point",
+    "detail": "The Quay nginx set is a single remediation cluster: multiple HTTP/2, resolver and proxy use-after-free paths rank near the top. Headlines collapse several of them under CVE-2026-123007, hiding distinct patch paths. Podman's sandbox-disable issue adds a separate Quay risk.",
+    "cves": [
+     "CVE-2026-123007",
+     "CVE-2026-123633",
+     "CVE-2026-123634",
+     "CVE-2026-113425",
+     "CVE-2026-121810",
+     "CVE-2026-94603"
+    ]
+   },
+   {
+    "title": "Kernel and identity bugs carry the broad RHEL blast radius",
+    "detail": "The RHEL exposure is not one component: nfsd, IPv6 fragment handling, SCTP, libceph and FreeIPA all appear in the high-score set. Coverage names only part of that surface, leaving several automatable kernel paths under-discussed.",
+    "cves": [
+     "CVE-2026-99362",
+     "CVE-2026-108122",
+     "CVE-2026-90958",
+     "CVE-2026-139281",
+     "CVE-2026-72083",
+     "CVE-2026-68156",
+     "CVE-2026-89479"
+    ]
+   },
+   {
+    "title": "Native-code and runtime flaws defeat narrow '2shell' framing",
+    "detail": "Java, Ruby, BusyBox, httpd, EDK II and mod_md bugs hit pre-boot, container, proxy and runtime paths. The '2shell' headlines capture exploit branding, not the range of affected Red Hat families.",
+    "cves": [
+     "CVE-2026-114938",
+     "CVE-2026-132825",
+     "CVE-2026-136411",
+     "CVE-2026-97631",
+     "CVE-2026-28780",
+     "CVE-2026-106023"
+    ]
+   },
+   {
+    "title": "Press coverage is skewed toward external vendor stories",
+    "detail": "Several covered CVEs arrive through Oracle, HPE, Apache, GnuPG, Atlassian, Tomcat, OpenSSL and MariaDB narratives. Those stories add exploit detail, but they are weak signals for which Red Hat family to patch first.",
+    "cves": [
+     "CVE-2026-4890",
+     "CVE-2026-97631",
+     "CVE-2026-114952",
+     "CVE-2026-65182",
+     "CVE-2026-129975",
+     "CVE-2026-76183",
+     "CVE-2026-45447",
+     "CVE-2026-92262",
+     "CVE-2026-56154"
+    ]
+   }
+  ],
+  "data_vs_prose": "The data shows a platform-skewed release, one KEV, no exploited/disclosed flags, 376 automatable items, 15/266 in the EPSS >=10/>=50 buckets, and no KB mapping. Headlines add exploit narratives and third-party vendor context, but they compress distinct nginx bugs under CVE-2026-123007, merge Java/OpenJDK and brotli into '2shell' branding, and over-represent stories whose Red Hat family impact is not obvious.",
+  "watchlist": [
+   {
+    "cve": "CVE-2026-111497",
+    "why": "Only KEV; OpenShift Service Mesh brotli out-of-bounds write and the most-covered item in newsroom."
+   },
+   {
+    "cve": "CVE-2026-136411",
+    "why": "Moderate label is misleading: CVSS 9.8, automatable, Hardened Images; exposure depends on tftpd DIR argument."
+   },
+   {
+    "cve": "CVE-2026-114938",
+    "why": "Critical OpenJDK RCE in OpenShift Pipelines with EPSS 0.99; 'Java2Shell' branding understates family impact."
+   },
+   {
+    "cve": "CVE-2026-108122",
+    "why": "FreeIPA zero-NT-hash path is automatable and authentication-adjacent; RHEL identity servers inherit Samba bypass risk."
+   },
+   {
+    "cve": "CVE-2026-99362",
+    "why": "nfsd pre-auth root path; critical 9.4, automatable, and remote file-service exposure makes it first-wave."
+   },
+   {
+    "cve": "CVE-2026-139281",
+    "why": "IPv6 fragment-header firewall bypass; automatable and kernel-wide in RHEL; perimeter rules may be unreliable."
+   },
+   {
+    "cve": "CVE-2026-123007",
+    "why": "Anchor of the Quay nginx cluster; sibling HTTP/2 and resolver bugs also rank high, so patch as one service."
+   },
+   {
+    "cve": "CVE-2026-94603",
+    "why": "Podman image annotation can disable sandboxing in Quay; less headline attention but direct container isolation impact."
+   }
+  ],
+  "patch_note": "Patch Red Hat OpenShift Service Mesh first for CVE-2026-111497. Then Red Hat Quay for the nginx HTTP/2/resolver cluster: CVE-2026-123007, CVE-2026-123633, CVE-2026-123634, CVE-2026-113425 and CVE-2026-121810, plus the Podman sandbox issue CVE-2026-94603. Next RHEL for nfsd, kernel, FreeIPA, httpd, Ruby and MySQL paths: CVE-2026-99362, CVE-2026-139281, CVE-2026-108122, CVE-2026-90958, CVE-2026-28780, CVE-2026-132825 and CVE-2026-114952. Follow with OpenShift Enterprise, Pipelines and GitOps for CVE-2026-89479, CVE-2026-114938, CVE-2026-42508 and CVE-2026-39832, then Hardened Images, Directory Server and JBoss Core Services for CVE-2026-136411, CVE-2026-115422 and CVE-2026-106023. No KB IDs are supplied; drive remediation by family inventory.",
+  "source": "agent",
+  "kev_snapshot": [
+   "CVE-2026-111497"
+  ]
  },
  "backfilled": false,
  "tracking": {
