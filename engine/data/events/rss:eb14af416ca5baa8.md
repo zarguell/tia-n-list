@@ -1,0 +1,1 @@
+If you’ve been reading any cybersecurity marketing lately, you will have been told that Agentic Offensive Frameworks (AOFs) are about to rewrite the threat landscape. Every vendor has a story about autonomous AI attackers and the dangers they pose, and every story ends with a product. Article Link: One Does Not Simply Panic About Agentic AI - SANS ISC
