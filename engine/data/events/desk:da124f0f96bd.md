@@ -1,0 +1,1 @@
+Mallory's vulnerability page summarizes CVE-2026-138114 as improper authentication in Devolutions Server affecting versions through 2026.3.15.0 and 2026.2.25.0. An unauthenticated network attacker can log in as a domain user using an invalid password. The page notes no public exploit and no CISA KEV listing as of early December 2026, with a CVSS 3.1 score of 9.1.
