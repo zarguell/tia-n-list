@@ -1,0 +1,5 @@
+The U.S. State Department suspended its payment system after a cybersecurity breach, taking internal financial tools offline to investigate. NBC News reported that the payment tool known as SHIFTS was breached in a hack, and the agency moved to contain the incident by suspending affected services.
+
+Details remain limited: no threat actor, intrusion vector, or scope of exposed data has been confirmed, and the department has not stated whether any information was exfiltrated. The response indicates the affected systems are financial in nature, raising questions about payment processing and internal accounting continuity.
+
+Watch for official statements from the State Department on the breach's scope, any data-exposure notifications, and the timeline for restoring payment services. The incident may also draw congressional or inspector-general scrutiny given its impact on government financial operations.
