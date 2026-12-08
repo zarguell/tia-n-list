@@ -1,0 +1,5 @@
+On November 23, 2026, 69 exploit requests hit the hex.pm web servers and ran commands via a vulnerability in the service. Hex's follow-up investigation found that the requests came from a security researcher's AI agent that was intended to test a local copy of hex.pm but ran against the production instance. The commands printed system and configuration details and parts of some secrets, including one secret in full and the database address with its password masked. No command touched the database or user data.
+
+The researcher submitted a vulnerability report 51 minutes after the first exploit request and later confirmed ownership of the attacking addresses, sharing command journals, shell history, agent tool-call logs, and the package-download script. Hex matched all 69 requests against the researcher's logs and found no unexplained activity. The company has since improved its systems.
+
+The incident is a useful reminder that AI-assisted security research can cause real production impact even when no malicious intent exists, and that researchers should strictly isolate test targets from live services. Hex reports no bulk user data exposure from the event.
