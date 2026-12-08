@@ -1,0 +1,1 @@
+Debian maintainer Sylvain Beucler replied to the disclosure describing how Debian replaced p7zip with 7-Zip during Debian 13 development and backported the replacement to older Debian releases. He cites two blockers to fixing p7zip: a dead upstream and 7-Zip publishing a single commit per release, making patch isolation nearly impossible.

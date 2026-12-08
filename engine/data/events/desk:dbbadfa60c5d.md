@@ -1,0 +1,1 @@
+Cleafy's threat intelligence team published on November 26, 2026 analysis of two previously undocumented Android NFC relay malware families, DevilNFC and NFCMultiPay. The report describes how AI tooling is accelerating independent development of NFC relay malware.

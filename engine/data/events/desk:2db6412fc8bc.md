@@ -1,0 +1,1 @@
+Group-IB researchers disclosed on August 12, 2026 a new Android NFC relay malware named WindRelay, deployed alongside SpyNote RAT in live-call fraud schemes targeting victims in Europe. WindRelay captures live card data over NFC and relays it to attackers in real time, enabling card-present fraud while the victim still holds their card.

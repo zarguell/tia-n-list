@@ -1,0 +1,1 @@
+Infosecurity Magazine reported on January 7, 2026 that Ghost Tap malware allows attackers to relay NFC data remotely, making fraudulent transactions appear local. The article describes malware that turns Android phones into payment relays for remote NFC fraud.

@@ -1,0 +1,1 @@
+Zimperium published on October 29, 2025 an analysis of NFC relay malware exploiting tap-to-pay systems and targeting financial institutions globally. The post describes sophisticated attacks using Android devices to relay contactless payment data.

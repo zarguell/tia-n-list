@@ -1,0 +1,1 @@
+The Hacker News reported on August 13, 2026 that WindRelay was first detected in the wild in late August 2025 and is purpose-built to capture live card data via NFC and transmit it to fraudsters in real time. The malware is paired with SpyNote remote access trojan to install without further victim interaction.

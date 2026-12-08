@@ -1,0 +1,1 @@
+bugbounty.wiki News reported that a researcher found six memory-safety flaws fixed in 7-Zip without advisories but never ported to p7zip 16.02 or p7zip-project 17.x, covering CVE-2026-138296 and CVE-2026-139947 through CVE-2026-139951. The article is based on the oss-security disclosure and lists the affected formats and package ecosystems.

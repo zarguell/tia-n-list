@@ -1,0 +1,1 @@
+PaymentsJournal covered Google's contactless security changes on December 7, 2026, framing them against a rise in NFC relay attacks. The article notes Android 18 splits financial transaction access into dedicated normal-level permissions instead of treating all NFC communications uniformly.
