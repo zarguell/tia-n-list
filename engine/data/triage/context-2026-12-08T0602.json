@@ -1,0 +1,466 @@
+{
+ "date": "2026-12-08",
+ "decisions_path": "engine/data/triage/decisions-2026-12-08T0602.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rd:t3_1yfou5l",
+   "title": "The Emperador hackers' group claimed on Dec 6 to have stolen some 360,000 files worth 51GB of data from Nestle and threatened to publish them. \u2014 AFP",
+   "source": "thestar.com.my",
+   "published_at": "2026-12-08T05:04:58Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Cybersecurity experts are on high alert following an intensifying wave of cyberattacks, with the rapid advance of artificial intelligence (AI) raising worldwide fears about the consequences of empowering hackers with AI."
+  },
+  {
+   "id": "rss:d2167caf8d2cb0d9",
+   "title": "Meta debuts WhatsApp scam alerts, powered by machine learning",
+   "source": "cyberscoop.com",
+   "published_at": "2026-12-08T05:00:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Meta is rolling out a scam alert feature for the encrypted messaging application WhatsApp that relies on machine learning to point out to users that the messages they received aren\u2019t legitimate. The feature, which is deb"
+  },
+  {
+   "id": "rd:t3_1yfnrhz",
+   "title": "UNHCR Cyberattack Exposes Potentially Sensitive Health Information of 660,000 Refugees: Are We Doing Enough to Protect Vulnerable Populations?",
+   "source": "unhcr.org",
+   "published_at": "2026-12-08T04:08:10Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "[removed]  via reddit r/cybersecurity: UNHCR Cyberattack Exposes Potentially Sensitive Health Information of 660,000 Refugees: Are We Doing Enough to Protect Vulnerable Populations? "
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "the-emperador-hackers-group-claimed-on-dec-6-to-have-stolen-some",
+   "title": "The Emperador hackers' group claimed on Dec 6 to have stolen some 360,000 files worth 51GB of data from Nestle and threatened to publish them. \u2014 AFP",
+   "n_events": 1,
+   "last_seen": "2026-12-08T05:04:58Z",
+   "first_event_title": "The Emperador hackers' group claimed on Dec 6 to have stolen some 360,000 files worth 51GB of data from Nestle and threatened to publish them. \u2014 AFP"
+  },
+  {
+   "id": "meta-debuts-whatsapp-scam-alerts-powered-by-machine-learning",
+   "title": "Meta debuts WhatsApp scam alerts, powered by machine learning",
+   "n_events": 1,
+   "last_seen": "2026-12-08T05:00:00Z",
+   "first_event_title": "Meta debuts WhatsApp scam alerts, powered by machine learning"
+  },
+  {
+   "id": "cve-2026-107505-apache-camel-camel-thrift-ssl-trust-manager-bypa",
+   "title": "CVE-2026-107505: Apache Camel camel-thrift SSL trust manager bypass",
+   "n_events": 1,
+   "last_seen": "2026-12-08T04:31:37.000Z",
+   "first_event_title": "CVE-2026-107505: Apache Camel's camel-thrift SSL consumer ignored configured trust managers and the client-authentication requirement, so mu"
+  },
+  {
+   "id": "cve-2026-145737-solace-pubsub-stack-buffer-overflow-rce-cvss-9-9",
+   "title": "CVE-2026-145737: Solace PubSub+ stack buffer overflow RCE (CVSS 9.9)",
+   "n_events": 6,
+   "last_seen": "2026-12-08T04:30:36.000Z",
+   "first_event_title": "CVE-2026-145737: CRITICAL stack-based buffer overflow in Solace PubSub+ Event Brokers (CVSS 9.9). Remote code exec & DoS risk. Upgrade to fi"
+  },
+  {
+   "id": "interac-back-office-breach-via-ai-assisted-intruder-nov-23",
+   "title": "Interac back-office breach via AI-assisted intruder (Nov 23)",
+   "n_events": 1,
+   "last_seen": "2026-12-08T04:30:00.000Z",
+   "first_event_title": "Interac says an \"AI-assisted\" intruder got into its back-office reporting tools on Nov. 23. Debit and e-Transfer were not affected, but data"
+  },
+  {
+   "id": "cyberattack-forces-lg-energy-solution-to-shut-down-all-global-pr",
+   "title": "Cyberattack Forces LG Energy Solution to Shut Down All Global Production Facilities",
+   "n_events": 28,
+   "last_seen": "2026-12-08T04:11:41.632Z",
+   "first_event_title": "Cyberattack Forces LG Energy Solution to Shut Down All Global Production Facilities"
+  },
+  {
+   "id": "un-refugee-agency-says-660-000-impacted-by-data-breach",
+   "title": "UN Refugee Agency says 660,000 impacted by data breach",
+   "n_events": 10,
+   "last_seen": "2026-12-08T04:08:10Z",
+   "first_event_title": "UN Refugee Agency says 660,000 impacted by data breach"
+  },
+  {
+   "id": "us-state-department-payment-tool-shifts-breached-in-hack-nbc-new",
+   "title": "US State Department payment tool 'SHIFTS' breached in hack, NBC News reports",
+   "n_events": 6,
+   "last_seen": "2026-12-08T04:08:05.292Z",
+   "first_event_title": "US State Department payment tool 'SHIFTS' breached in hack, NBC News reports"
+  },
+  {
+   "id": "hackers-steal-hashicorp-release-keys-putting-terraform-and-vault",
+   "title": "Hackers Steal HashiCorp Release Keys, Putting Terraform and Vault Updates at Risk",
+   "n_events": 8,
+   "last_seen": "2026-12-08T04:06:25.000Z",
+   "first_event_title": "Hackers Steal HashiCorp Release Keys, Putting Terraform and Vault Updates at Risk"
+  },
+  {
+   "id": "cve-2026-123135-dify-sandbox-hard-coded-credentials-rce",
+   "title": "CVE-2026-123135: Dify sandbox hard-coded credentials RCE",
+   "n_events": 1,
+   "last_seen": "2026-12-08T04:06:09.000Z",
+   "first_event_title": "CVE-2026-123135: Hard-coded credentials in Dify's sandbox service enable remote code execution when chained with other flaws. CVSS 6.3, publ"
+  },
+  {
+   "id": "sap-december-2026-security-updates-cve-2026-120171-commerce-clou",
+   "title": "SAP December 2026 security updates (CVE-2026-120171 Commerce Cloud CVSS 10.0)",
+   "n_events": 5,
+   "last_seen": "2026-12-08T03:46:46.000Z",
+   "first_event_title": "SAP December 2026 patches fix 35 flaws, led by a CVSS 10.0 SAP Commerce Cloud vulnerability (CVE-2026-120171) and SAP HANA bugs. Update SAP "
+  },
+  {
+   "id": "vmware-vmsa-2026-0011-patches-23-flaws-including-critical-esxi-r",
+   "title": "VMware VMSA-2026-0011 patches 23 flaws including critical ESXi RCE and vCenter auth bypass",
+   "n_events": 24,
+   "last_seen": "2026-12-08T03:30:00.000Z",
+   "first_event_title": "This VMware update fixes 23 flaws, including ESX RCE CVE-2026-123910 and vCenter auth bypass CVE-2026-123903, both CVSS 9.8. Fixed versions "
+  },
+  {
+   "id": "operation-endgame-disrupts-three-malware-as-a-service-families",
+   "title": "Operation Endgame disrupts three Malware-as-a-Service families",
+   "n_events": 1,
+   "last_seen": "2026-12-08T03:30:00.000Z",
+   "first_event_title": "Operation Endgame struck the distribution of three kinds of Malware-as-a-Service"
+  },
+  {
+   "id": "cve-2026-134004-mlflow-pytorch-pickle-code-injection-zdi-26-1208",
+   "title": "CVE-2026-134004: MLflow PyTorch pickle code injection (ZDI-26-1208)",
+   "n_events": 1,
+   "last_seen": "2026-12-08T03:20:08.600Z",
+   "first_event_title": "Security update for data analysis software A security flaw in the MLflow tool could let attackers run harmful code if you open a malicious f"
+  },
+  {
+   "id": "cve-2026-21606-cve-2026-21607-jira-data-center-path-traversal-un",
+   "title": "CVE-2026-21606/CVE-2026-21607: Jira Data Center path traversal under active probing",
+   "n_events": 1,
+   "last_seen": "2026-12-08T03:17:16.000Z",
+   "first_event_title": "Attackers actively probe Jira Data Center path traversal bugs Atlassian Jira CVE-2026-21606 and CVE-2026-21607 after a public PoC dropped. P"
+  },
+  {
+   "id": "cve-2026-142372-ash-authentication-auth-bypass-cvss-9-1",
+   "title": "CVE-2026-142372: ash_authentication auth bypass (CVSS 9.1)",
+   "n_events": 5,
+   "last_seen": "2026-12-08T03:00:37.000Z",
+   "first_event_title": "CVE-2026-142372 (CRITICAL, CVSS 9.1): team-alembic ash_authentication auth bypass lets attackers with IDP control sign in as other users via"
+  },
+  {
+   "id": "hex-pm-server-compromise-traced-to-a-security-researcher-s-ai-ag",
+   "title": "Hex.pm server compromise traced to a security researcher's AI agent",
+   "n_events": 2,
+   "last_seen": "2026-12-08T02:52:52.000Z",
+   "first_event_title": "Hex says the November 23 hex.pm server compromise came from a security researcher's AI agent, which was meant to test a local copy and ran a"
+  },
+  {
+   "id": "multiple-high-severity-vulnerabilities-in-teamviewer",
+   "title": "Multiple High-Severity Vulnerabilities in TeamViewer",
+   "n_events": 36,
+   "last_seen": "2026-12-08T02:49:47.000Z",
+   "first_event_title": "Multiple High-Severity Vulnerabilities in TeamViewer"
+  },
+  {
+   "id": "federal-data-breach-sparks-security-fears",
+   "title": "Federal data breach sparks security fears",
+   "n_events": 1,
+   "last_seen": "2026-12-08T02:30:48Z",
+   "first_event_title": "Federal data breach sparks security fears"
+  },
+  {
+   "id": "doordash-hack-allegedly-exposed-274-million-email-addresses",
+   "title": "DoorDash hack allegedly exposed 274 million email addresses",
+   "n_events": 17,
+   "last_seen": "2026-12-08T02:29:02.000Z",
+   "first_event_title": "DoorDash hack allegedly exposed 274 million email addresses"
+  },
+  {
+   "id": "etw-rundown-events-snapshots-of-system-state-instead-of-a-live-s",
+   "title": "ETW Rundown Events: snapshots of system state instead of a live stream",
+   "n_events": 0,
+   "last_seen": "2026-12-08T02:27:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "aarp-takes-systems-offline-over-ai-related-security-concerns",
+   "title": "AARP takes systems offline over AI-related security concerns",
+   "n_events": 2,
+   "last_seen": "2026-12-08T02:20:17.148Z",
+   "first_event_title": "AARP takes systems offline over AI-related security concerns"
+  },
+  {
+   "id": "cve-2026-129109-calico-flexvolume-node-escape",
+   "title": "CVE-2026-129109 - Calico FlexVolume Node Escape",
+   "n_events": 2,
+   "last_seen": "2026-12-08T02:16:12.000Z",
+   "first_event_title": "CVE-2026-129109 - Calico FlexVolume Node Escape"
+  },
+  {
+   "id": "cve-2026-124048-progress-whatsup-gold-unauthenticated-rce-fixed",
+   "title": "CVE-2026-124048: Progress WhatsUp Gold unauthenticated RCE fixed in 26.1.0",
+   "n_events": 7,
+   "last_seen": "2026-12-08T02:13:20.000Z",
+   "first_event_title": "Progress fixed 15 flaws in its Progress WhatsUp Gold update (26.1.0), led by a CVSS 9.8 WhatsUp Gold RCE vulnerability (CVE-2026-124048). Up"
+  },
+  {
+   "id": "critical-21-year-old-linux-flaw-lets-hackers-bypass-firewall-rul",
+   "title": "Critical 21-year-old Linux kernel flaw enables firewall bypass via IPv6",
+   "n_events": 33,
+   "last_seen": "2026-12-08T02:07:48.000Z",
+   "first_event_title": "Critical 21-year-old Linux flaw lets hackers bypass firewall rules"
+  },
+  {
+   "id": "kimsuky-attacks-targeting-japanese-organizations-in-2026",
+   "title": "Kimsuky Attacks Targeting Japanese Organizations in 2026",
+   "n_events": 1,
+   "last_seen": "2026-12-08T02:06:15Z",
+   "first_event_title": "Kimsuky Attacks Targeting Japanese Organizations in 2026"
+  },
+  {
+   "id": "isc-stormcast-for-tuesday-december-8th-2026-https-isc-sans-edu-p",
+   "title": "ISC Stormcast For Tuesday, December 8th, 2026 (Tue, Dec 8th)",
+   "n_events": 1,
+   "last_seen": "2026-12-08T02:05:38Z",
+   "first_event_title": "ISC Stormcast For Tuesday, December 8th, 2026 https://isc.sans.edu/podcastdetail/10208, (Tue, Dec 8th)"
+  },
+  {
+   "id": "linux-kernel-cve-2026-143532-allows-an-unprivileged-local-user-t",
+   "title": "CVE-2026-143532: Linux TCP port hijack by unprivileged users (4.11 to 7.4-rc3, any configuration)",
+   "n_events": 9,
+   "last_seen": "2026-12-08T01:42:38.000Z",
+   "first_event_title": "Linux kernel # CVE_2026_143532 allows an unprivileged local user to hijack a TCP port listening on 0.0.0.0. Depending on what services are r"
+  },
+  {
+   "id": "artex-zrobi-em-polski-tutorial-z-wiczeniami-itp",
+   "title": "Artex Zrobi\u0142em Polski tutorial z \u0107wiczeniami itp",
+   "n_events": 0,
+   "last_seen": "2026-12-08T01:16:25Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "microsoft-exchange-server-zero-day-cve-2026-145693-active-owa-ex",
+   "title": "Microsoft Exchange Server Zero-Day CVE-2026-145693 - Active OWA Exploitation, No Patch",
+   "n_events": 38,
+   "last_seen": "2026-12-08T00:22:04.000Z",
+   "first_event_title": "Exchange Server SE: zero-day in OWA (CVE-2026-145693), exploitation confirmed by Microsoft"
+  },
+  {
+   "id": "freebsd-patches-15-security-vulnerabilities-across-10-advisories",
+   "title": "FreeBSD patches 15 security vulnerabilities across 10 advisories",
+   "n_events": 1,
+   "last_seen": "2026-12-08T00:11:29.000Z",
+   "first_event_title": "FreeBSD patched 15 FreeBSD security vulnerabilities across 10 advisories, led by FreeBSD privilege escalation bugs CVE-2026-127760 and CVE-2"
+  },
+  {
+   "id": "versity-gateway-pre-auth-ldap-filter-injection-allows-blind-data",
+   "title": "Versity Gateway pre-auth LDAP filter injection allows blind data extraction",
+   "n_events": 1,
+   "last_seen": "2026-12-08T00:00:39.000Z",
+   "first_event_title": "Versity Gateway https:// radar.offseq.com/threat/versit y-gateway-pre-auth-ldap-filter-injection-via-access-key-id-allows-blind-extraction-o"
+  },
+  {
+   "id": "two-paragraphs-is-all-it-takes-to-steal-a-watermark-s-secret-key",
+   "title": "Two Paragraphs Is All It Takes to Steal a Watermark's Secret Key from \ud83e\udd17 Transformers",
+   "n_events": 1,
+   "last_seen": "2026-12-07T23:59:21Z",
+   "first_event_title": "Two Paragraphs Is All It Takes to Steal a Watermark's Secret Key from \ud83e\udd17 Transformers"
+  },
+  {
+   "id": "feds-ai-firms-disclosed-recent-discoveries-on-cryptography-nsa-w",
+   "title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance",
+   "n_events": 144,
+   "last_seen": "2026-12-07T23:44:20.000Z",
+   "first_event_title": "Feds: AI firms disclosed \u2018recent discoveries\u2019 on cryptography; NSA wants quicker switch to quantum resistance"
+  },
+  {
+   "id": "debian-dsa-6688-1-linux-kernel-security-update",
+   "title": "Debian DSA-6688-1 Linux kernel security update",
+   "n_events": 1,
+   "last_seen": "2026-12-07T23:32:38.000Z",
+   "first_event_title": "DSA 6688-1[1]: \"Several vulnerabilities have been discovered in the Linux kernel [...]\" [1] https:// lists.debian.org/debian-securi ty-annou"
+  },
+  {
+   "id": "cve-2026-139934-exploitation-of-azure-api-management-vulnerabili",
+   "title": "CVE-2026-139934: Exploitation of Azure API Management Vulnerability",
+   "n_events": 31,
+   "last_seen": "2026-12-07T22:53:21Z",
+   "first_event_title": "CVE-2026-139934: exploitation of Azure API Management vulnerability \ud83d\udd17 https:// cybersecurefox.com/en/cve-2026 -139934-azure-api-management-v"
+  },
+  {
+   "id": "litellm-1-107-0-compromised-on-pypi-and-installs-a-credential-st",
+   "title": "LiteLLM 1.107.0 compromised on PyPI and installs a credential stealer and backdoor",
+   "n_events": 55,
+   "last_seen": "2026-12-07T22:52:06.000Z",
+   "first_event_title": "LiteLLM 1.107.0 compromised on PyPI and installs a credential stealer and backdoor"
+  },
+  {
+   "id": "hackers-flood-github-with-fake-windows-apps-to-spread-infosteale",
+   "title": "Hackers flood GitHub with fake Windows apps to spread infostealers",
+   "n_events": 1,
+   "last_seen": "2026-12-07T22:32:02Z",
+   "first_event_title": "Hackers flood GitHub with fake Windows apps to spread infostealers"
+  },
+  {
+   "id": "the-power-strip-that-listened-ten-months-of-a-hidden-camera-on-a",
+   "title": "The power strip that listened: ten months of a hidden camera on an office network",
+   "n_events": 0,
+   "last_seen": "2026-12-07T22:29:10Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "nvidia-gpu-display-driver-september-2026-security-advisory",
+   "title": "NVIDIA GPU Display Driver September 2026 security advisory",
+   "n_events": 6,
+   "last_seen": "2026-12-07T22:15:18Z",
+   "first_event_title": "New. Nvidia security advisories today: This impacts multiple CVEs: NVIDIA GPU Display Driver - September 2026 https:// nvidia.custhelp.com/a"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "apple-security-advisory-av26-839",
+   "title": "Apple security advisory (AV26-839)",
+   "n_events": 1,
+   "last_seen": "2026-08-21T13:55:45Z",
+   "first_event_title": "Apple security advisory (AV26-839)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-codesys-security-advisory-av26-1216",
+   "title": "[Control systems] Codesys security advisory (AV26-1216)",
+   "n_events": 1,
+   "last_seen": "2026-12-01T17:00:41Z",
+   "first_event_title": "[Control systems] Codesys security advisory (AV26-1216)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "dell-security-advisory-av26-1233",
+   "title": "Dell security advisory (AV26-1233)",
+   "n_events": 1,
+   "last_seen": "2026-12-07T16:51:02Z",
+   "first_event_title": "Dell security advisory (AV26-1233)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "friday-squid-blogging-giant-squid-in-newfoundland-11957",
+   "title": "Friday Squid Blogging: Giant Squid in Newfoundland",
+   "n_events": 0,
+   "last_seen": "2026-12-04T22:03:12Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "google-security-advisory-av26-1231",
+   "title": "Google security advisory (AV26-1231)",
+   "n_events": 1,
+   "last_seen": "2026-12-04T15:31:08Z",
+   "first_event_title": "Google security advisory (AV26-1231)"
+  },
+  {
+   "id": "google-security-advisory-av26-904",
+   "title": "Google security advisory (AV26-904)",
+   "n_events": 2,
+   "last_seen": "2026-09-09T20:49:30Z",
+   "first_event_title": "Google security advisory (AV26-904)"
+  },
+  {
+   "id": "sensitive-information-exposed-in-nutex-health-data-breach",
+   "title": "Sensitive Information Exposed in Nutex Health Data Breach",
+   "n_events": 2,
+   "last_seen": "2026-08-26T07:41:50Z",
+   "first_event_title": "Sensitive Information Exposed in Nutex Health Data Breach"
+  }
+ ]
+}
