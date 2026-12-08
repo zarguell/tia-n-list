@@ -1,0 +1,5 @@
+Six memory-safety flaws in older 7-Zip releases and the legacy p7zip Unix port can corrupt memory, crash the archive utility, or expose parts of its process memory. Researcher Sujit Jaunjal published the findings on December 7, 2026 in an OSS-Security disclosure; the one CVE named in the advisory is CVE-2026-138296. The mainline 7-Zip 24.05 release and later contain fixes for all six flaws.
+
+The exposure is concentrated on systems still running older 7-Zip builds or the unmaintained p7zip port, which is common on Linux distributions that package the Unix fork rather than the upstream Windows lineage. Because 7-Zip is frequently used to extract untrusted archives in automated pipelines and mail gateways, memory corruption in the decompression path is a practical exploitation target even without a published proof of concept.
+
+Administrators should upgrade to 7-Zip 24.05 or newer and replace p7zip with a maintained build. Environments that cannot upgrade immediately should treat archive extraction as a privileged operation and isolate it from sensitive data, since the flaws allow process-memory disclosure as well as crashes.

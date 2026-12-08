@@ -1,0 +1,5 @@
+Google has released the first beta of Android 18, with one of the headline security changes being protection against near-field communication (NFC) relay attacks. These attacks collect live card data during a contactless transaction and relay it to a criminal in real time, and the new protections are meant to close that window. The beta also introduces a Rust-based PNG codec in the Skia 2D graphics library, replacing a memory-unsafe implementation in the image decoding path.
+
+A secondary report claims the beta additionally adds background memory limits and stricter app code checks, but that comes from a low-trust relay and is not confirmed by Google's own announcement. Those two items should be treated as unverified until the Android release notes carry them.
+
+The NFC relay protection is the concrete artifact worth tracking: contactless payment fraud has relied on relay tooling for years, and moving the defense into the platform means every app using the NFC payment APIs inherits it without individual changes. Developers and OEMs testing the beta should verify tap-to-pay flows and any custom NFC handling against the new restrictions before the stable release.
