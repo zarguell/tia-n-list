@@ -1,0 +1,3 @@
+A group calling itself Emperador claims to have stolen 360,000 files, roughly 51GB, from Nestle and is demanding an $80 million ransom payable in Bitcoin or Monero, threatening to publish the data by December 26, 2026. Nestle is investigating and informed AFP; the claim and volume are unverified by the company.
+
+The concrete exposure is the alleged 360,000-file haul and the December 26 publication deadline, not a confirmed breach. Watch for Nestle's formal confirmation, any leak release on that date, and whether the ransom demand is genuine or inflated for attention.

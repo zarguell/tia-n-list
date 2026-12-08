@@ -1,0 +1,3 @@
+Woolworths took its website offline over a cyber incident reported by ABC News, with social posts noting it was the second cyber attack against the company within three business days. The only confirmed detail is the outage itself and the recurrence; no scope, affected systems, or data impact have been disclosed.
+
+The immediate watch items are restoration of online services, whether customer data was affected, and whether the two incidents share a root cause or attacker. Until Woolworths publishes a formal statement, treat the scope as unknown.
