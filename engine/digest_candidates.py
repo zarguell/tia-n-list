@@ -401,6 +401,38 @@ def override_budget(rows, slate):
     }
 
 
+def duplicate_slate_pairs(rows, stories, slate, now=None, *, limit=10):
+    """Pair check the digest agent must apply BEFORE writing both entries.
+
+    2026-11-16 audit Issue 4 / Rec 7 (owner decision 16a609e24bf1): the
+    REF3364 triple and the ArcticRAT / FortiGuard duplicates were published
+    two or three times over before the daily audit merged them. The audit's
+    entity probe already finds these pairs; this runs the SAME probe on the
+    day's slate and prints the results in the brief, so the agent can pick one
+    story and log a demote for the other. Campaign aliases count as one
+    identity, and audit-dismissed pairs stay dismissed (sweep_exclusions).
+    Never merges anything itself — that is the hourly's confirmed-merge path.
+    """
+    import merge
+    now = now or datetime.now(timezone.utc)
+    stamp = now.isoformat().replace("+00:00", "Z")
+    pool = {}
+    for r in rows:
+        slug = r["slug"]
+        if slug not in slate:
+            continue
+        s = stories.get(slug)
+        if not s or s.get("merged_into") or not s.get("events"):
+            continue
+        proxy = dict(s)
+        if not proxy.get("last_seen"):
+            proxy["last_seen"] = (r.get("newest_development_at")
+                                   or r.get("analysis_at") or stamp)
+        pool[slug] = proxy
+    return merge.entity_dup_suspects(
+        pool, now, exclusions=merge.load_sweep_exclusions(), max_out=limit)
+
+
 def load_demote_streaks(digests_dir=DIGESTS_DIR):
     """slug -> consecutive-demote streak, anchored on the newest digest.
 
@@ -597,6 +629,20 @@ def main():
     for r in uncovered:
         print(" " + fmt(r) + flag(r) + f" — {r['title'][:70]}")
 
+    dup_pairs = duplicate_slate_pairs(
+        rows, stories, slate, parse_utc(today + "T12:00:00Z"))
+    print(f"\nDUPLICATE PAIRS ON SLATE ({len(dup_pairs)}) — coverage-delta gate: "
+          f"read both stories' events; publish ONE story per incident/campaign "
+          f"and log a `demote` override for the pair you skip. Alias names "
+          f"(GhostAction = wfx-loot) are one story. Confirmed campaign pairs "
+          f"are merged by engine/confirmed_campaign_merges.json in the hourly; "
+          f"never publish a pair the audit has not merged.")
+    for p in dup_pairs:
+        campaign = ",".join(p.get("shared_campaigns") or [])
+        print(f"  {p['a']} <-> {p['b']} "
+              f"(jaccard={p['jaccard']}, campaign={campaign or '-'}) — "
+              f"{p['title_a'][:60]} / {p['title_b'][:60]}")
+
     print(f"\nOVERRIDE BUDGET: {budget['coverable']} coverable slate verdict "
           f"slot(s); {budget['not_coverable']} NOT-COVERABLE row(s) excluded "
           f"(the analysis gate has already decided they cannot ship a Desk "
@@ -640,6 +686,7 @@ def main():
         "uncovered": uncovered,
         "promote_pool": promote_pool,
         "bench": bench,
+        "duplicate_pairs": dup_pairs,
         "override_budget": budget,
     }
     with open(OUT_JSON, "w") as fh:

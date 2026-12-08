@@ -15,6 +15,7 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 
 from build_registry import (clean_title, tokens, domain_of,
                             STOP as BR_STOP, CYBER_STOP as BR_CYBER_STOP)
@@ -185,6 +186,75 @@ CLAIM_VERB_RE = re.compile(
     r"compromise(s|d)?|victim(s)?|leak(s|ed)?|encrypt(s|ed)?|demand(s)?|"
     r"hack(s|ed|ing)?|breach(es|ed)?|disrupt(s|ed)?|extort(s|ed)?)\b", re.I)
 ACTOR_WINDOW_DAYS = 14      # merge same-actor claims only into an ACTIVE series
+
+# ── campaign aliases (2026-11-16 audit Issue 4 / Rec 4, owner decision
+# 16a609e24bf1). Two vendors named the same GitHub CI-secret-stealer operation
+# ("GhostAction" / "wfx-loot"), so the store minted a dozen fragments and the
+# digest kept demoting "re-reports" of a story it could not see as one. The
+# identity is DATA, not an if/elif in the engine: add a campaign here (canonical
+# + its aliases) and both the entity probe and score.py canonicalize it.
+CAMPAIGN_ALIASES_PATH = os.path.join(ENGINE, "campaign_aliases.json")
+CONFIRMED_CAMPAIGN_MERGES_PATH = os.path.join(
+    ENGINE, "confirmed_campaign_merges.json")
+
+
+def load_campaign_aliases(path=None):
+    """phrase -> canonical campaign token, from campaign_aliases.json.
+
+    A phrase is normalized to space-separated lowercase alnum words, so
+    'wfx-loot', 'wfx loot' and 'WFX Loot' are one key. Fail-open: a missing or
+    corrupt table disables aliasing rather than stalling the hourly pass.
+    Cached per path: score.py asks for this on every event of every story.
+    """
+    return _load_campaign_aliases(path or CAMPAIGN_ALIASES_PATH)
+
+
+@lru_cache(maxsize=8)
+def _load_campaign_aliases(path):
+    raw = _load_json_or_default(path, {})
+    out = {}
+    if not isinstance(raw, dict):
+        return out
+    for entry in raw.get("campaigns", []):
+        if not isinstance(entry, dict):
+            continue
+        canonical = " ".join(re.findall(
+            r"[a-z0-9]+", str(entry.get("canonical") or "").lower()))
+        if not canonical:
+            continue
+        canon_token = canonical.replace(" ", "-")
+        for name in [canonical] + [str(x) for x in (entry.get("aliases") or [])]:
+            phrase = " ".join(re.findall(r"[a-z0-9]+", name.lower()))
+            if phrase:
+                out[phrase] = canon_token
+    return out
+
+
+def campaign_tokens(text, aliases=None):
+    """Canonical campaign tokens NAMED in a title/body (phrase-aware)."""
+    aliases = load_campaign_aliases() if aliases is None else aliases
+    words = " ".join(re.findall(r"[a-z0-9]+", (text or "").lower()))
+    out = set()
+    for phrase, canonical in aliases.items():
+        pattern = re.escape(phrase).replace("\\ ", r"[\s-]+")
+        if re.search(r"(?<![a-z0-9])" + pattern + r"(?![a-z0-9])", words):
+            out.add(canonical)
+    return out
+
+
+def campaign_alias_tokens(discriminators, aliases=None):
+    """Canonical campaign tokens implied by a TITLE-DISCRIMINATOR set.
+
+    score.py only sees token sets at its identity floors; 'wfx-loot' reduces
+    to the 4-char token 'loot', which the alias table maps to 'ghostaction'.
+    """
+    aliases = load_campaign_aliases() if aliases is None else aliases
+    words = set(discriminators or ())
+    out = set()
+    for phrase, canonical in aliases.items():
+        if any(w in words for w in phrase.split()):
+            out.add(canonical)
+    return out
 
 
 def _norm_tokens(title, minlen=4):
@@ -401,6 +471,10 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
         sub-4-char words like 'api', so the entity set is what lets the
         reworded OpenCode pair reach the bar),
       - first_seen within `window_days` of each other (the audit's ~10 days),
+        EXCEPT when both titles name the same aliased campaign (the alias is
+        a durable identity, so a 2025 GhostAction story and a 2026 wfx-loot
+        re-report are still one pair); that alias also satisfies the
+        distinctive-token bar on its own,
       - NOT distinct CVE sets: both empty or intersecting. Pairs where BOTH
         sides carry disjoint CVE sets are different disclosures, exonerated;
       - distinct advisory/series codes or disjoint report periods exonerate
@@ -418,6 +492,7 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
     ignored the file the sweep honors)."""
     from audit_checks import SUSPECT_GENERIC   # lazy: audit_checks imports merge
     generic_stop = GENERIC | SUSPECT_GENERIC
+    aliases = load_campaign_aliases()
     settled = exclusions or frozenset()
     cutoff = (now - timedelta(days=max_age_days)).strftime("%Y-%m-%dT%H:%M:%S")
     pool = sorted((s for s in stories.values()
@@ -425,7 +500,11 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                    and s.get("last_seen", "") >= cutoff),
                   key=lambda s: s["id"])
     titles = [s.get("title", "") for s in pool]
-    disc = [title_discriminators(t) for t in titles]
+    # Campaign aliases are identity, not phrasing: 'wfx-loot' and
+    # 'GhostAction' contribute the SAME discriminator, so a long-running
+    # campaign's re-reports can clear the 2-distinctive-token bar.
+    campaigns = [campaign_tokens(t, aliases) for t in titles]
+    disc = [title_discriminators(t) | campaigns[k] for k, t in enumerate(titles)]
     ents = [_entity_tokens(t, generic_stop) for t in titles]
     strong = [e[0] for e in ents]
     loose = [e[1] for e in ents]
@@ -445,6 +524,13 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
             # (acronym/compound or sentence-case proper noun) on at least one
             shared_ent = ((strong[i] & loose[j]) | (loose[i] & strong[j]))
             shared_ent = (shared_ent | actor)
+            # Same campaign under two vendor names: a durable identity anchor
+            # (the 2026-11-16 GhostAction/wfx-loot finding). A campaign can be
+            # re-reported months apart, so the 10-day first_seen window does
+            # NOT exonerate an alias-matched pair; max_age_days still bounds
+            # the scan.
+            shared_campaign = campaigns[i] & campaigns[j]
+            shared_ent |= shared_campaign
             if not shared_ent:
                 continue
             oi = set(_DAY_ORDINAL_RE.findall(titles[i]))
@@ -453,7 +539,9 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                 continue              # recurring series, different installments
             shared_tok = (disc[i] & disc[j]) - SUSPECT_GENERIC
             distinctive = shared_tok | shared_ent
-            if len(distinctive) < 2:
+            # A named campaign is itself the identity: 'GhostAction Returns'
+            # and 'wfx-loot: CI stealer' may share only that alias token.
+            if len(distinctive) < 2 and not shared_campaign:
                 continue
             ci, cj = story_cves[i], story_cves[j]
             if ci and cj and not (ci & cj):
@@ -466,7 +554,7 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                            - parse_utc(pool[j]["first_seen"])).days)
             except (KeyError, ValueError, TypeError):
                 continue
-            if gap > window_days:
+            if gap > window_days and not shared_campaign:
                 continue
             inter = len(disc[i] & disc[j])
             jj = inter / len(disc[i] | disc[j]) if (disc[i] | disc[j]) else 0.0
@@ -475,6 +563,7 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                         "jaccard": round(jj, 2),
                         "title_a": ta[:70], "title_b": tb[:70],
                         "shared_entities": sorted(shared_ent),
+                        "shared_campaigns": sorted(shared_campaign),
                         "shared_tokens": len(shared_tok),
                         "first_seen_gap_days": gap,
                         "newest_first_seen": newest})
@@ -762,6 +851,87 @@ def sweep_score0_merges(stories, events=None, *, stories_dir=None,
             s.setdefault("score", 0.0)
         backfill_score_breakdown(s)
         s.setdefault("score", 0.0)
+        write_json(os.path.join(stories_dir, sid + ".json"), s)
+    return log
+
+
+def load_confirmed_campaign_merges(path=None):
+    """Adjudicated campaign pairs the HOURLY may merge without the audit's
+    two-merge budget (2026-11-16 audit Issue 4 / Rec 4, owner decision
+    16a609e24bf1). Explicit, code-side rows only: the unattended path never
+    guesses a duplicate from the entity probe alone.
+    """
+    raw = _load_json_or_default(
+        path or CONFIRMED_CAMPAIGN_MERGES_PATH, {"merges": []})
+    out = []
+    if not isinstance(raw, dict):
+        return out
+    for m in raw.get("merges", []):
+        if (isinstance(m, dict) and m.get("from") and m.get("into")
+                and m.get("campaign")):
+            out.append(m)
+    return out
+
+
+def sweep_confirmed_campaign_merges(stories, *, path=None, aliases=None,
+                                     events=None, reddit_posts=None,
+                                     stories_dir=None, log=None):
+    """Hourly, idempotent application of confirmed campaign-alias merges.
+
+    A row fires only when BOTH stories are live and actually name the row's
+    campaign alias. The loser keeps its json with merged_into + 0 events (old
+    URLs still redirect); its CTI record is absorbed/archived; the canonical
+    keeps its own identity and is rescored with the moved events. No story
+    file is deleted. Returns the merge log (one line per applied row).
+    """
+    from repair_dedupe import merge_story, recompute_derived_fields
+    log = log if log is not None else []
+    aliases = load_campaign_aliases() if aliases is None else aliases
+    touched = set()
+    for m in load_confirmed_campaign_merges(path):
+        frm, into, campaign = m["from"], m["into"], m["campaign"]
+        loser, winner = stories.get(frm), stories.get(into)
+        if not loser or not winner:
+            continue
+        if loser.get("merged_into") or winner.get("merged_into"):
+            continue                  # already applied (idempotent)
+        # One side is enough: an explicit row is the adjudication ('Attacker
+        # Targets 60,000 GitHub Repositories...' does not name its campaign in
+        # the headline). If NEITHER side matches, the alias table changed and
+        # the row must never fire on a guess.
+        names = (campaign_tokens(loser.get("title"), aliases)
+                 | campaign_tokens(winner.get("title"), aliases))
+        if campaign not in names:
+            continue
+        merge_story(stories, frm, into, log)
+        # The deterministic merge path zeroes the shell (decision 92a620349a94);
+        # keep this sweep safe when it runs before that fix ships.
+        loser["score"] = 0.0
+        loser["score_breakdown"] = {}
+        absorb_cti_on_merge(stories, frm, into, log=log)
+        touched.update((frm, into))
+    if not touched:
+        return log
+    events = load_events() if events is None else events
+    recompute_derived_fields(stories, events, only=touched)
+    if reddit_posts is None:
+        from store import load_social_posts
+        reddit_posts = load_social_posts()
+    stories_dir = stories_dir or STORIES
+    for sid in sorted(touched):
+        s = stories[sid]
+        if s.get("merged_into"):
+            write_json(os.path.join(stories_dir, sid + ".json"), s)
+            continue
+        try:
+            sc = hot_score(s, events, reddit_posts)
+            s["score"] = sc["score"]
+            s["score_breakdown"] = {k: v for k, v in sc.items() if k != "score"}
+            update_peak(s, sc)
+        except Exception as e:
+            print(f"  WARN: score {sid}: {e}")
+            s.setdefault("score", 0.0)
+        backfill_score_breakdown(s)
         write_json(os.path.join(stories_dir, sid + ".json"), s)
     return log
 
@@ -1345,6 +1515,15 @@ def main():
         target_slug = target or (next(s for s in stories.values() if s["events"] and s["events"][-1]["event_id"] == eid)["id"])
         if target_slug not in manifest["stories_per_day"][day]:
             manifest["stories_per_day"][day].append(target_slug)
+
+    # Entity-confirmed campaign merges move out of the audit's 2-merge budget
+    # into the hourly (2026-11-16 audit Issue 4 / Rec 4, owner decision
+    # 16a609e24bf1): only explicit alias-confirmed rows in the code-side table
+    # fire, and only while both stories still carry the campaign name.
+    confirmed_log = sweep_confirmed_campaign_merges(stories)
+    if confirmed_log:
+        print(f"campaign merges: {len([x for x in confirmed_log if x.startswith('merge ')])} "
+              f"({'; '.join(x for x in confirmed_log if x.startswith('merge '))})")
 
     for s in stories.values():
         if s["id"] in frozen:

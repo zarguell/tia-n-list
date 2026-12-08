@@ -445,6 +445,30 @@ check("audit run returns all 12", len(audit_pairs), 12)
 check("audit run reports not capped when the backlog fits",
       audit_stats["capped"], False)
 
+# ── 11. campaign aliases are one identity (2026-11-16 Issue 4 / Rec 4) ─
+print("11. entity probe folds GhostAction and wfx-loot into one campaign")
+ALIAS = {
+    "ga-canonical": story(
+        "ga-canonical",
+        "GhostAction Supply Chain Campaign Returns",
+        "2026-09-25T13:00:00Z", last_seen="2026-10-24T10:00:00Z"),
+    "wfx-fragment": story(
+        "wfx-fragment",
+        "wfx-loot: A CI Secret Stealer Pushed With Stolen GitHub Credentials",
+        "2026-10-24T14:45:42Z", last_seen="2026-10-24T14:45:42Z"),
+}
+alias_pairs = merge.entity_dup_suspects(ALIAS, NOW, max_out=None)
+check("alias pair surfaces despite a 29-day first_seen gap", len(alias_pairs), 1)
+if alias_pairs:
+    check("shared campaign is canonicalized",
+          alias_pairs[0]["shared_campaigns"], ["ghostaction"])
+    check("the alias bypasses only the 10-day window",
+          alias_pairs[0]["first_seen_gap_days"] > 10, True)
+check("an explicit dismissal still wins over the alias",
+      merge.entity_dup_suspects(
+          ALIAS, NOW, exclusions={frozenset(("ga-canonical", "wfx-fragment"))}),
+      [])
+
 for d in (root, root2, root2b, root3, root3b, root3c, root4, root4b, root5,
           root5b, root7, root8):
     shutil.rmtree(d, ignore_errors=True)
