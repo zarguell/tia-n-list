@@ -1,0 +1,1 @@
+This video will look at the different options available within Data Explorer to search enriched security data, review raw logs, and build visualizations. Article Link: https://arcticwolf.com/resources/technical-videos/how-to-leverage-arctic-wolfs-data-explorer/

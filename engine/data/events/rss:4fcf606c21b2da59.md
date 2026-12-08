@@ -1,0 +1,1 @@
+Now available for Bitwarden Enterprise plans, Bitwarden Privileged Controls empowers organizations of all sizes to quickly secure privileged and business-critical accounts without the complexity of legacy PAM solutions.
