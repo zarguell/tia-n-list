@@ -1,0 +1,1 @@
+team-alembic released ash_authentication 4.15.3 on 2026-12-07, which fixes CVE-2026-142372. The release notes list two security fixes: resolving users through a primary read that requires pagination and rejecting a sign-in whose identity's user can no longer be read, both credited to CVE-2026-142372 and GHSA-w35m-cw7f-6fpm.
