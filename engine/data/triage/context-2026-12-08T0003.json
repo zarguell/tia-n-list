@@ -1,0 +1,508 @@
+{
+ "date": "2026-12-08",
+ "decisions_path": "engine/data/triage/decisions-2026-12-08T0003.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rd:t3_1yfilb7",
+   "title": "Two Paragraphs Is All It Takes to Steal a Watermark's Secret Key from \ud83e\udd17 Transformers",
+   "source": "ret2libc.com",
+   "published_at": "2026-12-07T23:59:21Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "via reddit r/netsec: Two Paragraphs Is All It Takes to Steal a Watermark's Secret Key from \ud83e\udd17 Transformers "
+  },
+  {
+   "id": "rss:2b7b3146a5f03a09",
+   "title": "Palo Alto Networks AI Security Research Accepted to the NeurIPS 2026 Main Conference",
+   "source": "unit42.paloaltonetworks.com",
+   "published_at": "2026-12-07T23:00:42Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Palo Alto Networks brings two original AI security papers to NeurIPS 2026, introducing new ways to test model alignment and safeguard AI evaluators. The post Palo Alto Networks AI Security Research Accepted to the NeurIP"
+  },
+  {
+   "id": "rss:5087d8140c86d150",
+   "title": "CISA Adds Critical Azure API Flaw to KEV Catalog",
+   "source": "darkreading.com",
+   "published_at": "2026-12-07T22:53:21Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Microsoft already had issued a platform-side fix for the vulnerability in November, but key details remain unavailable. "
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "two-paragraphs-is-all-it-takes-to-steal-a-watermark-s-secret-key",
+   "title": "Two Paragraphs Is All It Takes to Steal a Watermark's Secret Key from \ud83e\udd17 Transformers",
+   "n_events": 1,
+   "last_seen": "2026-12-07T23:59:21Z",
+   "first_event_title": "Two Paragraphs Is All It Takes to Steal a Watermark's Secret Key from \ud83e\udd17 Transformers"
+  },
+  {
+   "id": "palo-alto-networks-patches-13-vulnerabilities",
+   "title": "Palo Alto Networks Patches 13 Vulnerabilities",
+   "n_events": 24,
+   "last_seen": "2026-12-07T23:00:42Z",
+   "first_event_title": "Palo Alto Networks Patches 13 Vulnerabilities"
+  },
+  {
+   "id": "cisa-adds-critical-azure-api-flaw-to-kev-catalog",
+   "title": "CISA Adds Critical Azure API Flaw to KEV Catalog",
+   "n_events": 1,
+   "last_seen": "2026-12-07T22:53:21Z",
+   "first_event_title": "CISA Adds Critical Azure API Flaw to KEV Catalog"
+  },
+  {
+   "id": "hackers-flood-github-with-fake-windows-apps-to-spread-infosteale",
+   "title": "Hackers flood GitHub with fake Windows apps to spread infostealers",
+   "n_events": 1,
+   "last_seen": "2026-12-07T22:32:02Z",
+   "first_event_title": "Hackers flood GitHub with fake Windows apps to spread infostealers"
+  },
+  {
+   "id": "the-power-strip-that-listened-ten-months-of-a-hidden-camera-on-a",
+   "title": "The power strip that listened: ten months of a hidden camera on an office network",
+   "n_events": 0,
+   "last_seen": "2026-12-07T22:29:10Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "microsoft-exchange-server-zero-day-cve-2026-145693-active-owa-ex",
+   "title": "Microsoft Exchange Server Zero-Day CVE-2026-145693 - Active OWA Exploitation, No Patch",
+   "n_events": 32,
+   "last_seen": "2026-12-07T22:15:22.000Z",
+   "first_event_title": "Exchange Server SE: zero-day in OWA (CVE-2026-145693), exploitation confirmed by Microsoft"
+  },
+  {
+   "id": "nvidia-gpu-display-driver-september-2026-security-advisory",
+   "title": "NVIDIA GPU Display Driver September 2026 security advisory",
+   "n_events": 6,
+   "last_seen": "2026-12-07T22:15:18Z",
+   "first_event_title": "New. Nvidia security advisories today: This impacts multiple CVEs: NVIDIA GPU Display Driver - September 2026 https:// nvidia.custhelp.com/a"
+  },
+  {
+   "id": "two-japanese-saas-management-platforms-breached-josys-applog",
+   "title": "Two Japanese SaaS management platforms breached (Josys, AppLog)",
+   "n_events": 1,
+   "last_seen": "2026-12-07T22:02:12.000Z",
+   "first_event_title": "Two Japanese SaaS management platforms were breached within a week. Josys says access keys customers registered to connect other apps may ha"
+  },
+  {
+   "id": "linux-kernel-cve-2026-143532-allows-an-unprivileged-local-user-t",
+   "title": "CVE-2026-143532: Linux TCP port hijack by unprivileged users (4.11 to 7.4-rc3, any configuration)",
+   "n_events": 5,
+   "last_seen": "2026-12-07T22:02:05.000Z",
+   "first_event_title": "Linux kernel # CVE_2026_143532 allows an unprivileged local user to hijack a TCP port listening on 0.0.0.0. Depending on what services are r"
+  },
+  {
+   "id": "malware-and-cryptography-49-encrypt-decrypt-payload-with-paillie",
+   "title": "Malware and cryptography 49 - encrypt/decrypt payload with Paillier. Simple C example",
+   "n_events": 0,
+   "last_seen": "2026-12-07T22:01:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "ai-assisted-hacker-breaches-apereo-cas-servers-steals-about-9-00",
+   "title": "AI-Assisted Hacker Breaches Apereo CAS Servers, Steals About 9,000 MFA Secrets",
+   "n_events": 4,
+   "last_seen": "2026-12-07T21:57:46.000Z",
+   "first_event_title": "AI-Assisted Hacker Breaches Apereo CAS Servers, Steals About 9,000 MFA Secrets"
+  },
+  {
+   "id": "shoulders-i-have-stood-upon-mon-dec-7th",
+   "title": "Shoulders I Have Stood Upon, (Mon, Dec 7th)",
+   "n_events": 0,
+   "last_seen": "2026-12-07T21:55:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "multiple-high-severity-vulnerabilities-in-teamviewer",
+   "title": "Multiple High-Severity Vulnerabilities in TeamViewer",
+   "n_events": 34,
+   "last_seen": "2026-12-07T21:46:41.000Z",
+   "first_event_title": "Multiple High-Severity Vulnerabilities in TeamViewer"
+  },
+  {
+   "id": "under-pressure-from-australia-meta-says-it-has-removed-1-5-milli",
+   "title": "Under pressure from Australia, Meta says it has removed 1.5 million under-16 accounts",
+   "n_events": 2,
+   "last_seen": "2026-12-07T21:37:16.000Z",
+   "first_event_title": "Under pressure from Australia, Meta says it has removed 1.5 million under-16 accounts"
+  },
+  {
+   "id": "quantum-computing-is-a-threat-the-real-risk-is-inadequate-crypto",
+   "title": "Quantum Computing Is a Threat; the Real Risk Is Inadequate Cryptographic Risk Management",
+   "n_events": 0,
+   "last_seen": "2026-12-07T21:36:27Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "fbi-artex-won-t-wait-for-human-speed-containment-measures",
+   "title": "FBI: Artex Won't Wait for Human-Speed Containment Measures",
+   "n_events": 1,
+   "last_seen": "2026-12-07T21:35:47Z",
+   "first_event_title": "FBI: Artex Won't Wait for Human-Speed Containment Measures"
+  },
+  {
+   "id": "valleyrat-distributed-via-fake-italian-tax-agency-emails",
+   "title": "ValleyRAT distributed via fake Italian tax agency emails",
+   "n_events": 1,
+   "last_seen": "2026-12-07T21:21:44.828Z",
+   "first_event_title": "Falso avviso dell\u2019Agenzia delle Entrate: un allegato ZIP distribuisce ValleyRAT # infosec https://www. d3lab.net/falso-avviso-dellage nzia-d"
+  },
+  {
+   "id": "nsa-considers-sweeping-restrictions-on-ai-powered-cryptography-r",
+   "title": "NSA Considers Sweeping Restrictions on AI-Powered Cryptography Research",
+   "n_events": 5,
+   "last_seen": "2026-12-07T21:00:05.000Z",
+   "first_event_title": "NSA Considers Sweeping Restrictions on AI-Powered Cryptography Research"
+  },
+  {
+   "id": "doordash-hack-allegedly-exposed-274-million-email-addresses",
+   "title": "DoorDash hack allegedly exposed 274 million email addresses",
+   "n_events": 16,
+   "last_seen": "2026-12-07T20:48:20.062Z",
+   "first_event_title": "DoorDash hack allegedly exposed 274 million email addresses"
+  },
+  {
+   "id": "preparing-for-the-quantum-era-an-executive-roadmap-for-post-quan",
+   "title": "Preparing For The Quantum Era: An Executive Roadmap For Post-Quantum Cryptography",
+   "n_events": 3,
+   "last_seen": "2026-12-07T20:42:51Z",
+   "first_event_title": "Preparing For The Quantum Era: An Executive Roadmap For Post-Quantum Cryptography"
+  },
+  {
+   "id": "the-pre-quantum-review-seven-questions-to-answer-before-you-migr",
+   "title": "The Pre-Quantum Review: Seven Questions to Answer Before You Migrate",
+   "n_events": 0,
+   "last_seen": "2026-12-07T20:40:32Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "cyberattack-forces-lg-energy-solution-to-shut-down-all-global-pr",
+   "title": "Cyberattack Forces LG Energy Solution to Shut Down All Global Production Facilities",
+   "n_events": 23,
+   "last_seen": "2026-12-07T20:30:40Z",
+   "first_event_title": "Cyberattack Forces LG Energy Solution to Shut Down All Global Production Facilities"
+  },
+  {
+   "id": "artexpot-looks-to-turn-tables-on-ai-pen-testing-tool",
+   "title": "ArtexPot Looks to Turn Tables on AI Pen Testing Tool",
+   "n_events": 11,
+   "last_seen": "2026-12-07T20:30:03.000Z",
+   "first_event_title": "ArtexPot Looks to Turn Tables on AI Pen Testing Tool"
+  },
+  {
+   "id": "wp-rocket-rce-cve-2026-125812-patched-in-3-24-2",
+   "title": "WP Rocket RCE CVE-2026-125812 patched in 3.24.2",
+   "n_events": 37,
+   "last_seen": "2026-12-07T20:17:44Z",
+   "first_event_title": "WP Rocket RCE CVE-2026-125812 is under active attack. Unauthenticated attackers can run PHP code on WordPress sites. Update to 3.24.2 and ch"
+  },
+  {
+   "id": "one-does-not-simply-panic-about-agentic-ai-mon-dec-7th",
+   "title": "One Does Not Simply Panic About Agentic AI, (Mon, Dec 7th)",
+   "n_events": 0,
+   "last_seen": "2026-12-07T20:15:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "high-concern-thin-controls-survey-results-from-ai-infra-security",
+   "title": "High Concern, Thin Controls: Survey Results from AI Infra Security Leaders",
+   "n_events": 0,
+   "last_seen": "2026-12-07T20:10:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "silent-push-supports-disruption-week-bangkok-operation-against-m",
+   "title": "Silent Push Supports Disruption Week Bangkok Operation Against Myanmar Scam Centers",
+   "n_events": 3,
+   "last_seen": "2026-12-07T20:05:45Z",
+   "first_event_title": "Silent Push Supports Disruption Week Bangkok Operation Against Myanmar Scam Centers"
+  },
+  {
+   "id": "intraco-confirms-ichange-data-breach-disrupting-payment-services",
+   "title": "Intraco Confirms iChange Data Breach Disrupting Payment Services",
+   "n_events": 1,
+   "last_seen": "2026-12-07T20:01:39.000Z",
+   "first_event_title": "Intraco Confirms iChange Data Breach Disrupting Payment Services Intraco confirmed a data breach affecting its iChange digital wallet platfo"
+  },
+  {
+   "id": "critical-xss-in-zimbra-zcs-classic-web-client-cve-2026-93648-via",
+   "title": "Critical XSS in Zimbra ZCS Classic Web Client CVE-2026-93648 via calendar invites",
+   "n_events": 3,
+   "last_seen": "2026-12-07T20:00:06.000Z",
+   "first_event_title": "Zimbra ZCS Classic Web Client (10.1.0 \u2013 10.1.21) has a CRITICAL XSS vuln (CVE-2026-93648). Unauth attackers can exploit calendar invites to "
+  },
+  {
+   "id": "liberty-mutual-investigates-data-breach-after-hackers-email-cust",
+   "title": "Liberty Mutual investigates data breach after hackers email customers",
+   "n_events": 12,
+   "last_seen": "2026-12-07T20:00:00.000Z",
+   "first_event_title": "Liberty Mutual investigates data breach after hackers email customers"
+  },
+  {
+   "id": "hackers-steal-hashicorp-release-keys-putting-terraform-and-vault",
+   "title": "Hackers Steal HashiCorp Release Keys, Putting Terraform and Vault Updates at Risk",
+   "n_events": 7,
+   "last_seen": "2026-12-07T19:54:50.000Z",
+   "first_event_title": "Hackers Steal HashiCorp Release Keys, Putting Terraform and Vault Updates at Risk"
+  },
+  {
+   "id": "mandatory-pqc-post-how-most-recent-open-weight-llms-defaults-to",
+   "title": "Mandatory PQC post - how most recent open-weight LLMs defaults to non PQC...",
+   "n_events": 0,
+   "last_seen": "2026-12-07T19:48:55Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "un-refugee-agency-says-660-000-impacted-by-data-breach",
+   "title": "UN Refugee Agency says 660,000 impacted by data breach",
+   "n_events": 9,
+   "last_seen": "2026-12-07T19:40:42Z",
+   "first_event_title": "UN Refugee Agency says 660,000 impacted by data breach"
+  },
+  {
+   "id": "arctic-wolf-launches-quantum-computing-preparedness-to-help-orga",
+   "title": "Arctic Wolf Launches Quantum Computing Preparedness to Help Organizations Build a Practical Path to Post-Quantum Cryptography",
+   "n_events": 0,
+   "last_seen": "2026-12-07T19:40:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "paris-clinic-bizet-hit-by-ransomware-150-operations-cancelled",
+   "title": "Paris clinic Bizet hit by ransomware, ~150 operations cancelled",
+   "n_events": 1,
+   "last_seen": "2026-12-07T19:30:07.000Z",
+   "first_event_title": "[France] Paris: Bizet clinic hit by ransomware, nearly 150 operations cancelled"
+  },
+  {
+   "id": "principal-financial-group-hit-by-cyberattack-takes-systems-offli",
+   "title": "Principal Financial Group hit by cyberattack, takes systems offline",
+   "n_events": 16,
+   "last_seen": "2026-12-07T19:30:01.000Z",
+   "first_event_title": "Principal Financial Group hit by cyberattack, takes systems offline"
+  },
+  {
+   "id": "microsoft-security-advisory-av26-1236",
+   "title": "Microsoft security advisory (AV26-1236)",
+   "n_events": 8,
+   "last_seen": "2026-12-07T19:20:45Z",
+   "first_event_title": "Microsoft security advisory (AV26-1236)"
+  },
+  {
+   "id": "hk-hong-kong-baptist-hospital-data-breaches-under-investigation",
+   "title": "HK: Hong Kong Baptist Hospital data breaches under investigation",
+   "n_events": 2,
+   "last_seen": "2026-12-07T19:01:39.000Z",
+   "first_event_title": "HK: Hong Kong Baptist Hospital data breaches under investigation"
+  },
+  {
+   "id": "access-reviews-are-compliance-theater-here-s-what-actually-reduc",
+   "title": "Access Reviews Are Compliance Theater; Here's What Actually Reduces Risk",
+   "n_events": 0,
+   "last_seen": "2026-12-07T18:20:28Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "fraudulent-ai-api-reportedly-targets-coding-assistants-with-malw",
+   "title": "Fraudulent AI API reportedly targets coding assistants with malware",
+   "n_events": 1,
+   "last_seen": "2026-12-07T18:05:53Z",
+   "first_event_title": "Fraudulent AI API reportedly targets coding assistants with malware"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "apple-security-advisory-av26-839",
+   "title": "Apple security advisory (AV26-839)",
+   "n_events": 1,
+   "last_seen": "2026-08-21T13:55:45Z",
+   "first_event_title": "Apple security advisory (AV26-839)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-codesys-security-advisory-av26-1216",
+   "title": "[Control systems] Codesys security advisory (AV26-1216)",
+   "n_events": 1,
+   "last_seen": "2026-12-01T17:00:41Z",
+   "first_event_title": "[Control systems] Codesys security advisory (AV26-1216)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "dell-security-advisory-av26-1233",
+   "title": "Dell security advisory (AV26-1233)",
+   "n_events": 1,
+   "last_seen": "2026-12-07T16:51:02Z",
+   "first_event_title": "Dell security advisory (AV26-1233)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "friday-squid-blogging-giant-squid-in-newfoundland-11957",
+   "title": "Friday Squid Blogging: Giant Squid in Newfoundland",
+   "n_events": 0,
+   "last_seen": "2026-12-04T22:03:12Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "google-security-advisory-av26-1231",
+   "title": "Google security advisory (AV26-1231)",
+   "n_events": 1,
+   "last_seen": "2026-12-04T15:31:08Z",
+   "first_event_title": "Google security advisory (AV26-1231)"
+  },
+  {
+   "id": "google-security-advisory-av26-904",
+   "title": "Google security advisory (AV26-904)",
+   "n_events": 2,
+   "last_seen": "2026-09-09T20:49:30Z",
+   "first_event_title": "Google security advisory (AV26-904)"
+  },
+  {
+   "id": "cisa-adds-six-known-exploited-vulnerabilities-to-catalog",
+   "title": "CISA adds six known exploited vulnerabilities to catalog",
+   "n_events": 17,
+   "last_seen": "2026-11-26T19:37:17.000Z",
+   "first_event_title": "I'm late in posting today but happy Patch Tuesday. CISA added 6 new vulnerabilities to the KEV Catalog, two are zero-days but only one is ne"
+  },
+  {
+   "id": "cisa-adds-10-vulnerabilities-to-kev-catalog-for-week-ending-nov",
+   "title": "CISA Adds 10 Vulnerabilities to KEV Catalog for Week Ending Nov 1, 2026",
+   "n_events": 1,
+   "last_seen": "2026-11-02T08:09:27.000Z",
+   "first_event_title": "CISA added 10 vulnerabilities to the KEV catalog in the week ending Nov 1, 2026, above the 12-week average of 8.3. Median NVD-to-KEV time wa"
+  },
+  {
+   "id": "cisa-adds-five-exploited-vulnerabilities-to-kev-catalog",
+   "title": "CISA adds five exploited vulnerabilities to KEV catalog",
+   "n_events": 9,
+   "last_seen": "2026-10-30T07:05:20.000Z",
+   "first_event_title": "\ud83d\udea8 [CISA-2026:1008] CISA Adds 5 Known Exploited Vulnerabilities to Catalog ( https:// secdb.nttzen.cloud/security-ad visory/detail/CISA-2026:"
+  },
+  {
+   "id": "palo-alto-networks-pan-os-zero-day-cve-2026-0300-unauthenticated",
+   "title": "Palo Alto Networks PAN-OS zero-day (CVE-2026-0300) \u2014 unauthenticated RCE with root on firewalls, actively exploited, no patch for 7+ days",
+   "n_events": 4,
+   "last_seen": "2026-10-31T07:59:01Z",
+   "first_event_title": "Palo Alto Networks PAN-OS zero-day (CVE-2026-0300) \u2014 unauthenticated RCE with root on firewalls, actively exploited, no patch for 7+ days"
+  },
+  {
+   "id": "cisa-2026-0908-cisa-adds-4-known-exploited-vulnerabilities-to-ca",
+   "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+   "n_events": 14,
+   "last_seen": "2026-09-23T08:26:14.000Z",
+   "first_event_title": "\ud83d\udea8 [CISA-2026:0908] CISA Adds 4 Known Exploited Vulnerabilities to Catalog ( https:// secdb.nttzen.cloud/security-ad visory/detail/CISA-2026:"
+  },
+  {
+   "id": "cve-2026-139934-exploitation-of-azure-api-management-vulnerabili",
+   "title": "CVE-2026-139934: Exploitation of Azure API Management Vulnerability",
+   "n_events": 30,
+   "last_seen": "2026-12-07T11:03:36Z",
+   "first_event_title": "CVE-2026-139934: exploitation of Azure API Management vulnerability \ud83d\udd17 https:// cybersecurefox.com/en/cve-2026 -139934-azure-api-management-v"
+  },
+  {
+   "id": "cisa-adds-four-cves-to-kev-catalog-on-nov-9",
+   "title": "CISA adds four CVEs to KEV catalog on Nov 9",
+   "n_events": 14,
+   "last_seen": "2026-11-10T21:01:32.818Z",
+   "first_event_title": "CISA added four CVEs to its KEV catalog on Nov. 9 based on exploitation evidence: GPUStack CVE-2026-102895, FreeSWITCH CVE-2026-116779, Open"
+  }
+ ]
+}
