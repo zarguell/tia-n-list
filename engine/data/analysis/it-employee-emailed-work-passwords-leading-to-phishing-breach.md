@@ -1,0 +1,3 @@
+The Register reported on December 3, 2026 that an IT employee emailed work passwords to his wife, and that attackers later reached company data after her personal inbox was phished. The credentials shared outside managed channels became the path in, and the report describes the incident as costing the business.
+
+The story is a compact case study in how access controls fail around convenience sharing. Corporate passwords stored in a personal mailbox inherit that mailbox's phishing exposure, and personal accounts rarely carry the same monitoring and multifactor coverage. Watch for further detail on what data was accessed, how the intrusion was detected, and whether the employer pursues policy or tooling changes around credential sharing and personal-mail use.
