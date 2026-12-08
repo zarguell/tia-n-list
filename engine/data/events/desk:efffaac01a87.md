@@ -1,0 +1,1 @@
+The Register reports Google paid a $75,000 bounty to a researcher who found that Formbox, its web form hosting service, compiled form answers as Django templates and allowed unauthenticated code execution. Google has since patched the flaw so form answers are treated as plain text.
