@@ -24,16 +24,23 @@ TACTIC_ORDER = ["reconnaissance", "resource-development", "initial-access", "exe
                 "credential-access", "discovery", "lateral-movement", "collection",
                 "command-and-control", "exfiltration", "impact"]
 
+# 2026-11-12 audit Issue 2 / Rec 4: rewrite mills were being counted as
+# independent CTI corroboration (secquill.com sat beside Huntress's primary
+# post on the clickFix-chain record). Explicit host list only — no heuristic
+# scoring of outlets. A record whose refs are ALL from these hosts is flagged
+# for the CTI queue instead of being silently accepted as corroborated.
+REWRITE_MILL_HOSTS = frozenset({"secquill.com", "infonewscyber.fr"})
+
 
 def load_techniques():
     data = json.load(open(ATTACK_FILE))
     return {t["id"]: t for t in data["techniques"]}
 
 
-def load_records():
+def load_records(cti_dir=CTI_DIR):
     records = {}
-    if os.path.isdir(CTI_DIR):
-        for f in glob.glob(os.path.join(CTI_DIR, "*.json")):
+    if os.path.isdir(cti_dir):
+        for f in glob.glob(os.path.join(cti_dir, "*.json")):
             r = json.load(open(f))
             records[r.get("story_id", os.path.basename(f)[:-5])] = r
     return records
@@ -90,6 +97,54 @@ def reference_state(url):
     if segs[-1].endswith(("-", "_")):
         return "truncated"
     return "ok"
+
+
+def rewrite_mill_host(url):
+    """Return the listed rewrite-mill host this URL belongs to, else None.
+
+    Host matching is exact or a subdomain, case/port/www insensitive;
+    the URL must still be a string (invalid refs are left to reference_state).
+    """
+    if not isinstance(url, str):
+        return None
+    try:
+        host = urlsplit(url.strip()).hostname
+    except ValueError:
+        return None
+    if not host:
+        return None
+    host = host.lower().rstrip(".")
+    for mill in REWRITE_MILL_HOSTS:
+        if host == mill or host.endswith("." + mill):
+            return mill
+    return None
+
+
+def reference_quality_flag(record):
+    """Flag a record whose only references are rewrite-mill syndication.
+
+    At least one primary / non-syndication reference must survive for the
+    record to be accepted as independently corroborated. A mix (one primary
+    plus one rewrite mill) passes; an empty list is honest and passes (see
+    test_cti_refs.py). This is a QUEUE flag, not a publish-gate error:
+    existing records are surfaced for repair, never deleted or rewritten.
+    """
+    refs = record.get("references") or []
+    if not refs:
+        return None
+    mills = [m for u in refs if (m := rewrite_mill_host(u))]
+    if len(mills) != len(refs):
+        return None
+    return ("rewrite-mill-only references (" + ", ".join(sorted(set(mills))) +
+            "): no primary/non-syndication source corroborates this record")
+
+
+def reference_quality_flags(records):
+    """Queue payload: [{id, title, reason, references}] for flagged records."""
+    return [{"id": sid, "title": r.get("title", ""),
+             "reason": reason, "references": list(r.get("references") or [])}
+            for sid, r in records.items()
+            if (reason := reference_quality_flag(r))]
 
 
 def confidence(record, card):
