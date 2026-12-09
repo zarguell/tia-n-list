@@ -1,0 +1,5 @@
+Check Point Research has disclosed Caspian Raven, a cyber espionage campaign it assesses as a Russian state-aligned operation. The campaign targets energy, defense, government, and aviation organizations across Central Asia and the Caucasus, specifically Kazakhstan, Uzbekistan, Armenia, Azerbaijan, Georgia, and Turkiye. Check Point says the activity tracks 36 entities, and The Hacker News carried the disclosure on December 9.
+
+The target set is the point. Energy and defense organizations in the Caspian corridor hold operational and planning data that feeds strategic collection, and government and aviation victims offer persistent access and movement insight. A 36-entity count across six countries indicates a sustained tasking effort, not opportunistic intrusion.
+
+Watch for Check Point's technical indicators and any victim notifications, plus follow-on reporting on initial access and tooling. Governments and energy operators in the named countries should hunt for the published indicators and review third-party and aviation-sector connections that could serve as indirect paths in.
