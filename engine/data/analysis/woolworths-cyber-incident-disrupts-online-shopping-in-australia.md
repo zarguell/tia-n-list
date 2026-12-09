@@ -1,3 +1,3 @@
-Woolworths, one of Australia's largest supermarket chains, is dealing with a cyber incident that has disrupted online shopping and forced distribution centres onto manual systems. Customers are in the dark about pending online orders, and the transport union says the system shutdown is delaying stock reaching shelves.
+Woolworths suffered a cyber incident that disrupted online shopping across Australia, leaving many customers without visibility into their orders. The shutdown pushed distribution centres onto manual systems, with the transport union reporting flow-on effects for stock on shelves.
 
-The technical cause and scope remain undisclosed, including whether customer data was exposed. Watch for Woolworths' formal incident statement, any regulatory notification, restoration of automated distribution, and confirmation of whether the outage was driven by ransomware or another intrusion.
+Coverage frames the incident as part of Australia's worst month on record for cyber attacks, following other high-profile breaches. The operational impact spans e-commerce and logistics, and the full scope of data exposure has not been disclosed.

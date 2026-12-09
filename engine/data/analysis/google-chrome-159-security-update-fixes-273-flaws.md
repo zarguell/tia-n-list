@@ -1,0 +1,3 @@
+Google shipped the Chrome 159 security update, fixing 273 flaws including six critical bugs. The headline issue is CVE-2026-147933, a buffer overflow in ANGLE in Chrome on Android prior to 159.0.8154.58 that allows a remote attacker to execute arbitrary code outside the sandbox via a crafted HTML page, rated Critical by Chromium.
+
+The broad patch count reflects a large cleanup across the browser rather than a single zero-day, but the ANGLE overflow is remotely exploitable through a web page. Users and administrators should update to 159.0.8154.58 or later, with particular attention to Android builds.
