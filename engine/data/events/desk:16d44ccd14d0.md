@@ -1,0 +1,1 @@
+Debian Security Advisory DSA-6693-1, dated December 8, 2026, fixes several glibc vulnerabilities including CVE-2026-136270, warning of denial of service, arbitrary code execution, or local privilege escalation to root. For stable trixie the fix is version 2.41-12+deb13u6. The advisory points admins at the Debian security tracker for per-release status.
