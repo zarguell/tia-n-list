@@ -1,0 +1,1 @@
+Rapid7 confirmed CVE-2026-85706 is a CVSSv3.1 10.0 path traversal in the GitLab CE/EE repository commits API that lets an unauthenticated user read arbitrary files from the server. CISA added the vulnerability to its Known Exploited Vulnerabilities catalog on September 11, 2026. Self-managed instances should be upgraded to 19.1.8, 19.2.6 or 19.3.2 on an emergency basis.
