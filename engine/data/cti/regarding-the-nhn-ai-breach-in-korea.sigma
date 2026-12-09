@@ -1,0 +1,30 @@
+title: NHN Cloud Breach - Egress to Published Attacker IPs
+id: a92dcb49-bdc4-4f27-b2a3-19b7f71a6553
+status: experimental
+description: >
+    Detects network connections to the two external IP addresses NHN Cloud published
+    in its December 6, 2026 notice about the Gwangju AI data-center intrusion
+    (84.32.70.155 and 66.165.226.43). Customer virtual servers on the compromised
+    hypervisor were seen communicating externally after an attacker used an NVIDIA
+    GPU driver flaw to escape a container and install malware on hosts. Treat any
+    match on a GPU-backed host as a container-to-hypervisor compromise lead.
+references:
+  - https://biz.chosun.com/en/en-it/2026/12/07/BEHFKES4TZHHHFL4YZSZWVYYKI
+  - https://cybersecuritynews.com/nvidia-gpu-flaw-korea-data-center
+  - https://www.bleepingcomputer.com/news/security/hackers-exploit-nvidia-driver-flaws-in-nhn-cloud-hypervisor-breach/
+author: Tia N. List
+date: 2026/12/09
+tags:
+  - attack.t1068
+logsource:
+  category: network_connection
+  product: linux
+detection:
+  selection_attacker_ip:
+    DestinationIp:
+      - '84.32.70.155'
+      - '66.165.226.43'
+  condition: selection_attacker_ip
+falsepositives:
+  - "Shared cloud or CDN infrastructure could reuse these addresses after reassignment; validate the source host and timing against the November 29 to December 6, 2026 window"
+level: high
