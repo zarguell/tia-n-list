@@ -695,6 +695,19 @@ def absorb_cti_on_merge(stories, frm, into, *, cti_dir=None,
     return line
 
 
+def clear_shell_score(story):
+    """A merged-away redirect shell owns no events, so its pre-merge score
+    and breakdown must not survive the merge (2026-11-16 audit Issue 5,
+    decision 92a620349a94). Every path that sets ``merged_into`` calls this:
+    repair_dedupe.merge_story (the mechanical/sweep path), its other shell
+    creations, and triage.apply's keep-reassignment/merge paths. A shell
+    renders only a redirect, so an empty breakdown is safe here; live stories
+    are rescored and backfilled by their normal write path.
+    """
+    story["score"] = 0.0
+    story["score_breakdown"] = {}
+
+
 def sweep_score0_merges(stories, events=None, *, stories_dir=None,
                         analysis_dir=None, digest_dir=None,
                         cap=SCORE0_SWEEP_CAP, reddit_posts=None,
@@ -904,9 +917,10 @@ def emit_needs(stories, exclude=None):
     never queues analysis work (its peak never crossed the bar anyway, but
     the explicit filter keeps the freeze contract local and testable).
 
-    Merged-away shells are never queued: merge_story leaves the loser's
-    pre-merge score (and score_breakdown) on the redirect json, so without
-    this filter a duplicate merged minutes earlier still clears
+    Merged-away shells are never queued: even though merge_story now zeroes
+    the loser's score (and score_breakdown) on the redirect json, this filter
+    keeps the contract explicit — without it a duplicate with a stale score
+    still clears
     HOT_THRESHOLD and is handed to the hourly agent as analysis work on a
     story that has ZERO events to ground an analysis in (2026-11-14 audit:
     12 of 13 queued ids were merged redirect shells, burning a full

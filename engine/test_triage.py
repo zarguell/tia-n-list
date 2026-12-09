@@ -570,6 +570,21 @@ try:
     check("story merge leaves the fragment shell with 0 events",
           (st["merge-frag"].get("merged_into"), st["merge-frag"]["events"]),
           ("merge-canon", []))
+    # 2026-11-16 audit Issue 5 / decision 92a620349a94: an emptied shell must
+    # not keep the score it earned before the merge. Both triage shell-creation
+    # paths (keep reassignment and explicit merge) and the invariant backstop
+    # have to zero it, while the live targets keep their own rescored value.
+    check("keep reassignment zeroes the loser's score and breakdown",
+          (st["keep-a"].get("score"), st["keep-a"].get("score_breakdown")),
+          (0.0, {}))
+    check("story merge zeroes the fragment's score and breakdown",
+          (st["merge-frag"].get("score"), st["merge-frag"].get("score_breakdown")),
+          (0.0, {}))
+    check("invariant-repaired legacy shell is cold too",
+          (st["legacy-shell"].get("score"),
+           st["legacy-shell"].get("score_breakdown")), (0.0, {}))
+    check("live targets keep their own score",
+          (st["keep-b"]["score"], st["merge-canon"]["score"]), (4.0, 4.0))
     check("no story carrying merged_into holds any event",
           [sid for sid, s in st.items()
            if s.get("merged_into") and s.get("events")], [])
