@@ -1,0 +1,1 @@
+Red Hat Bugzilla entry 2532124, filed by OSIDB import on September 11, tracks the kernel net/smc bitfield race for Red Hat's downstream triage. It mirrors the upstream description of the killed, freed and out_of_sync sharing-a-byte data race. The filing shows vendor intake of the flaw predates the story's September 14 first_seen.
