@@ -1,0 +1,1 @@
+Node.js 26.15.0, published December 9, 2026, is the security release for the 26.x line carrying the December 2026 fixes, including CVE-2026-143941 and CVE-2026-143948. It ships the HTTP/2 and TLS fixes plus the dependency updates to llhttp, OpenSSL, undici, and zstd. The 26.x line is affected by the Permission Model race and heap-snapshot bypasses fixed in this release.

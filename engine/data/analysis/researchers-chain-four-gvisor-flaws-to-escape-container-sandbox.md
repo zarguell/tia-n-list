@@ -1,0 +1,5 @@
+Researchers at the vulnerability discovery platform Xint chained four flaws in gVisor, Google's open-source container sandbox, into a full escape from a malicious container image to root code execution on the host. The escape worked against gVisor's default configuration, which removes the usual mitigation excuse that only hardened or unusual setups were at risk. A secondary report names Xint researcher Taisic Yun as the finder.
+
+The flaws are fixed, with the last patch having shipped roughly a week before disclosure, so the exposure window for operators who track upstream is short. Anyone running untrusted container workloads on gVisor and sitting behind on updates was running a sandbox that did not hold. The concrete action is to confirm the patched gVisor build is deployed wherever untrusted images are admitted.
+
+What to watch is whether cloud or CI providers that rely on gVisor for tenant isolation report any abuse during the pre-patch window. A sandbox escape with host root is the primitive that turns a single-tenant container compromise into a cross-tenant incident, so provider advisories, not new technical detail, are the next meaningful development.
