@@ -1,0 +1,3 @@
+This item is a buyer's guide comparing enterprise endpoint protection platforms for 2027, published by GBHackers. It frames enterprise antivirus as a managed, policy-driven prevention layer that stops threats before execution across large fleets, and says selection should weigh independent protection efficacy, fit with the existing stack, and audit evidence for frameworks such as SOC 2 or ISO 27001.
+
+No vulnerabilities, incidents or threat activity are reported. A companion event covers a similar guide aimed at startups. Treat both as procurement reference material rather than security advisories.
