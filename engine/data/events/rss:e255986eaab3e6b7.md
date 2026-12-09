@@ -1,0 +1,1 @@
+Attackers used a breach at a financial services firm to reach an affiliated manufacturer, then prepared both for encryption at the same time. The group uses custom tooling built to shut down security software from at least 30 vendors. Article Link: https://www.security.com/threat-intelligence/emperador-ransomware-pivots-affiliate
