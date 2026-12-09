@@ -1,0 +1,1 @@
+Most attackers still use AI to deceive, but AI is increasingly being used to run attacks, and it is getting cheaper: Criminal AI is sold like a subscription, the agent frameworks are free, and the models attackers can actually use are open. Insikt Group shows what these attacks look like and how defenders can keep pace.
