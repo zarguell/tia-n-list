@@ -42,7 +42,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from merge import (title_jaccard, norm_url, CVE_RE, absorb_cti_on_merge,
-                   sentence_case_lower_title)
+                   sentence_case_lower_title, clear_shell_score)
 import lifecycle
 from store import write_json
 
@@ -441,6 +441,7 @@ def _enforce_shell_invariants(stories):
               f"-> {'moved to ' + target if moved else 'cleared, no live target'}")
         s["events"] = []
         s["n_sources"] = 0
+        clear_shell_score(s)
         repaired += 1
     return repaired
 
@@ -737,6 +738,7 @@ def apply(decisions_path):
                   f"active {wrest} (double-reference guard: auto-reassign)")
         for sid in _strip_event_refs(stories, eid, target):
             stories[sid]["merged_into"] = target
+            clear_shell_score(stories[sid])
 
     # story merges: move all events from -> into, mark from as merged_into
     for m in merges:
@@ -770,6 +772,7 @@ def apply(decisions_path):
         stories[frm]["merged_into"] = into
         stories[frm]["events"] = []
         stories[frm]["n_sources"] = 0
+        clear_shell_score(stories[frm])
         # A CTI record is a separate authored artefact: when both stories own
         # one, absorb the loser's references into the canonical and archive
         # the loser's record, so the incident keeps ONE case page and history

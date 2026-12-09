@@ -28,6 +28,7 @@ import contextlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import merge  # noqa: E402
+from repair_dedupe import merge_story  # noqa: E402  (the path merge.py sweeps use)
 
 failures = []
 
@@ -577,6 +578,32 @@ with tempfile.TemporaryDirectory() as td:
           json.dumps([None, True, False]))
     check("no-record pair is a no-op",
           str(merge.absorb_cti_on_merge({}, "x", "y", cti_dir=cd)), "None")
+
+# --- merge losers are cold redirect shells (decision 92a620349a94) -----------
+# A merged shell must not keep the score/breakdown it earned before it was
+# emptied: any consumer that reads score without checking merged_into would
+# see a hot story with zero events.
+canon_story = story("canon-live", "ArcticRAT campaign", n_events=2)
+canon_story["score"] = 6.4
+canon_story["score_breakdown"] = {"recency": 1.0, "severity": 2.0}
+loser_story = story("loser-shell", "ArcticRAT re-report")
+loser_story["events"] = [{"event_id": "loser-e0", "label": "original"}]
+loser_story["score"] = 2.6
+loser_story["score_breakdown"] = {"recency": 0.8, "severity": 1.8}
+merge_log = []
+merge_story({"canon-live": canon_story, "loser-shell": loser_story},
+            "loser-shell", "canon-live", merge_log)
+check("merged shell keeps its redirect and empty events",
+      (loser_story.get("merged_into"), loser_story["events"]), ("canon-live", []))
+check("merged shell score is zero", loser_story["score"], 0.0)
+check("merged shell breakdown is empty",
+      json.dumps(loser_story["score_breakdown"]), "{}")
+check("canonical keeps its own score", canon_story["score"], 6.4)
+check("canonical keeps its own breakdown",
+      json.dumps(canon_story["score_breakdown"]),
+      json.dumps({"recency": 1.0, "severity": 2.0}))
+check("canonical absorbed the loser's event refs",
+      len(canon_story["events"]), 3)
 
 # --- emit_needs retry floor (2026-11-30 owner decision 813337214ed0) --------
 # Option (b): a story the analysis gate already rejected is re-queued with the
