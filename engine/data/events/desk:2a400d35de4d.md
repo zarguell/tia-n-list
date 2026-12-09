@@ -1,0 +1,1 @@
+CVE-2026-34486 was published on 2026-04-09 for a missing-encryption flaw in Apache Tomcat caused by the fix for CVE-2026-29146 allowing bypass of the EncryptInterceptor. Affected versions are 11.0.20, 10.1.53 and 9.0.116; users are advised to upgrade to 11.0.21, 10.1.54 or 9.0.117.

@@ -1,0 +1,1 @@
+CERT@VDE announced on Mastodon the publication of CSAF advisory VDE-2026-194 for Harman HEOS (AIOS-6) devices, covering CVE-2026-143944 and CVE-2026-137830. The advisory states that HEOS devices accept firmware update packages through an update interface without authentication and do not verify the authenticity of the root filesystem.

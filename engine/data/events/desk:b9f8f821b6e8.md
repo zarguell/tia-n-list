@@ -1,0 +1,1 @@
+IBM published CVE-2026-9198 on 2026-07-17 for IBM Langflow OSS 1.0.0 through 1.10.0. The flaw lets unauthenticated attackers chain the /api/v1/auto_login endpoint, which mints SUPERUSER tokens for any network caller, with /api/v1/validate/code, which executes submitted Python, to achieve full remote code execution on default deployments.

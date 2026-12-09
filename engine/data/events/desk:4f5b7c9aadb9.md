@@ -1,0 +1,1 @@
+CVE-2026-18556, an authentication bypass using an alternate path or channel in N-able N-central, was published on 2026-08-01. The issue affects N-central through version 2026.1 and was addressed in 2026.2.

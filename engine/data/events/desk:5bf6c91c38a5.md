@@ -1,0 +1,1 @@
+On 2026-08-04 CISA added CVE-2026-9198 (IBM Langflow), CVE-2026-18556 (N-able N-central) and CVE-2026-34486 (Apache Tomcat) to the KEV catalog based on evidence of active exploitation. CISA encourages all organizations to prioritize remediation of KEV entries, not only federal agencies.
