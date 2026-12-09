@@ -1,0 +1,1 @@
+via reddit r/cybersecurity: GitHub - offseq/nemesiis-check: NemesIIS (CVE-2026-142748) exposure and detection toolkit: host patch check, external ASP.NET Framework scanner, IIS/HTTPERR log hunter, Sentinel and Splunk queries.
