@@ -78,6 +78,13 @@ def merge_story(stories, frm, into, log):
     stories[frm]["merged_into"] = into
     stories[frm]["events"] = []
     stories[frm]["n_sources"] = 0
+    # The loser is now a redirect shell with no events of its own. Keeping its
+    # pre-merge score/breakdown left a hot empty story for every consumer that
+    # reads score without first checking merged_into (2026-11-16 audit Issue 5,
+    # decision 92a620349a94). Zero both at the point of merge; the canonical's
+    # own score and breakdown are untouched.
+    stories[frm]["score"] = 0.0
+    stories[frm]["score_breakdown"] = {}
     log.append(f"merge {frm} -> {into}")
 
 
