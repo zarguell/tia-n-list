@@ -1,0 +1,1 @@
+The Hacker News reported the joint statement, noting that researchers at OpenAI and Anthropic found weaknesses in internet cryptography during model testing. The article covers the labs' commitment to accelerate safeguards and post-quantum migration. It situates the findings in the broader push for tighter digital security standards.

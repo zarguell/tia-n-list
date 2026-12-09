@@ -1,0 +1,1 @@
+Reuters reported that the NSA is weighing sweeping restrictions on AI-powered cryptography research by AI companies, including security clearances for researchers and giving the NSA first look at findings. The report follows AI labs' discoveries of weaknesses in some internet cryptography. It notes that Google, Anthropic, and OpenAI have paused sensitive cryptography research.
