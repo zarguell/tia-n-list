@@ -261,6 +261,27 @@ def strip_provenance(md_text):
     return body.rstrip() + "\n"
 
 
+def strip_summary_echo(md_text, summary):
+    """Drop a leading body paragraph that is just the digest's meta summary.
+
+    2026-11-28 audit Issue 1 / Rec 1: a repair copied the 430-character deck
+    summary into the body's first paragraph, and daily.html prints both
+    (summary as .lead, analysis_html verbatim). Compare the FIRST paragraph
+    only, on collapsed whitespace, so a deliberate later repeat stays and a
+    digest whose opening differs is byte-identical. This is render-time only:
+    the stored .md/.json pair is never rewritten. See
+    engine/test_ssg_digest_summary_echo.py.
+    """
+    if not summary:
+        return md_text
+    def norm(text):
+        return " ".join(text.split())
+    m = re.match(r"\A(.*?)(?:\n[ \t]*\n)+", md_text, re.S)
+    if not m:
+        return md_text
+    return md_text[m.end():] if norm(m.group(1)) == norm(summary) else md_text
+
+
 # Collector relay trailers. The Mastodon and Reddit collectors append their own
 # provenance line to the event body ("via Mastodon https://…", and on Reddit
 # "submitted by /u/… [link] [comments]" followed by "via reddit r/<sub>: …").
@@ -1746,11 +1767,13 @@ def main():
             digest_meta[d] = json.load(open(mp))
     digests_meta = []
     for d in reversed(digest_dates):                      # newest first
-        md_content = strip_provenance(
-            open(os.path.join(DIGESTS_DIR, d + ".md")).read())
+        meta = digest_meta.get(d, {})
+        md_content = strip_summary_echo(
+            strip_provenance(
+                open(os.path.join(DIGESTS_DIR, d + ".md")).read()),
+            meta.get("summary", ""))
         analysis_html = digest_markers_html(
             sanitize(md_to_html(md_content, output_format="html5")))
-        meta = digest_meta.get(d, {})
         write(f"daily/{d}/index.html", render("daily.html", active="daily",
                                               og_url=site_url(f"daily/{d}/"), digest={
             "date": d,
