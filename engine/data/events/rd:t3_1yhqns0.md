@@ -1,0 +1,3 @@
+Federal officials say hackers using artificial intelligence attacked unemployment systems in at least 17 states, according to the AP. As of late Wednesday, New Jersey's site was down, along with sites in Kansas, Maryland, Missouri, South Carolina, South Dakota, Texas and Wisconsin. The U.S. Labor Department has opened a criminal investigation. According to The Washington Post, investigators saw a jump in claims filed under the names of people who have died, along with unusual changes to people's email and bank details. Some states are telling people to call instead.
+
+via reddit r/netsec: Hackers using AI hit unemployment sites in 17 states. Feds open criminal investigation
