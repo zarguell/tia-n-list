@@ -87,6 +87,15 @@ resolve. Unlike its WARN sibling the class is narrow and mechanical (delete the
 parenthesis, keep the sentence), so it quarantines like any other hard error;
 ids quoted inside code spans stay legal.
 
+A sixth class is STAGED like specificity: hash shape (2026-11-17 audit
+Rec 2). Two published digests shipped a truncated MD5 (30 and 31 hex chars)
+that no gate saw — specificity even counts a bare hex run as an IOC, so a
+wrong-length hash grounded the prose instead of failing it. The digest arm is
+hard (fail closed, like the other digest rules); the analysis arm starts at
+HASH_STAGE="warn" because analysis/shai-hulud-index-js.md reproduces a
+34-character SHA-256 from its own source and must not be quarantined until
+that legacy backlog is re-analysed. Flip with PROSE_LINT_HASH_STAGE=hard.
+
 A fifth class is also hard: a malformed attributive compound / dropped word
 (MALFORMED_COMPOUND_RE / malformed_compound_hits, 2026-10-26 audit Issue 4).
 The published 2026-10-26 digest said "makes this a patch immediately item for
@@ -231,6 +240,25 @@ MALFORMED_COMPOUND_RE = re.compile(
     "|".join(MALFORMED_COMPOUND_HEAD) + r")\b")
 
 
+# --- Hash shape (2026-11-17 audit Issue 1 + Rec 2) --------------------------
+# The two live truncations were repaired in the digests (930d3ea3131), but
+# nothing in the pipeline knew their shape was wrong: HASH_RE above accepts
+# 32..64 hex as an IOC, so a 30-character "MD5" cleared the specificity gate.
+# A labelled algorithm must have EXACTLY its canonical length in lowercase
+# hex; a generic hash introduction must not carry a 16+ hex token of any other
+# length. Both messages name the offending string so the fix is mechanical.
+HASH_ALGOS = {"md5": 32, "sha1": 40, "sha256": 64}
+HASH_LABEL_RE = re.compile(
+    r"\b(?P<algo>MD5|SHA[\s-]?(?:1|256))\b"
+    r"(?:\s+(?:hash|digest|fingerprint|checksum|value))?"
+    r"\s*(?::|=|->|is|of)?\s*`?(?P<token>[0-9a-fA-F]{8,128})`?",
+    re.IGNORECASE)
+HASH_INTRO_RE = re.compile(
+    r"\b(?:hash|hashes|fingerprint|fingerprints|checksum|checksums|"
+    r"digest|digests)\b[^.\n]{0,40}?\b(?P<token>[0-9a-fA-F]{16,128})\b",
+    re.IGNORECASE)
+
+
 # Structure contract: prompts/tia-hourly.md promises "2-4 short plain
 # paragraphs", no headings. Length bounds keep auto-extracted stubs (too
 # short) and prompt-dumped novellas (too long) out of the analyst voice.
@@ -342,6 +370,12 @@ GENERIC_DESIGNATIONS = {
 # grounding still decides). "hard" = stage 2 (specificity decides).
 SPECIFICITY_STAGE_ENV = "PROSE_LINT_SPECIFICITY_STAGE"
 SPECIFICITY_STAGE = (os.environ.get(SPECIFICITY_STAGE_ENV) or "warn").strip().lower()
+
+# Same staged rollout for hash shape (2026-11-17 audit Rec 2): the digest arm
+# is always hard (today's flagship artifact), the analysis arm only
+# quarantines after the legacy 34-char SHA-256 analysis is re-analysed.
+HASH_STAGE_ENV = "PROSE_LINT_HASH_STAGE"
+HASH_STAGE = (os.environ.get(HASH_STAGE_ENV) or "warn").strip().lower()
 
 # Digests always link their coverage (prompts/daily-digest.md: "Every story
 # appears in prose, linked once as [name](stories/<slug>/)").
@@ -544,6 +578,55 @@ def event_reference_hits(text):
     return out
 
 
+def hash_shape_hits(text):
+    """HARD hash-shape violations (2026-11-17 audit Issue 1 + Rec 2).
+
+    `MD5`/`SHA-1`/`SHA-256` followed by a token must carry exactly 32/40/64
+    lowercase hex characters; a generic hash introduction carrying a 16+
+    character hex token of any other length (or uppercase) also fails. Each
+    message names the offending string so the log says what to fix.
+    """
+    text = text or ""
+    out = []
+    covered = set()
+    for m in HASH_LABEL_RE.finditer(text):
+        algo = re.sub(r"[\s-]", "", m.group("algo").lower())
+        expected = HASH_ALGOS[algo]
+        token = m.group("token")
+        covered.add(m.span("token"))
+        if len(token) != expected or not re.fullmatch(
+                r"[0-9a-f]{%d}" % expected, token):
+            out.append(f"hash shape: {algo.upper()} {token!r} is "
+                       f"{len(token)} chars, expected {expected} "
+                       f"lowercase hex")
+    for m in HASH_INTRO_RE.finditer(text):
+        if m.span("token") in covered:
+            continue                      # already reported with its algorithm
+        token = m.group("token")
+        if len(token) in HASH_ALGOS.values() and token.islower() \
+                and re.fullmatch(r"[0-9a-f]+", token):
+            continue                      # well-shaped hash, no label to check
+        out.append(f"hash shape: {token!r} is {len(token)} hex chars, "
+                   f"expected 32/40/64 lowercase hex")
+    return out
+
+
+def hash_backlog(analysis_dir):
+    """Shipped analyses with a bad hash shape (stage-1 dry run, like
+    specificity_backlog): the WARN count that signals when HASH_STAGE can
+    flip to "hard". Unparseable/missing files contribute nothing."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(analysis_dir, "*.md"))):
+        try:
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                hits = hash_shape_hits(fh.read())
+        except OSError:
+            continue
+        if hits:
+            out.append(os.path.splitext(os.path.basename(f))[0])
+    return out
+
+
 def triage_bookkeeping_hits(text):
     """DISTINCT WARN: internal triage bookkeeping in published analysis
     prose, one message per occurrence (2026-10-17 audit Issue 2 / Rec 4b).
@@ -667,6 +750,8 @@ def lint_analysis(text, story=None, subject_title=None, source_text=None):
                    f"parenthetical)")
     out.extend(malformed_compound_hits(text))
     out.extend(event_reference_hits(text))
+    if HASH_STAGE == "hard":
+        out.extend(hash_shape_hits(text))
     if any(l.lstrip().startswith("#") for l in text.splitlines()):
         out.append("markdown heading line (prompts ban headings)")
     if not MIN_LEN <= len(text) <= MAX_LEN:
@@ -730,11 +815,14 @@ def depth_violations(text, score):
 def lint_digest(text):
     """Violations for one daily digest (plain markdown). Banned strings plus
     the coverage-link invariant — no length/paragraph bounds (long-form is
-    legal here) — and the malformed-compound rule (2026-10-26 audit Issue 4:
+    legal here) — the malformed-compound rule (2026-10-26 audit Issue 4:
     "makes this a patch immediately item" shipped because nothing in this
-    gate looked at word order)."""
+    gate looked at word order) and the hash-shape rule (2026-11-17 audit
+    Rec 2: two truncated MD5s shipped in published digests). Digests are
+    fail-closed, so this arm is hard even while the analysis arm is staged."""
     out = _banned_hits(text)
     out.extend(malformed_compound_hits(text))
+    out.extend(hash_shape_hits(text))
     if not DIGEST_LINK_RE.search(text):
         out.append("no stories/ link (digests always link their coverage)")
     return out
@@ -882,6 +970,14 @@ def quarantine_analysis(stories_dir, analysis_dir, story, now=None, log=print,
         if spec:
             log(f"WARN analysis/{sid}.md: specificity (kept, "
                 f"stage={SPECIFICITY_STAGE}): {'; '.join(spec)}")
+    if HASH_STAGE != "hard":
+        # Staged like specificity: report the offender, never quarantine it
+        # until the legacy analysis (source-published 34-char SHA-256) is
+        # re-analysed and the owner flips HASH_STAGE to "hard".
+        hash_hits = hash_shape_hits(text)
+        if hash_hits:
+            log(f"WARN analysis/{sid}.md: hash shape (kept, "
+                f"stage={HASH_STAGE}): {'; '.join(hash_hits)}")
     # A rescued depth-floor analysis carries `depth_floor_waived` in its
     # marker; skip the depth class for it so the same text is not quarantined
     # and rescued again every run. A rewritten analysis replaces the marker

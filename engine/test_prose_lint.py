@@ -26,7 +26,10 @@ verify gate; this suite pins the prose twin:
   7. `the event (reference|references|referenced|referencing)` is a HARD
      violation (2026-10-26 audit Issue 8 + Rec 4) — all four word forms,
      case-insensitive, in lint_analysis and through the quarantine path —
-     while the REST of the internal-bookkeeping family stays WARN-only.
+     while the REST of the internal-bookkeeping family stays WARN-only;
+  8. hash shape (2026-11-17 audit Rec 2): the two real truncated digests
+     fail, their restored 32-char forms pass, the legacy 34-char SHA-256
+     analysis is a staged WARN, and the digest arm fails closed.
 
 Run: python3 engine/test_prose_lint.py   (exit 0 = pass)
 """
@@ -1005,6 +1008,103 @@ check("hint quotes the canonical repair, not a fabricated phrase",
 check("sentence-initial 'A' escapes (documented gap)",
       prose_lint.malformed_compound_hits(
           "A patch immediately item ships today.") == [])
+
+# --- 11: hash shape (2026-11-17 audit Issue 1 + Rec 2) ----------------------
+# The two REAL repaired digests: 930d3ea3131 restored each from its source.
+# The truncated strings shipped in prose and passed every gate; the full
+# 32-character values are the legal forms. A third real case is the legacy
+# analysis whose source itself carries a 34-character SHA-256.
+GRAPHDOOR_BAD = "14ec33ea608697870d0c5e434c2952"            # 30 chars
+GRAPHDOOR_GOOD = "14ec33ea808e697870d00c5e434c2952"          # 32 chars
+KIMSUKY_BAD = "f0de28308a5d06f0b1758b2986fa576"             # 31 chars
+KIMSUKY_GOOD = "f0de28308a5d06f0b1758b2986fa576c"           # 32 chars
+SHAI_BAD = "e1342a80d4b5e83d2c7c22e1e0aaa95f2d"             # 34 chars
+check("pinned real strings have the documented lengths",
+      (len(GRAPHDOOR_BAD), len(GRAPHDOOR_GOOD),
+       len(KIMSUKY_BAD), len(KIMSUKY_GOOD), len(SHAI_BAD))
+      == (30, 32, 31, 32, 34))
+
+for bad, good in ((GRAPHDOOR_BAD, GRAPHDOOR_GOOD),
+                  (KIMSUKY_BAD, KIMSUKY_GOOD)):
+    bad_digest = GOOD_DIGEST + f" GraphDoor is identified by MD5 {bad}."
+    good_digest = GOOD_DIGEST + f" GraphDoor is identified by MD5 {good}."
+    errs = prose_lint.lint_digest(bad_digest)
+    check(f"truncated MD5 {bad} fails the digest gate, string named",
+          any("hash shape" in m and bad in m for m in errs))
+    check(f"restored MD5 {good} passes the digest gate",
+          prose_lint.lint_digest(good_digest) == [])
+
+legacy_sha = ("The report publishes SHA-256 " + SHAI_BAD
+              + " for the sample, with a full fingerprint list.")
+check("34-character SHA-256 fails with the offending string named",
+      any(SHAI_BAD in m for m in prose_lint.hash_shape_hits(legacy_sha)))
+check("32/40 hex with the right label passes hash_shape_hits",
+      prose_lint.hash_shape_hits(
+          f"MD5 {GRAPHDOOR_GOOD} and SHA-1 "
+          f"{'a' * 40} are both complete.") == [])
+check("uppercase full-length hash fails the lowercase rule",
+      any(GRAPHDOOR_GOOD.upper() in m for m in prose_lint.hash_shape_hits(
+          f"identified by MD5 {GRAPHDOOR_GOOD.upper()}")))
+check("generic hash introduction rejects a non-canonical length",
+      any(GRAPHDOOR_BAD in m for m in prose_lint.hash_shape_hits(
+          f"The reported hash {GRAPHDOOR_BAD} did not match.")))
+check("bare long hex without a hash introduction stays legal",
+      prose_lint.hash_shape_hits(
+          "The build id was 14ec33ea608697870d0c5e434c2952 in the log.") == [])
+
+# Staged exactly like specificity: the analysis arm WARNs on the known legacy
+# offender while the digest arm fails closed through the prose gate.
+legacy_analysis = GOOD + "\n\nThe write-up publishes SHA-256 " + SHAI_BAD \
+    + " for the sample."
+check("hash shape ships DISARMED for analyses by default (warn)",
+      prose_lint.HASH_STAGE == "warn")
+check("stage warn keeps the legacy analysis out of lint_analysis",
+      prose_lint.lint_analysis(legacy_analysis) == [])
+with tempfile.TemporaryDirectory() as td:
+    stories_dir = os.path.join(td, "stories")
+    analysis_dir = os.path.join(td, "analysis")
+    digests_dir = os.path.join(td, "digests")
+    for d in (stories_dir, analysis_dir, digests_dir):
+        os.makedirs(d)
+    json.dump({"id": "legacy", "score": 1.0},
+              open(os.path.join(stories_dir, "legacy.json"), "w"))
+    open(os.path.join(analysis_dir, "legacy.md"), "w").write(legacy_analysis)
+    ssg.STORIES_DIR = stories_dir
+    ssg.ANALYSIS_DIR = analysis_dir
+    ssg.DIGESTS_DIR = digests_dir
+    log = []
+    v = prose_lint.quarantine_analysis(
+        stories_dir, analysis_dir, {"id": "legacy"}, log=log.append)
+    check("stage warn logs the hash offender without quarantining",
+          v == [] and os.path.exists(os.path.join(analysis_dir, "legacy.md"))
+          and not os.path.exists(os.path.join(analysis_dir, ".rejects"))
+          and any("hash shape (kept, stage=warn)" in m and SHAI_BAD in m
+                  for m in log))
+    gate_log = []
+    errs = ssg.run_prose_gate(
+        {"legacy": {"id": "legacy", "title": "t", "score": 1.0,
+                    "events": []}},
+        today="2026-12-10", log=gate_log.append)
+    check("prose gate reports the shipped hash backlog count",
+          errs == [] and any("hash shape (stage=warn): 1 of 1 shipped "
+                             "analysis" in m for m in gate_log))
+    # same gate, digest arm: the exact truncated string fails closed
+    open(os.path.join(digests_dir, "2026-12-11.md"), "w").write(
+        GOOD_DIGEST + f" GraphDoor is identified by MD5 {GRAPHDOOR_BAD}.")
+    errs = ssg.run_prose_gate({}, today="2026-12-11", log=gate_log.append)
+    check("prose gate fails closed on a truncated digest hash",
+          any(GRAPHDOOR_BAD in m for m in errs))
+
+try:
+    prose_lint.HASH_STAGE = "hard"
+    check("flipped to hard, the legacy hash is a lint_analysis violation",
+          any(SHAI_BAD in m
+              for m in prose_lint.lint_analysis(legacy_analysis)))
+    check("flipped to hard, a full-length hash still passes",
+          prose_lint.lint_analysis(GOOD + "\n\nThe sample hash is MD5 "
+                                   + GRAPHDOOR_GOOD + ".") == [])
+finally:
+    prose_lint.HASH_STAGE = "warn"
 
 
 print()
