@@ -1,0 +1,35 @@
+title: Caspian Raven SSH and Cloudflare Tunneling on Windows
+id: 2a63f4b8-91c5-4e0a-bd37-6f8a2c5e4d10
+status: experimental
+description: >
+    Detects Windows execution of PuTTY Plink with reverse forwarding or
+    cloudflared with tunnel arguments. Check Point observed the Russian-aligned
+    Caspian Raven actor using reverse SSH tunnels and Cloudflare Tunnel for
+    persistent interactive access after compromising internet-facing FortiGate
+    and SSL VPN gateways, then scanning SMB and collecting Exchange mail. Both
+    tools are legitimate, so require unusual user, parent process, or host
+    context before treating a hit as actor activity.
+references:
+  - https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/
+  - https://blog.checkpoint.com/security/caspian-raven-cyber-espionage-targets-central-asias-energy-and-defense-sectors/
+  - https://malware.news/t/caspian-raven-targets-energy-and-defense-across-the-caucasus/128103#post_1
+author: Tia N. List
+date: 2026/12/10
+tags:
+  - attack.t1572
+  - attack.t1219
+  - attack.t1110
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_cloudflared:
+    Image|endswith: '\cloudflared.exe'
+    CommandLine|contains: 'tunnel'
+  selection_plink_reverse:
+    Image|endswith: '\plink.exe'
+    CommandLine|contains: '-R'
+  condition: selection_cloudflared or selection_plink_reverse
+falsepositives:
+  - Sanctioned Cloudflare Tunnel or Plink deployments by administrators; require an unexpected user, host, or parent process and correlate with edge-device or Exchange access anomalies.
+level: medium
