@@ -1,0 +1,1 @@
+CISA added CVE-2025-54068 to the Known Exploited Vulnerabilities catalog on 2026-03-20, confirming active exploitation in the wild. The entry cites the GitHub vendor advisory and sets a remediation due date of 2026-04-03. Federal agencies and other defenders are directed to apply mitigations per vendor instructions or discontinue use of the product.
