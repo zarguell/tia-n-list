@@ -1,0 +1,3 @@
+National Australia Bank reported a cyberattack that disrupted its banking services. The source is a brief headline-level post, so the attack vector, affected systems, duration and customer impact are not detailed.
+
+Treat this as an unconfirmed, low-detail incident until a primary source or NAB statement provides technical specifics. Watch for follow-up reporting on service restoration and whether customer data was exposed.

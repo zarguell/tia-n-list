@@ -1,0 +1,3 @@
+Citrix has patched 12 vulnerabilities in NetScaler, including four rated critical, tracked as CVE-2026-141110 through CVE-2026-141113. The flaws can allow authentication bypass according to the advisory referenced by the report. Administrators should apply the Citrix updates (CTX697390) promptly.
+
+The available source is a short alert, so affected product versions, CVSS scores and exploitation status are not detailed here. Watch for Citrix's advisory and any follow-up reporting that clarifies scope and whether the critical flaws are being exploited.

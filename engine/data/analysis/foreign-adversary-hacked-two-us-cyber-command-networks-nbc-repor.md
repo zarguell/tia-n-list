@@ -1,0 +1,3 @@
+NBC reported on Thursday that a foreign adversary recently hacked two US Cyber Command networks, according to a same-day Reuters item. The collected content is a brief notice: it does not name the adversary, identify which two networks were affected, or describe the impact, the entry vector, or how the intrusion was detected.
+
+Treat this as an unconfirmed single-source report until Cyber Command, the Defense Department, or additional outlets corroborate it. Watch for official statements confirming or denying a breach, attribution to a specific actor, clarification of whether administrative or mission systems were hit, and any follow-up NBC reporting with sourcing detail.

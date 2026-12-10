@@ -1,0 +1,3 @@
+Trail of Bits and OpenAI disclosed unpatched critical vulnerabilities in orjson, a widely used Python JSON library. The flaws can let attackers execute code on servers and alter what applications read from attacker-influenced JSON, demonstrated in testing by both teams.
+
+No fixed orjson release exists yet, so applications that serialize or parse untrusted data remain exposed. Watch for an upstream patch and guidance on mitigations or safe usage patterns until a release ships.
