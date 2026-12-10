@@ -1092,7 +1092,9 @@ def run_prose_gate(cards_by_id, today=None, log=print):
     Under the staged specificity rule (prose_lint.SPECIFICITY_STAGE "warn",
     decision e732e816ab3e) this also logs the STORE-WIDE count of shipped
     analyses that would newly fail, so the backlog is measurable before the
-    stage flips to "hard" and files start being quarantined."""
+    stage flips to "hard" and files start being quarantined. Hash shape
+    (2026-11-17 audit Rec 2) uses the same staged WARN count for analyses;
+    its digest arm is hard here — the flagship artifact fails closed."""
     import prose_lint
     # Digest-linked set (2026-11-30 owner decision 813337214ed0): a page a
     # published digest already links must keep a Desk analysis even when the
@@ -1140,6 +1142,19 @@ def run_prose_gate(cards_by_id, today=None, log=print):
                 f"would newly fail (not quarantined): "
                 f"{', '.join(backlog[:20])}"
                 + (" ..." if len(backlog) > 20 else ""))
+    if prose_lint.HASH_STAGE != "hard":
+        # 2026-11-17 audit Rec 2, staged like specificity: count the shipped
+        # analyses with a wrong-shaped hash (analysis/shai-hulud-index-js.md
+        # reproduces a 34-character SHA-256 from its source) so the backlog
+        # is visible before the owner flips PROSE_LINT_HASH_STAGE=hard.
+        hash_backlog = [sid for sid in prose_lint.hash_backlog(ANALYSIS_DIR)
+                        if sid in probe]
+        if hash_backlog:
+            log(f"WARN hash shape (stage={prose_lint.HASH_STAGE}): "
+                f"{len(hash_backlog)} of {len(probe)} shipped analysis "
+                f"file(s) would newly fail (not quarantined): "
+                f"{', '.join(hash_backlog[:20])}"
+                + (" ..." if len(hash_backlog) > 20 else ""))
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     dp = os.path.join(DIGESTS_DIR, today + ".md")
     if not os.path.exists(dp):
