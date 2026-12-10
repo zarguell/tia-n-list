@@ -1,0 +1,3 @@
+Hargreaves Lansdown, the UK investment platform, suffered a customer data breach exposing investor details along with holdings and balances, first reported by The Register on December 9. The report surfaced for this store through r/cybersecurity, and public detail so far is limited to that single account with no confirmed statement from the company yet in the collected events.
+
+The open questions are scope and access path: how many customers are affected, what record types beyond holdings were exposed, and whether notification has gone out. Investors should treat any inbound communication quoting account or holdings detail with suspicion until the company confirms the record set. Watch for a Hargreaves Lansdown statement and any regulatory filing that pins down numbers.
