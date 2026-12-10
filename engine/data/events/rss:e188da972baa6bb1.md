@@ -1,0 +1,1 @@
+The Texas Workforce Commission (TWC) has confirmed a cyber incident behind its days-long unemployment portal outage, following reports of hijacked claimant accounts. The U.S. Labor Department has opened a criminal probe as attacks hit unemployment systems in at least 17 states. [...]
