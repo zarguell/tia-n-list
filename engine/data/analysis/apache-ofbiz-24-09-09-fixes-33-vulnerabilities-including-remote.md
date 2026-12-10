@@ -1,0 +1,3 @@
+Apache OFBiz 24.09.09 addresses 33 vulnerabilities in the open-source ERP framework, including remote code execution, payment forgery, and access control flaws. The release is a cumulative security update, and administrators running earlier 24.09.x builds should upgrade to 24.09.09 to close the reported issues.
+
+The mix of RCE and payment forgery bugs is the highest-risk combination for an ERP platform that handles orders, payments, and customer data. The available source does not name individual CVEs, so defenders should treat the full 24.09.09 release as the remediation rather than cherry-picking fixes.
