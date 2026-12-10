@@ -19,6 +19,7 @@ auditor catches that failure class same-day:
 
 Run: python3 engine/test_audit.py   (exit 0 = pass)
 """
+import ast
 import json
 import os
 import sys
@@ -930,6 +931,34 @@ finally:
     import shutil as _sh
     _sh.rmtree(tmp4, ignore_errors=True)
     _sh.rmtree(proc4, ignore_errors=True)
+
+# ── hourly_fresh: a future max timestamp is its own FAIL ───────────────────
+# audit.py is a top-level script (it prints the whole audit JSON on import),
+# so load ONLY the pure helper by AST — no subprocess, no live-store reads.
+_AUDIT_SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "audit.py"), encoding="utf-8").read()
+_AUDIT_FN = next(n for n in ast.parse(_AUDIT_SRC).body
+                 if isinstance(n, ast.FunctionDef)
+                 and n.name == "hourly_fresh_status")
+_NS = {"datetime": datetime, "timezone": timezone}
+exec(compile(ast.Module(body=[_AUDIT_FN], type_ignores=[]),
+             "audit.py", "exec"), _NS)
+hourly_fresh_status = _NS["hourly_fresh_status"]
+_AUDIT_NOW = datetime(2026, 11, 17, 13, 40, tzinfo=timezone.utc)
+
+fresh_ok, fresh_detail = hourly_fresh_status("2026-11-18T01:20:00",
+                                              _AUDIT_NOW)
+check("future newest event FAILs hourly_fresh with its own detail",
+      (fresh_ok, "future" in fresh_detail,
+       "2026-11-18T01:20:00" in fresh_detail,
+       "-12h old" in fresh_detail), (False, True, True, False))
+check("genuinely fresh newest event passes hourly_fresh",
+      hourly_fresh_status("2026-11-17T13:10:00", _AUDIT_NOW),
+      (True, "newest event 2026-11-17T13:10:00 (0h old)"))
+check("a fresh store with a naive timestamp passes too",
+      hourly_fresh_status("2026-11-17T13:10:00+00:00", _AUDIT_NOW)[0], True)
+check("absent events still fail with the no-events detail",
+      hourly_fresh_status("", _AUDIT_NOW), (False, "no events on disk"))
 
 print()
 if failures:
