@@ -1,0 +1,35 @@
+title: WalletLink Invoice Lure JavaScript Execution via Windows Script Host
+id: 4ac5e6d3-70b8-4f25-b010-7c09919065fe
+status: experimental
+description: >
+  Detects Windows Script Host launching the Italian invoice-lure JavaScript
+  Fattura-2819889242.pfd.js seen in the June 2026 chain D3Lab later tied to the
+  WalletLink man-in-the-browser banking fraud kit. The script side-loaded a DLL
+  and spawned hidden PowerShell before a Cloud-named Chrome extension and native
+  messaging host were installed. Exact lure filename is a high-confidence signal;
+  corroborate with browser extension policy changes or anomalous banking sessions.
+references:
+  - https://www.d3lab.net/breaking-out-of-chromes-sandbox-a-native-messaging-backdoor-observed-in-italy
+  - https://www.cleafy.com/cleafy-labs/walletlink-a-malicious-browser-extension-adapted-for-fraud-operations
+author: Tia N. List
+date: 2026/12/11
+tags:
+  - attack.t1566
+  - attack.t1204
+  - attack.t1059
+  - attack.t1176
+  - attack.t1185
+  - attack.t1539
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\wscript.exe'
+      - '\cscript.exe'
+    CommandLine|contains: 'Fattura-2819889242.pfd.js'
+  condition: selection
+falsepositives:
+  - A benign workflow reusing the exact invoice lure filename; confirm the source email and check for follow-on browser extension or native messaging changes.
+level: high
