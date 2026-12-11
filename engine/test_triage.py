@@ -717,6 +717,41 @@ finally:
     _restore_stubs()
     shutil.rmtree(tmp)
 
+# The attach arm must consume the keep->NEW path. When the stub's OWN url is
+# the aggregator post (not the linked article) and the decision supplies a
+# generic title, the old control flow fell through into URL-attach/mint and
+# created a twin story while wrestling the event out of its source story.
+tmp = _guard_store()
+try:
+    _guard_event("src", "Cloud email security tools compared",
+                 _SHARE_URL, "A real article about email security tooling.")
+    json.dump({"id": "source-story", "title": "Cloud email security tools compared",
+               "first_seen": "2026-11-18T08:00:00Z",
+               "last_seen": "2026-11-18T08:00:00Z",
+               "sources": ["gbhackers.com"], "n_sources": 1, "cves": [],
+               "score": 5.0, "reddit_signal": {"posts": 0, "best_score": 0},
+               "events": [{"event_id": "src", "label": "original"}]},
+              open(os.path.join(triage.STORIES, "source-story.json"), "w"))
+    _guard_event("share", _ELEVEN_TITLE,
+                 "https://gbhackers.com/2026-email-security-roundup/",
+                 _share_body)
+    decfile = os.path.join(tmp, "decisions.json")
+    json.dump({"decisions": [{"event_id": "share", "action": "keep",
+                               "story": "NEW",
+                               "story_title": "Email security tools compared"}]},
+              open(decfile, "w"))
+    triage.apply(decfile)
+    check("link-share attach never falls through to a twin mint",
+          sorted(os.listdir(triage.STORIES)), ["source-story.json"])
+    src = json.load(open(os.path.join(triage.STORIES, "source-story.json")))
+    check("link-share twin keeps its source story's reference",
+          [r["event_id"] for r in src["events"]], ["src", "share"])
+    stub = json.load(open(os.path.join(triage.EVENTS, "share.json")))
+    check("link-share twin stays an update", stub.get("kind"), "update")
+finally:
+    _restore_stubs()
+    shutil.rmtree(tmp)
+
 print()
 if failures:
     print(f"FAIL: {len(failures)} triage checks failed")

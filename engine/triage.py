@@ -717,29 +717,35 @@ def apply(decisions_path):
                 denied += 1
                 _write_event(ev)
                 continue
-            owner = url_owner.get(norm_url(ev.get("url") or ""))
-            if owner:
-                # Repost of an article the store already carries: attach,
-                # never mint (URL identity beats a reworded title that
-                # out-voted the mechanical matcher). 2026-10-03 Sandworm
-                # incident class — see _url_owner.
-                print(f"  URL-ATTACH: keep -> NEW redirected to {owner} "
-                      f"({eid} links an already-carried article URL)")
-                _absorb(stories[owner], ev, "update")
-                ev["kind"] = "update"
-                moved += 1
-                target = owner
-            else:
-                title = d.get("story_title") or ev.get("title", "")
-                target = _new_story(stories, title, ev, eid)
-                if not target:
-                    print(f"  SKIP: keep -> NEW refused: unusable mint slug for "
-                          f"{eid} ({title[:80]!r})")
-                    denied += 1
-                    _write_event(ev)
-                    continue
-                ev["kind"] = "original"
-                moved += 1
+            # A link-share stub was already attached (or refused) above:
+            # it must NOT fall through into URL-attach/_new_story. The
+            # stub's own URL is the aggregator post, not the linked article,
+            # so that fall-through minted a twin and wrested the event out
+            # of the source story that was just amplified.
+            if not share_url:
+                owner = url_owner.get(norm_url(ev.get("url") or ""))
+                if owner:
+                    # Repost of an article the store already carries: attach,
+                    # never mint (URL identity beats a reworded title that
+                    # out-voted the mechanical matcher). 2026-10-03 Sandworm
+                    # incident class — see _url_owner.
+                    print(f"  URL-ATTACH: keep -> NEW redirected to {owner} "
+                          f"({eid} links an already-carried article URL)")
+                    _absorb(stories[owner], ev, "update")
+                    ev["kind"] = "update"
+                    moved += 1
+                    target = owner
+                else:
+                    title = d.get("story_title") or ev.get("title", "")
+                    target = _new_story(stories, title, ev, eid)
+                    if not target:
+                        print(f"  SKIP: keep -> NEW refused: unusable mint slug for "
+                              f"{eid} ({title[:80]!r})")
+                        denied += 1
+                        _write_event(ev)
+                        continue
+                    ev["kind"] = "original"
+                    moved += 1
         elif target not in stories:
             if target in aliased:
                 target = aliased[target]
