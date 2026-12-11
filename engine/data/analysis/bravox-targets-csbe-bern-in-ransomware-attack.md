@@ -1,0 +1,3 @@
+Bravox, a ransomware group, claimed responsibility on December 3, 2026 for an attack on CsBe, the ICT training center in Bern, Switzerland (csbe.ch). The group said it had infiltrated the organization's systems and was holding critical data, threatening a full leak if the institution did not enter negotiations.
+
+The incident is a single claimed breach of an education provider with no confirmed data volume or follow-up disclosure in the available reporting. Watch for any subsequent leak posting or confirmation from CsBe about which systems and personal data were affected.
