@@ -42,7 +42,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from merge import (title_jaccard, norm_url, CVE_RE, absorb_cti_on_merge,
-                   sentence_case_lower_title, clear_shell_score)
+                   absorb_analysis_on_merge, sentence_case_lower_title,
+                   clear_shell_score)
 import lifecycle
 from store import write_json
 
@@ -779,6 +780,12 @@ def apply(decisions_path):
         # is preserved (2026-10-21 audit Rec 2 / owner decision 0c60f8480897).
         absorb_cti_on_merge(stories, frm, into,
                             cti_dir=os.path.join(DATA, "cti"))
+        # The analysis file is a separate authored artefact with no absorption
+        # path: archive the loser's write-up when the canonical has one, or
+        # promote it (and the marker) when the canonical has none, so a merge
+        # never strands a live file or silently discards the better prose
+        # (2026-11-17 audit Rec 6 / decision 3155cf42001d).
+        absorb_analysis_on_merge(stories, frm, into, analysis_dir=ANALYSIS)
         _recompute_derived(stories[into])   # merged events may extend derived fields
         frozen_touched.add(into)            # explicit canonical naming = editorial
         print(f"  merged {frm} -> {into}")
