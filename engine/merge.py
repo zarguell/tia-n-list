@@ -695,6 +695,77 @@ def absorb_cti_on_merge(stories, frm, into, *, cti_dir=None,
     return line
 
 
+def absorb_analysis_on_merge(stories, frm, into, *, analysis_dir=None,
+                             archive_dir=None, log=None):
+    """Apply the analysis counterpart of absorb_cti_on_merge on a story merge.
+
+    A CTI record has an absorption path, but the authored analysis at
+    ``analysis/<id>.md`` did not: merging a documented story left the loser's
+    file live in the ``analysis/*.md`` glob (it renders nowhere — shells are
+    redirects — while inflating the coverage count), and the canonical kept
+    whichever write-up it happened to have. The CA v. OpenAI pair needed a
+    human to work out which analysis survived (2026-11-17 audit Rec 6).
+
+    Winner rule, explicit and deterministic:
+      * canonical has a file -> its prose and marker WIN; a loser file is
+        ARCHIVED to ``analysis/.archive/`` (never deleted, and outside every
+        consumer's non-recursive glob).
+      * only the loser has a file -> the file is PROMOTED to the canonical
+        id and the canonical story's ``analysis`` marker is replaced by the
+        loser's (or stamped from the file mtime when no marker exists).
+      * neither has a file -> no-op.
+
+    The loser is a redirect shell after the merge, so its own marker is
+    always cleared. ``stories`` is mutated in place; callers persist it.
+    Returns a log line, or None. Existing orphan files are a separate
+    background backfill (cleanup_ghosts.py), not part of this path.
+    """
+    analysis_dir = analysis_dir or ANALYSIS_DIR
+    archive_dir = archive_dir or os.path.join(analysis_dir, ".archive")
+    if frm == into:
+        return None
+    loser_path = os.path.join(analysis_dir, f"{frm}.md")
+    canon_path = os.path.join(analysis_dir, f"{into}.md")
+    loser_exists, canon_exists = os.path.exists(loser_path), os.path.exists(canon_path)
+    if not (loser_exists or canon_exists):
+        return None
+    stories = stories if isinstance(stories, dict) else {}
+    loser_story = stories.get(frm)
+    canon_story = stories.get(into)
+
+    if canon_exists:
+        if loser_exists:
+            os.makedirs(archive_dir, exist_ok=True)
+            dest = os.path.join(archive_dir, f"{frm}.md")
+            n = 1
+            while os.path.exists(dest):
+                dest = os.path.join(archive_dir, f"{frm}.{n}.md")
+                n += 1
+            os.replace(loser_path, dest)
+        line = (f"analysis {frm} -> {into}: canonical write-up kept"
+                + ("; loser archived to " + os.path.basename(archive_dir) + "/"
+                   if loser_exists else ""))
+    else:
+        # Loser-only: the only authored write-up must survive under the
+        # canonical id, and the canonical marker must describe that file.
+        os.replace(loser_path, canon_path)
+        marker = dict((loser_story or {}).get("analysis") or {})
+        if not marker.get("updated_at"):
+            marker["updated_at"] = datetime.fromtimestamp(
+                os.path.getmtime(canon_path), timezone.utc).isoformat().replace("+00:00", "Z")
+        if canon_story is not None:
+            canon_story["analysis"] = marker
+        line = (f"analysis {frm} promoted to {into}: canonical marker updated "
+                f"({marker['updated_at']})")
+
+    if loser_story is not None:
+        loser_story.pop("analysis", None)
+    if log is not None:
+        log.append(line)
+    print(f"  {line}")
+    return line
+
+
 def clear_shell_score(story):
     """A merged-away redirect shell owns no events, so its pre-merge score
     and breakdown must not survive the merge (2026-11-16 audit Issue 5,

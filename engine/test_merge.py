@@ -579,6 +579,79 @@ with tempfile.TemporaryDirectory() as td:
     check("no-record pair is a no-op",
           str(merge.absorb_cti_on_merge({}, "x", "y", cti_dir=cd)), "None")
 
+# ── analysis absorption on merge (2026-11-17 audit Rec 6 / owner decision
+# 3155cf42001d). The canonical's prose wins when it exists; the loser's file
+# is archived outside analysis/*.md. When ONLY the loser is documented, its
+# file is promoted to the canonical id and the canonical story's marker is
+# updated, so no write-up is silently lost and no consumer globs the shell.
+print("== analysis absorption on merge ==")
+
+with tempfile.TemporaryDirectory() as td:
+    ad = os.path.join(td, "analysis")
+    os.makedirs(ad)
+    open(os.path.join(ad, "canon.md"), "w").write("canonical write-up")
+    open(os.path.join(ad, "loser.md"), "w").write("loser write-up")
+    canon_marker = {"updated_at": "2026-11-17T09:00:00Z", "score": 7.1}
+    stories = {"canon": {"analysis": dict(canon_marker)},
+               "loser": {"analysis": {"updated_at": "2026-11-17T08:00:00Z",
+                                       "score": 4.2}}}
+    log = []
+    line = merge.absorb_analysis_on_merge(stories, "loser", "canon",
+                                          analysis_dir=ad, log=log)
+    check("both documented: one log line", len(log), 1)
+    check("both documented: log names the archive path",
+          ".archive/" in line, True)
+    check("canonical prose wins",
+          open(os.path.join(ad, "canon.md")).read(), "canonical write-up")
+    check("loser file no longer in analysis/*.md",
+          os.path.exists(os.path.join(ad, "loser.md")), False)
+    check("loser prose archived, not deleted",
+          open(os.path.join(ad, ".archive", "loser.md")).read(), "loser write-up")
+    check("live analysis glob has only the canonical",
+          json.dumps(sorted(f[:-3] for f in os.listdir(ad)
+                            if f.endswith(".md"))), '["canon"]')
+    check("canonical marker unchanged by the loser's write-up",
+          json.dumps(stories["canon"]["analysis"]), json.dumps(canon_marker))
+    check("shell's analysis marker cleared",
+          "analysis" in stories["loser"], False)
+    open(os.path.join(ad, "loser.md"), "w").write("second loser write-up")
+    merge.absorb_analysis_on_merge(
+        {"loser": {"analysis": {}}, "canon": {}},
+        "loser", "canon", analysis_dir=ad,
+        archive_dir=os.path.join(ad, ".archive"))
+    check("second loser archive does not overwrite history",
+          open(os.path.join(ad, ".archive", "loser.md")).read(),
+          "loser write-up")
+    check("archived copy kept under a numbered name",
+          open(os.path.join(ad, ".archive", "loser.1.md")).read(),
+          "second loser write-up")
+
+with tempfile.TemporaryDirectory() as td:
+    ad = os.path.join(td, "analysis")
+    os.makedirs(ad)
+    open(os.path.join(ad, "loser.md"), "w").write("only the loser wrote this")
+    loser_marker = {"updated_at": "2026-11-17T08:00:00Z", "score": 4.2,
+                    "depth_floor_waived": True}
+    stories = {"canon": {}, "loser": {"analysis": dict(loser_marker)}}
+    merge.absorb_analysis_on_merge(stories, "loser", "canon", analysis_dir=ad)
+    check("loser-only: promoted file is live under the canonical id",
+          open(os.path.join(ad, "canon.md")).read(),
+          "only the loser wrote this")
+    check("loser-only: no live file for the shell",
+          os.path.exists(os.path.join(ad, "loser.md")), False)
+    check("loser-only: canonical marker is the loser's marker",
+          json.dumps(stories["canon"].get("analysis")),
+          json.dumps(loser_marker))
+    check("loser-only: shell marker cleared",
+          "analysis" in stories["loser"], False)
+
+with tempfile.TemporaryDirectory() as td:
+    ad = os.path.join(td, "analysis")
+    os.makedirs(ad)
+    check("undocumented pair is a no-op",
+          str(merge.absorb_analysis_on_merge({}, "x", "y", analysis_dir=ad)),
+          "None")
+
 # --- merge losers are cold redirect shells (decision 92a620349a94) -----------
 # A merged shell must not keep the score/breakdown it earned before it was
 # emptied: any consumer that reads score without checking merged_into would
