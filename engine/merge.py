@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 
 from build_registry import (clean_title, tokens, domain_of,
                             STOP as BR_STOP, CYBER_STOP as BR_CYBER_STOP)
+from ingest import reject_mint_slug
 from score import (hot_score, SB_DEFAULTS as _SB_DEFAULTS,
                    backfill_score_breakdown, update_peak)
 import lifecycle
@@ -1342,8 +1343,16 @@ def main():
                 print(f"  WARN: mint rejected: {eid} already referenced by "
                       f"story {owner} (double-reference guard)")
                 continue
-            ev["kind"] = "original"
             slug = build_slug(ev["title"], stories)
+            if not slug:
+                # 2026-11-18 audit Issue 6 / Rec 5: the mechanical mint is
+                # the FIRST place a `11 ... Buyer's Verdict Guide` headline
+                # became a /stories/ slug. Refuse here as well as in triage,
+                # leaving the event for triage to attach to a source story.
+                print(f"  SKIP: mint rejected: {eid} has an unusable slug "
+                      f"({ev.get('title', '')[:80]!r})")
+                continue
+            ev["kind"] = "original"
             s = {"id": slug, "title": _display_title(ev["title"]),
                  "first_seen": ev["published_at"], "last_seen": ev["published_at"],
                  "sources": [domain_of(ev["url"])] if ev["url"] else [],
@@ -1412,6 +1421,8 @@ def main():
 
 def build_slug(title, stories):
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:64].rstrip("-")
+    if reject_mint_slug(title, slug):
+        return ""
     if slug in stories:
         slug = slug + "-" + str(len(stories) + 1)
     return slug

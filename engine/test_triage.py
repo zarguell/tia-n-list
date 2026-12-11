@@ -621,6 +621,102 @@ _brand_slug = triage._new_story(
 check("a minted brand title is never rewritten",
       _mint_stories[_brand_slug]["title"], "macOS patch notes")
 
+
+# ── aggregator link-share stubs + junk mint slugs (2026-11-18 audit Issue 6
+# / Rec 5, decision 46dfe0c02a13). An `Article link:`-only post must amplify
+# the source story, never mint one; a numeric-lead buyer's-guide slug is
+# refused, while a real numeric headline still mints.
+print("== link-share stub and mint-slug guard ==")
+_ELEVEN_TITLE = ("11 Cloud Email Security (Microsoft 365 & Google): "
+                 "The 2026 Buyer\u2019s Verdict Guide")
+_SHARE_URL = "https://gbhackers.com/cloud-email-security-buyers-guide/"
+check("11 buyer-guide mint is refused",
+      triage._new_story({}, _ELEVEN_TITLE,
+                        {"published_at": "2026-11-18T08:28:57Z", "url": _SHARE_URL},
+                        "rss:11"), None)
+_real_mint = triage._new_story({}, "13 Malicious NuGet Packages Turn Fake Net "
+                               "Job Assessments Into Malware",
+                               {"published_at": "2026-11-18T09:00:00Z",
+                                "url": "https://x.example/nuget"}, "rss:13")
+check("a real numeric headline still mints",
+      (_real_mint or "").startswith("13-malicious-nuget-packages"), True)
+_share_body = (f"{_ELEVEN_TITLE}\n\nArticle link: {_SHARE_URL}\n\n"
+               "via Mastodon https://mastodon.example/@user/1\n")
+check("link-share stub's source URL is detected",
+      triage.link_share_url({"title": _ELEVEN_TITLE, "content_md": _share_body}),
+      _SHARE_URL)
+check("a full article body is not a link-share stub",
+      triage.link_share_url({"title": _ELEVEN_TITLE,
+                             "content_md": _share_body + "The vendor shipped "
+                             "a fix for the flaw on Tuesday.\n"}), "")
+
+
+def _guard_store():
+    tmp = tempfile.mkdtemp()
+    for var, sub in [("EVENTS", "events"), ("STORIES", "stories"),
+                     ("ANALYSIS", "analysis"), ("TRIAGE", "triage")]:
+        d = os.path.join(tmp, sub)
+        os.makedirs(d)
+        setattr(triage, var, d)
+    for var, name in [("STATE", "state.json"), ("NEEDS", "needs.json"),
+                      ("PENDING", "pending.json")]:
+        setattr(triage, var, os.path.join(tmp, "triage", name))
+    setattr(triage, "DATA", tmp)
+    import store as store_mod
+    import score as score_mod
+    _stub(store_mod, "load_events", lambda: {})
+    _stub(score_mod, "hot_score", lambda s, ev, rd: {"score": 5.0})
+    return tmp
+
+
+def _guard_event(eid, title, url, body):
+    ev = {"id": eid, "title": title, "url": url, "source": "gbhackers.com",
+          "published_at": "2026-11-18T08:28:57Z", "cves": [], "kind": "pending",
+          "content_md": body}
+    json.dump(ev, open(os.path.join(triage.EVENTS, eid + ".json"), "w"))
+    return ev
+
+
+tmp = _guard_store()
+try:
+    _guard_event("src", "Cloud email security tools compared",
+                 _SHARE_URL, "A real article about email security tooling.")
+    json.dump({"id": "source-story", "title": "Cloud email security tools compared",
+               "first_seen": "2026-11-18T08:00:00Z",
+               "last_seen": "2026-11-18T08:00:00Z",
+               "sources": ["gbhackers.com"], "n_sources": 1, "cves": [],
+               "score": 5.0, "reddit_signal": {"posts": 0, "best_score": 0},
+               "events": [{"event_id": "src", "label": "original"}]},
+              open(os.path.join(triage.STORIES, "source-story.json"), "w"))
+    _guard_event("share", _ELEVEN_TITLE, _SHARE_URL, _share_body)
+    decfile = os.path.join(tmp, "decisions.json")
+    json.dump({"decisions": [{"event_id": "share", "action": "keep",
+                               "story": "NEW", "story_title": _ELEVEN_TITLE}]},
+              open(decfile, "w"))
+    triage.apply(decfile)
+    check("link-share keep->NEW mints no story",
+          sorted(os.listdir(triage.STORIES)), ["source-story.json"])
+    src = json.load(open(os.path.join(triage.STORIES, "source-story.json")))
+    check("link-share stub amplifies the source story",
+          [r["event_id"] for r in src["events"]], ["src", "share"])
+finally:
+    _restore_stubs()
+    shutil.rmtree(tmp)
+
+tmp = _guard_store()
+try:
+    _guard_event("share", _ELEVEN_TITLE, _SHARE_URL, _share_body)
+    decfile = os.path.join(tmp, "decisions.json")
+    json.dump({"decisions": [{"event_id": "share", "action": "keep",
+                               "story": "NEW", "story_title": _ELEVEN_TITLE}]},
+              open(decfile, "w"))
+    triage.apply(decfile)
+    check("link-share stub with no source story mints nothing",
+          sorted(os.listdir(triage.STORIES)), [])
+finally:
+    _restore_stubs()
+    shutil.rmtree(tmp)
+
 print()
 if failures:
     print(f"FAIL: {len(failures)} triage checks failed")

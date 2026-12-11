@@ -15,7 +15,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ingest import strip_html  # noqa: E402
+from ingest import strip_html, reject_mint_slug  # noqa: E402
 
 
 def check(name, got, expect, sub=None):
@@ -55,6 +55,29 @@ def main():
     # 5. plain text passes through untouched
     ok &= check("plain text untouched",
                 strip_html("As of August 12, 2026, WebPros is affected"), None, sub="&lt;")
+
+    # 6. mint-slug guard (2026-11-18 audit Issue 6 / Rec 5). The `11`
+    # malware.news/gbhackers buyer-guide shape is a refusal; a real numeric
+    # headline keeps its mint.
+    eleven = ("11 Cloud Email Security (Microsoft 365 & Google): "
+              "The 2026 Buyer\u2019s Verdict Guide")
+    eleven_slug = "11-cloud-email-security-microsoft-365-google-the-2026-buyer-s-ve"
+    ok &= check("11 buyer-guide slug is refused at mint",
+                reject_mint_slug(eleven, eleven_slug), True)
+    ok &= check("12 data-privacy buyer-guide slug is refused at mint",
+                reject_mint_slug("12 Data Privacy Management Platforms: "
+                                 "The 2026 Buyer\u2019s Verdict Guide",
+                                 "12-data-privacy-management-platforms-the-2026-buyer-s-verdict-gu"),
+                True)
+    ok &= check("all-digit slug is refused",
+                reject_mint_slug("2026", "2026"), True)
+    ok &= check("empty slug is refused",
+                reject_mint_slug("\U0001f6a8", ""), True)
+    ok &= check("a real numeric headline passes",
+                reject_mint_slug(
+                    "13 Malicious NuGet Packages Turn Fake Net Job Assessments Into Malware",
+                    "13-malicious-nuget-packages-turn-fake-net-job-assessments-into-m"),
+                False)
 
     print("ALL PASS" if ok else "FAILURES")
     return 0 if ok else 1
