@@ -1,0 +1,1 @@
+NemesIIS (CVE-2026-142748): How to Mitigate and Detect the Microsoft IIS Exploit NemesIIS has already been exploited in the wild. One unauthenticated request can run code on an IIS server hosting ASP.NET. Article Link: NemesIIS (CVE-2026-142748): How to Mitigate and Detect the Microsoft IIS Exploit
