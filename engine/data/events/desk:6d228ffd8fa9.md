@@ -1,0 +1,1 @@
+Cybair published on 10 December 2026 that CVE-2026-141122 is rated CVSS 9.4 and could let an attacker on the network run code without logging in. It states that Citrix released a fix in NetScaler Console build 14.1-74.36 on 10 December 2026. The article argues that an adjacent network attack vector is no reason to delay the update for Consoles reachable from internal networks.
