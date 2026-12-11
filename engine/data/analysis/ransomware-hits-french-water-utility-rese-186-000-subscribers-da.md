@@ -1,0 +1,3 @@
+Ransomware hit RESE, the drinking-water utility serving Charente-Maritime in France, with data belonging to roughly 186,000 subscribers possibly stolen. The incident was reported by local outlet ici.fr on December 11, 2026, and no further technical details, attribution, or ransom demand have surfaced yet.
+
+Utilities handling consumer data remain a recurring ransomware target because downtime and data exposure both carry public-safety and regulatory weight. Watch for any confirmation of the stolen dataset's scope, whether service delivery was disrupted, and whether a known ransomware group claims the attack.
