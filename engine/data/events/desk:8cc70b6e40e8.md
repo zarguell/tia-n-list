@@ -1,0 +1,1 @@
+Ransomnews reported on December 9, 2026 that Avant began emailing breach notices on December 7, 2026 after an intruder used a vendor's login to reach its stored data, with access from April 8 until late October 2026. Oregon's breach database lists 10,986,148 people affected. The n0n extortion group had listed Avant five days before the notices went out.
