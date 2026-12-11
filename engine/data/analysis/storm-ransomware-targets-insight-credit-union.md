@@ -1,0 +1,5 @@
+Storm, a ransomware group, claimed responsibility on September 15, 2026 for an intrusion at Insight Credit Union (insightcreditunion.com), a U.S. financial institution, and threatened to release data unless negotiations succeeded. The claim was reported by a dark-web monitoring service that named the target and date but did not confirm what was exfiltrated.
+
+A later aggregator post asserts Insight Credit Union confirmed a data breach on September 4 affecting more than 60,000 members. That figure is unverified and should be treated as a lead until the credit union's own disclosure confirms it, especially because the same reporting links Storm to other victims.
+
+Defenders should handle this as a standard ransomware case: verify backups, check for persistence, and watch for any follow-up data release or leak-site posting.
