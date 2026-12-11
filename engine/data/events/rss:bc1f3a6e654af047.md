@@ -1,0 +1,1 @@
+Just saw this malware upload hit our honeypot. For the prior update, including links to the new Microsoft emergency patch, see Thursday’s earlier diary. Article Link: NemesiIIS Malware Upload - SANS Internet Storm Center
