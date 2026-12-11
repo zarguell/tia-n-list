@@ -1137,6 +1137,36 @@ TITLE_HASHTAG_DEBRIS_RE = re.compile(r"(?<![A-Za-z0-9])#\s*(?=\w)")
 # invisible variation selector.
 TITLE_ZW_RESIDUE = "\ufe0f\u200b\u200c\u200d\u2060\ufeff"
 
+# ── social-commentary headline hygiene (2026-11-14 owner decision
+# 15b8072c02e6, audit Issue 5 / Rec 5). The 10-18/10-19 debris rules keyed on
+# MARKUP (# markers, truncated URLs), so a clean-reading social post still
+# became a published headline: the Glow PixelLeak story was titled with the
+# founding Reddit AMA invitation. Detect the COMMENTARY shape instead, and
+# never prefer it over a real outlet headline. The marker list is explicit and
+# narrow; a legitimate question-form outlet headline is not a promo.
+_SOCIAL_PROMO_MARKERS = (
+    r"\bama\s+about\b",
+    r"\bask\s+me\s+anything\b",
+    r"\bpretty\s+much\s+anything\s+about\b",
+    r"\b(?:what|who)\s+do\s+you\s+(?:think|use|run)\b[^.?!]*\?",
+    r"\b(?:any|anyone|everyone)\s+(?:else\s+)?(?:thoughts|ideas|questions)\b",
+    r"\b(?:do|does)\s+anyone\s+else\b[^.?!]*\?",
+    r"\b(?:we|i)(?:'ve)?\s+just\s+(?:released|launched|shipped|published)\b",
+    r"\bour\s+(?:new\s+)?(?:post|article|write[\s-]?up)\b\s*"
+    r"(?:[:,]|about\b|on\b|explains?\b|details?\b|covers?\b)",
+)
+SOCIAL_PROMO_RE = re.compile("|".join(_SOCIAL_PROMO_MARKERS), re.I)
+# The trailing invitation / first-person promo, including the sentence that
+# introduces it, is the part to discard; the preceding claim stays verbatim.
+SOCIAL_PROMO_TAIL_RE = re.compile(
+    r"[.!?;:]\s*(?:" + "|".join(_SOCIAL_PROMO_MARKERS) + r").*$", re.I)
+SOCIAL_PROMO_LEAD_RE = re.compile(
+    r"^\s*(?:(?:we|i)(?:'ve)?\s+just\s+(?:released|launched|shipped|published)\b"
+    r"\s*[:,;\-–—]?\s*"
+    r"|our\s+(?:new\s+)?(?:post|article|write[\s-]?up)\b\s*"
+    r"(?:[:,;\-–—]|explains?\b|details?\b|covers?\b|about\b|on\b)\s*)",
+    re.I)
+
 
 def strip_title_debris(title):
     """Remove raw toot/aggregator debris from a headline: `#` hashtag MARKERS
@@ -1184,6 +1214,28 @@ def _raw_title(title):
                 or TITLE_HASHTAG_DEBRIS_RE.search(t))
 
 
+def _social_promo_title(title):
+    """True when a headline is social commentary framing (AMA invitation,
+    ask-me-anything, audience-addressed question, first-person promo), not a
+    publishable headline — 2026-11-14 owner decision 15b8072c02e6."""
+    return bool(SOCIAL_PROMO_RE.search(title or ""))
+
+
+def _strip_social_promo_framing(title):
+    """Drop only the social framing; keep the claim the post already made.
+
+    Used when no clean outlet headline exists, so the fallback never invents
+    a headline or adds a claim. An empty result (an AMA-only post) keeps the
+    original text.
+    """
+    t = (title or "").strip()
+    m = SOCIAL_PROMO_TAIL_RE.search(t)
+    if m:
+        t = t[:m.start()].strip()
+    t = SOCIAL_PROMO_LEAD_RE.sub("", t).strip(" \t-–—:;,")
+    return t or (title or "").strip()
+
+
 def preferred_title(story, events_by_id=None):
     """The story's display title after an event attaches, or None to keep it.
 
@@ -1193,13 +1245,18 @@ def preferred_title(story, events_by_id=None):
     toot/aggregator headline, prefer the newest clean event title, non-social
     routes first (an outlet's clean headline beats a social repost of it); if
     no event has a clean title, strip the raw debris so it never renders.
+    The 2026-11-14 extension (owner decision 15b8072c02e6) additionally treats
+    clean-reading SOCIAL commentary framing as non-preferred: a newest clean
+    non-social event title wins, else the framing is stripped from the current
+    title without inventing a claim.
     """
     if events_by_id is None:
         events_by_id = globals().get("events") or {}
     cur = (story.get("title") or "").strip()
     if not cur:
         return None
-    if not _raw_title(cur):
+    social = _social_promo_title(cur)
+    if not _raw_title(cur) and not social:
         # A clean headline with NO capitals is the 2026-11-06 defect: the
         # old heal returned None here, so an all-lowercase title survived
         # forever. Sentence-case it; mixed-case brands stay untouched.
@@ -1209,15 +1266,15 @@ def preferred_title(story, events_by_id=None):
              for r in story.get("events", [])
              if r.get("event_id") in events_by_id
              and (events_by_id[r["event_id"]].get("title") or "").strip()]
+    cands = [e for e in cands
+             if not _raw_title(e["title"]) and not _social_promo_title(e["title"])]
     cands.sort(key=lambda e: e.get("published_at") or "", reverse=True)
     for e in cands:                       # newest non-social clean title
-        if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES) \
-                and not _raw_title(e.get("title")):
+        if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES):
             return _display_title(e["title"])
     for e in cands:                       # then any route's clean title
-        if not _raw_title(e.get("title")):
-            return _display_title(e["title"])
-    t = _display_title(cur)
+        return _display_title(e["title"])
+    t = _display_title(_strip_social_promo_framing(cur) if social else cur)
     return t if t and t != cur else None
 
 
@@ -1234,7 +1291,9 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
     and the healed title is written back to the story json. For a story that
     has a CTI record, a record title that is itself raw debris is healed to
     the story's title: the CTI case page renders the record title verbatim,
-    so leaving it would keep the debris published. Returns
+    so leaving it would keep the debris published. Clean social-commentary
+    framing is healed on both the story and its CTI case title too (the
+    2026-11-14 extension of the same rule). Returns
     (stories_healed, cti_records_healed); pure except for the file writes.
     """
     if events_by_id is None:
@@ -1259,11 +1318,12 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
         except (json.JSONDecodeError, ValueError, OSError):
             continue
         # Raw CTI debris still heals to the story title (the older contract);
-        # an otherwise clean all-lowercase case title is sentence-cased in
-        # place, so the CTI case page cannot keep an all-lowercase H1.
+        # a social-promo case title heals to it too. An otherwise clean
+        # all-lowercase case title is sentence-cased in place, so the CTI case
+        # page cannot keep an all-lowercase H1.
         r_title = r.get("title") or ""
         new_title = (sentence_case_lower_title(s["title"])
-                     if _raw_title(r_title)
+                     if _raw_title(r_title) or _social_promo_title(r_title)
                      else sentence_case_lower_title(r_title))
         if new_title != r_title:
             r["title"] = new_title

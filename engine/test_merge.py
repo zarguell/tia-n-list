@@ -401,10 +401,10 @@ check("raw founding title replaced by the newest clean event title",
 check("clean (analyst-set) title is never touched",
       merge.preferred_title(dict(_t_story, title="Analyst picked this"),
                             _t_events) is None, True)
-check("no clean candidate -> debris stripped from the current title",
+check("no clean candidate -> debris and social framing stripped from the title",
       merge.preferred_title(
           dict(_t_story, events=[{"event_id": "masto:old"}]), _t_events),
-      ("We've just released FreeRDP 3.32.0 This one is a huge feature and "
+      ("FreeRDP 3.32.0 This one is a huge feature and "
        "CVE release, update highly recommended! Check it out at"))
 _social_newer = dict(_t_events,
                      **{"rss:later": {"id": "rss:later",
@@ -412,6 +412,57 @@ _social_newer = dict(_t_events,
                                       "published_at": "2026-10-18T10:00:00Z"}})
 check("newest clean title wins across routes",
       merge.preferred_title(_t_story, _social_newer), CLEAN)
+
+# 2026-11-14 audit Issue 5 / Rec 5 (owner decision 15b8072c02e6): a clean
+# sentence can still be a social post rather than a headline. The Glow
+# PixelLeak story was titled with the founding Reddit AMA invitation; a new
+# clean outlet event must win, and an AMA-only story must fall back by
+# stripping the invitation, NEVER by inventing a claim.
+print("== social-commentary headline framing (2026-11-14 15b8072c02e6) ==")
+_GLOW = ("Engineers Yoni Gottesman and Noam Kesten from Glow found PixelLeak, "
+         "where AI coding agents pushed private data to public GitHub repos. "
+         "AMA about the research and pretty much anything about agentic security.")
+_GLOW_CLAIM = ("Engineers Yoni Gottesman and Noam Kesten from Glow found "
+               "PixelLeak, where AI coding agents pushed private data to public "
+               "GitHub repos")
+_GLOW_OUTLET = ("Glow researchers find PixelLeak: AI coding agents exposed "
+                "13,000 private images")
+_s_events = {
+    "rd:glow": {"id": "rd:glow", "title": _GLOW,
+                 "published_at": "2026-11-11T14:23:16Z",
+                 "url": "https://www.reddit.com/r/cybersecurity/comments/1xtj0qk"},
+    "web:glow": {"id": "web:glow", "title": _GLOW_OUTLET,
+                  "published_at": "2026-11-12T09:00:00Z",
+                  "url": "https://outlet.example/pixelleak"},
+}
+check("AMA invitation is social framing", merge._social_promo_title(_GLOW), True)
+check("ask-me-anything / pretty-much-anything is social framing",
+      merge._social_promo_title("Ask me anything: pretty much anything about AI"),
+      True)
+check("audience-addressed question is social framing",
+      merge._social_promo_title("We built this scanner. Any thoughts?"), True)
+check("first-person promo is social framing",
+      merge._social_promo_title("Our post explains the new CVE-2026-111380 fix"),
+      True)
+check("legitimate question-form outlet headline is NOT social framing",
+      merge._social_promo_title(
+          "What does the new CISA guidance mean for your incident response plan?"),
+      False)
+check("reader-addressed outlet question is NOT social framing",
+      merge._social_promo_title(
+          "How do you manage critical vulnerabilities when only the equipment "
+          "manufacturer can patch them?"), False)
+check("AMA story heals to the newest clean outlet title",
+      merge.preferred_title(
+          {"id": "glow", "title": _GLOW,
+           "events": [{"event_id": "rd:glow"}, {"event_id": "web:glow"}]},
+          _s_events), _GLOW_OUTLET)
+check("AMA-only story falls back without adding claims",
+      merge.preferred_title(
+          {"id": "glow-only", "title": _GLOW,
+           "events": [{"event_id": "rd:glow"}]}, _s_events), _GLOW_CLAIM)
+check("framing strip keeps only the claim the post already made",
+      merge._strip_social_promo_framing(_GLOW), _GLOW_CLAIM)
 
 # 2026-11-06 audit Issue 4 / owner decision e34a2e86cded: a clean headline
 # with no uppercase at all must be sentence-cased at mint AND on heal,
@@ -511,6 +562,24 @@ check("clean CTI record title untouched",
 check("heal is idempotent (second pass heals nothing)",
       merge.heal_raw_titles(_h_stories, _h_events, stories_dir=_h_dir,
                             cti_dir=os.path.join(_h_dir, "cti")), (0, 0))
+
+# Clean social framing must heal retroactively too — on the story and on the
+# CTI case page that renders its title verbatim.
+_sh_dir = tempfile.mkdtemp()
+_sh_cti = os.path.join(_sh_dir, "cti")
+os.makedirs(_sh_cti, exist_ok=True)
+_sh_stories = {"social": {"id": "social", "title": _GLOW,
+                            "events": [{"event_id": "web:glow"}],
+                            "sources": [], "cves": []}}
+json.dump({"story_id": "social", "title": _GLOW, "references": []},
+          open(os.path.join(_sh_cti, "social.json"), "w"))
+merge.heal_raw_titles(_sh_stories, _s_events, stories_dir=_sh_dir,
+                      cti_dir=_sh_cti)
+check("retroactive heal replaces a clean social title with the outlet title",
+      _sh_stories["social"]["title"], _GLOW_OUTLET)
+check("retroactive heal updates the CTI case title too",
+      json.load(open(os.path.join(_sh_cti, "social.json")))["title"],
+      _GLOW_OUTLET)
 
 # ── CTI record absorption on merge (2026-10-21 audit Rec 2 / owner decision
 # 0c60f8480897). A story merge used to leave TWO CTI records (two case pages)
