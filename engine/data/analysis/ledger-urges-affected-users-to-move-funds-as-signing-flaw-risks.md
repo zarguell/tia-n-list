@@ -1,0 +1,5 @@
+Ledger disclosed a signing flaw in its hardware wallets that can let an attacker derive a user's private key after that key has signed enough transactions. The issue hits Taproot accounts that sent bitcoin using a Ledger Bitcoin app older than version 2.6.0, plus seven other cryptocurrency apps running on the devices, for eight affected apps in total. Ledger has shipped fixes and is telling at-risk users to install the updates and then move their funds.
+
+The flaw is a key-derivation weakness triggered by repeated signing rather than a remote exploit, so exposure depends on how often a given account has signed. Because the affected set is limited to Taproot sending accounts and specific app versions, not every Ledger user is at risk, but anyone who signed repeatedly with a vulnerable app should treat the account as compromised and migrate funds after updating. No CVE identifiers have been published for this issue.
+
+The story drew corroboration from a secondary social post referencing Ledger's own advisory, alongside The Hacker News report, which carries the version threshold and remediation guidance.
