@@ -1,0 +1,1 @@
+The Hacker News reported on December 10, 2026 that Palo Alto Networks warned of active exploitation of CVE-2026-0342, a PAN-OS SAML flaw that can disrupt firewalls and enable unauthorized requests to internal services. The article notes the flaw requires no privileges or user interaction and is rated low complexity. It references the vendor advisory and the CISA KEV addition.
