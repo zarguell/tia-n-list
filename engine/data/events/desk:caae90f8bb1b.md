@@ -1,0 +1,1 @@
+On September 23, 2026 GitLab released versions 19.0.9 and 18.11.12 for Community and Enterprise Edition, backporting fixes for CVE-2026-85706 and CVE-2026-87719. Self-managed administrators on older supported release lines can upgrade to these versions to apply the security fixes. GitLab.com and GitLab Dedicated were already patched.

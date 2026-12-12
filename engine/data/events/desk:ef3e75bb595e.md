@@ -1,0 +1,1 @@
+The proposed rules would ban public sector bodies in the UK from making extortion payments and require all victims to report ransomware incidents. The consultation covered both the payment ban for public bodies and critical infrastructure and broader reporting duties. The Record reported the proposals on the same day as the government announcement.

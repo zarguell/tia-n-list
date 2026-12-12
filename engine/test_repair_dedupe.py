@@ -72,6 +72,51 @@ check("live story's events untouched",
       [r["event_id"] for r in stories["stable"]["events"]], ["live-evt"])
 check("heal is logged", len(log), 2)
 
+# 2026-11-16 audit Issue 5 / decision 92a620349a94: every repair path that
+# empties a story into a redirect shell must drop its pre-merge score. The
+# merge_story path is shared with the score-0 sweep; the strip and cycle paths
+# create shells without going through it.
+def hot(s):
+    s["score"] = 2.7
+    s["score_breakdown"] = {"base": 2.7, "recency": 1.0}
+    s["sources"] = ["x.test"]
+    s["first_seen"] = s["last_seen"] = "2026-11-16T10:00:00Z"
+    return s
+
+
+pair = {
+    "dup-loser": hot(story("dup-loser", ["e1"], title="Acme breach")),
+    "dup-canon": hot(story("dup-canon", ["e1"], title="Acme breach")),
+}
+rd.merge_story(pair, "dup-loser", "dup-canon", [])
+check("merge_story zeroes the loser but not the canonical",
+      ((pair["dup-loser"]["score"], pair["dup-loser"]["score_breakdown"]),
+       (pair["dup-canon"]["score"], pair["dup-canon"]["score_breakdown"])),
+      ((0.0, {}), (2.7, {"base": 2.7, "recency": 1.0})))
+
+dupes = {
+    "holder-a": hot(story("holder-a", ["d1"], title="Exact event topic")),
+    "holder-b": hot(story("holder-b", ["d1"], title="Unrelated headline")),
+}
+rd.strip_double_refs(dupes, {"d1": {"title": "Exact event topic"}}, [])
+check("strip_double_refs zeroes the emptied shell",
+      (dupes["holder-b"]["merged_into"], dupes["holder-b"]["score"],
+       dupes["holder-b"]["score_breakdown"]),
+      ("holder-a", 0.0, {}))
+check("strip_double_refs keeps the live holder's score",
+      dupes["holder-a"]["score"], 2.7)
+
+cycle = {
+    "cycle-a": hot(story("cycle-a", [], merged_into="cycle-b")),
+    "cycle-b": hot(story("cycle-b", [], merged_into="cycle-a")),
+}
+rd.break_cycles(cycle, [])
+check("break_cycles zeroes the new shell but not the live keeper",
+      ((cycle["cycle-a"]["merged_into"], cycle["cycle-a"]["score"],
+        cycle["cycle-a"]["score_breakdown"]),
+       (cycle["cycle-b"].get("merged_into"), cycle["cycle-b"]["score"])),
+      (("cycle-b", 0.0, {}), (None, 2.7)))
+
 print()
 if failures:
     print(f"FAIL: {len(failures)} repair checks failed")

@@ -1,0 +1,5 @@
+NBC News reported that a foreign adversary breached two internal networks at US Cyber Command, with sources telling Reuters and BleepingComputer that the intruders may have used a derivative of ARTEX, an AI-backed penetration testing framework, to accelerate the intrusion. Chinese government-linked hackers are suspected, and the Pentagon has paused software development work in response to a separate supply-chain attack while insisting core mission capabilities remain unaffected.
+
+The breach fits a broader pattern of attacks on US military, intelligence and law enforcement systems in recent months, and the use of an AI-assisted tool echoes the VAPOR PANDA campaign CrowdStrike documented using ARTEX alongside DeepSeek. What data, if any, was accessed remains unclear, and USCYBERCOM has not publicly confirmed scope.
+
+Watch for official confirmation or denial from the Department of Defense, any follow-on reporting on whether classified networks were touched, and whether the ARTEX derivative link holds up under technical analysis. The incident is currently sourced to anonymous officials, so attribution and impact should be treated as provisional.

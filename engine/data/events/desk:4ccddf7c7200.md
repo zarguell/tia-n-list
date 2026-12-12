@@ -1,0 +1,1 @@
+Windows Forum posted coverage on 8 December 2026 citing BleepingComputer's reporting that all eight affected plugins remained closed for download pending review and that ExtendThemes had not issued a statement. The post summarizes the poisoned feed mechanism and the fixed 2.9.5.1 release for Kubio.

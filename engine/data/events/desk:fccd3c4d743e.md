@@ -1,0 +1,1 @@
+The Business Record reported on December 4 that Des Moines-based Principal Financial Group was experiencing a system disruption impacting Principal.com, online customer portals, call centers and other platforms. Principal posted a notice on its website stating it was working to resolve the disruption. The Business Record noted it had reached out to Principal for comment.

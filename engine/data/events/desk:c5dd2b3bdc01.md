@@ -1,0 +1,1 @@
+BleepingComputer reported that attackers modified download links on G.SKILL's official website to point to an external domain serving malware, affecting the company's RGB lighting software downloads. The outlet confirmed the altered links and advised anyone who recently installed the software to scan their systems.

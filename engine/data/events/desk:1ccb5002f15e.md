@@ -1,0 +1,1 @@
+Censys examined the prevalence of ARTEX across the internet and identified 1,465 hosts exposing ARTEX consoles. The research, published November 5, 2026, supports the assessment that the framework is widely deployed beyond firewalled environments. It provides internet-scanning telemetry that complements vendor incident reporting.

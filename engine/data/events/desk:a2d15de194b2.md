@@ -1,0 +1,1 @@
+Ubuntu published USN-9730-1 on December 8, 2026, covering several GNU C Library vulnerabilities across releases 22.04 LTS, 24.04 LTS, 26.04 LTS, and 26.10. The notice ships fixed libc6 builds and states a standard system update applies the changes. It is the distribution advisory The Hacker News coverage points to for Ubuntu-side remediation.

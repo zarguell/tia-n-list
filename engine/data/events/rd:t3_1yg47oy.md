@@ -1,0 +1,3 @@
+French article covering the NHN AI breach which seems to match the breach at Payco (downstream customer) that they've publicly referred to as an attacker exploiting a NVIDIA driver vulnerability. The NVIDIA Sept 30th bulletin had 114 of those...
+
+via reddit r/cybersecurity: Regarding the NHN AI breach in Korea

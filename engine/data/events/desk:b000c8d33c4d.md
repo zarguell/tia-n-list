@@ -1,0 +1,1 @@
+OSV recorded the CVE publication three days before this story's first sighting, carrying the kernel CNA description of the net/smc bitfield race. It lists CVSS 9.8 Critical with a network, low-complexity, no-privilege vector. The entry confirms the flaw was in public vulnerability databases, not just kernel git, before the desk story opened.

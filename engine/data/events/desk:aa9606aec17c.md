@@ -1,0 +1,1 @@
+AARP community manager DarrylL35959 posted that the organization is experiencing technical issues impacting certain features of its website and is working to resolve them quickly. Member comments requested confirmation that personal information was not exposed and asked for more detail on the cause of the disruption.

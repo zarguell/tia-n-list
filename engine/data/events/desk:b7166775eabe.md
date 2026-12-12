@@ -1,0 +1,1 @@
+CyberInsider verified on December 4 that all four Windows software links on G.SKILL's official page for versions 1.00.31, 1.00.35, 1.00.37 and 1.00.38 pointed to gskill.cfd, while a November 23 Wayback Machine snapshot showed them on G.SKILL's own domain. The lookalike installer dropped Twake Desktop and PiCoor.exe and triggered browser launches at login.

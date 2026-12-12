@@ -1,0 +1,37 @@
+title: ColdFusion Runtime Spawning a Windows Shell (CVE-2026-130526)
+id: e95ae6e7-44d8-4142-838b-a377b082b8ac
+status: experimental
+description: >
+    Detects the aftermath of successful exploitation of the unauthenticated
+    ColdFusion XXE-to-RCE flaw CVE-2026-130526 (CVSS 10.0, fixed in ColdFusion 2025
+    update 15 and 2023 update 27): the ColdFusion service process or JRun child
+    spawning cmd.exe or PowerShell. Adobe reported no exploitation at disclosure,
+    but ColdFusion servers are commonly internet-facing, so a web-server process
+    launching an interactive shell is a high-signal compromise indicator regardless
+    of patch state.
+references:
+  - https://www.securityweek.com/enterprise-patch-tuesday-adobe-fortra-ivanti-nvidia-fix-vulnerabilities/
+  - https://cve.day/CVE-2026-130526
+  - https://kyberkit.com/en/articles/adobe-coldfusion-apsb26-192-xxe-cvss-10
+author: Tia N. List
+date: 2026/12/09
+tags:
+  - attack.t1190
+  - attack.t1059
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\coldfusion.exe'
+      - '\jrun.exe'
+  selection_shell:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  condition: selection_parent and selection_shell
+falsepositives:
+  - "Administrative maintenance scripts or installers may legitimately invoke a shell from the ColdFusion runtime; confirm the command line, parent process account and any web-shell file under the ColdFusion web root"
+level: high

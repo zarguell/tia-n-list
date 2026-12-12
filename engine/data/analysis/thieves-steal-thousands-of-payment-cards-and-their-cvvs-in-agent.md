@@ -1,0 +1,5 @@
+Attackers used AI agents to steal hundreds of thousands of Mastercard and Visa card details, including CVVs, in a campaign against payment platforms between November 17 and 25. Victims were concentrated in Europe, with Spain and the UK most affected, plus thousands of cardholders in Australia and Canada.
+
+The attacker directed the autonomous pentesting agent Strix to probe 26 affiliate and payment providers for weaknesses. Researchers at STRU assess with medium confidence that the follow on exploitation used Cairn, an agentic offensive framework similar to ARTEX. The operation was described as inexpensive, which is the point: commodity agents did the probing at scale.
+
+What to watch is disclosure from the affected payment providers and any fraud wave tied to the stolen cards. The pattern of agents scanning dozens of providers in days suggests defenders should expect similar low cost, high volume probing against payment and affiliate infrastructure.

@@ -1,0 +1,5 @@
+MI6 chief Blaise Metreweli warned of potentially catastrophic risks from artificial intelligence in a speech at the Doha Forum. She said the world should prepare for a period of broad, complex cyber disruption ahead, driven by AI accelerating conflict and mistrust alongside its life enhancing potential.
+
+She pointed to rogue actors using AI to develop chemical, biological or autonomous weapons, to attack critical national infrastructure, and to threaten the cryptography that underpins the global economy. The remarks follow warnings this week from AI firms and the US National Security Agency that evolving AI could undermine current digital defenses for banking, government systems and infrastructure.
+
+Metreweli framed conflict, tech and trust as three linked forces and said only collective global effort can limit the risks. She said the UK will use its G20 presidency to push an agreement on what she called AI for Good, and noted MI6 itself is an early adopter of AI. Watch for whether the G20 effort produces concrete commitments or stays rhetorical.

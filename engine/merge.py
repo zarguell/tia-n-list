@@ -695,6 +695,90 @@ def absorb_cti_on_merge(stories, frm, into, *, cti_dir=None,
     return line
 
 
+def absorb_analysis_on_merge(stories, frm, into, *, analysis_dir=None,
+                             archive_dir=None, log=None):
+    """Apply the analysis counterpart of absorb_cti_on_merge on a story merge.
+
+    A CTI record has an absorption path, but the authored analysis at
+    ``analysis/<id>.md`` did not: merging a documented story left the loser's
+    file live in the ``analysis/*.md`` glob (it renders nowhere — shells are
+    redirects — while inflating the coverage count), and the canonical kept
+    whichever write-up it happened to have. The CA v. OpenAI pair needed a
+    human to work out which analysis survived (2026-11-17 audit Rec 6).
+
+    Winner rule, explicit and deterministic:
+      * canonical has a file -> its prose and marker WIN; a loser file is
+        ARCHIVED to ``analysis/.archive/`` (never deleted, and outside every
+        consumer's non-recursive glob).
+      * only the loser has a file -> the file is PROMOTED to the canonical
+        id and the canonical story's ``analysis`` marker is replaced by the
+        loser's (or stamped from the file mtime when no marker exists).
+      * neither has a file -> no-op.
+
+    The loser is a redirect shell after the merge, so its own marker is
+    always cleared. ``stories`` is mutated in place; callers persist it.
+    Returns a log line, or None. Existing orphan files are a separate
+    background backfill (cleanup_ghosts.py), not part of this path.
+    """
+    analysis_dir = analysis_dir or ANALYSIS_DIR
+    archive_dir = archive_dir or os.path.join(analysis_dir, ".archive")
+    if frm == into:
+        return None
+    loser_path = os.path.join(analysis_dir, f"{frm}.md")
+    canon_path = os.path.join(analysis_dir, f"{into}.md")
+    loser_exists, canon_exists = os.path.exists(loser_path), os.path.exists(canon_path)
+    if not (loser_exists or canon_exists):
+        return None
+    stories = stories if isinstance(stories, dict) else {}
+    loser_story = stories.get(frm)
+    canon_story = stories.get(into)
+
+    if canon_exists:
+        if loser_exists:
+            os.makedirs(archive_dir, exist_ok=True)
+            dest = os.path.join(archive_dir, f"{frm}.md")
+            n = 1
+            while os.path.exists(dest):
+                dest = os.path.join(archive_dir, f"{frm}.{n}.md")
+                n += 1
+            os.replace(loser_path, dest)
+        line = (f"analysis {frm} -> {into}: canonical write-up kept"
+                + ("; loser archived to " + os.path.basename(archive_dir) + "/"
+                   if loser_exists else ""))
+    else:
+        # Loser-only: the only authored write-up must survive under the
+        # canonical id, and the canonical marker must describe that file.
+        os.replace(loser_path, canon_path)
+        marker = dict((loser_story or {}).get("analysis") or {})
+        if not marker.get("updated_at"):
+            marker["updated_at"] = datetime.fromtimestamp(
+                os.path.getmtime(canon_path), timezone.utc).isoformat().replace("+00:00", "Z")
+        if canon_story is not None:
+            canon_story["analysis"] = marker
+        line = (f"analysis {frm} promoted to {into}: canonical marker updated "
+                f"({marker['updated_at']})")
+
+    if loser_story is not None:
+        loser_story.pop("analysis", None)
+    if log is not None:
+        log.append(line)
+    print(f"  {line}")
+    return line
+
+
+def clear_shell_score(story):
+    """A merged-away redirect shell owns no events, so its pre-merge score
+    and breakdown must not survive the merge (2026-11-16 audit Issue 5,
+    decision 92a620349a94). Every path that sets ``merged_into`` calls this:
+    repair_dedupe.merge_story (the mechanical/sweep path), its other shell
+    creations, and triage.apply's keep-reassignment/merge paths. A shell
+    renders only a redirect, so an empty breakdown is safe here; live stories
+    are rescored and backfilled by their normal write path.
+    """
+    story["score"] = 0.0
+    story["score_breakdown"] = {}
+
+
 def sweep_score0_merges(stories, events=None, *, stories_dir=None,
                         analysis_dir=None, digest_dir=None,
                         cap=SCORE0_SWEEP_CAP, reddit_posts=None,
@@ -904,9 +988,10 @@ def emit_needs(stories, exclude=None):
     never queues analysis work (its peak never crossed the bar anyway, but
     the explicit filter keeps the freeze contract local and testable).
 
-    Merged-away shells are never queued: merge_story leaves the loser's
-    pre-merge score (and score_breakdown) on the redirect json, so without
-    this filter a duplicate merged minutes earlier still clears
+    Merged-away shells are never queued: even though merge_story now zeroes
+    the loser's score (and score_breakdown) on the redirect json, this filter
+    keeps the contract explicit — without it a duplicate with a stale score
+    still clears
     HOT_THRESHOLD and is handed to the hourly agent as analysis work on a
     story that has ZERO events to ground an analysis in (2026-11-14 audit:
     12 of 13 queued ids were merged redirect shells, burning a full
@@ -1052,6 +1137,36 @@ TITLE_HASHTAG_DEBRIS_RE = re.compile(r"(?<![A-Za-z0-9])#\s*(?=\w)")
 # invisible variation selector.
 TITLE_ZW_RESIDUE = "\ufe0f\u200b\u200c\u200d\u2060\ufeff"
 
+# ── social-commentary headline hygiene (2026-11-14 owner decision
+# 15b8072c02e6, audit Issue 5 / Rec 5). The 10-18/10-19 debris rules keyed on
+# MARKUP (# markers, truncated URLs), so a clean-reading social post still
+# became a published headline: the Glow PixelLeak story was titled with the
+# founding Reddit AMA invitation. Detect the COMMENTARY shape instead, and
+# never prefer it over a real outlet headline. The marker list is explicit and
+# narrow; a legitimate question-form outlet headline is not a promo.
+_SOCIAL_PROMO_MARKERS = (
+    r"\bama\s+about\b",
+    r"\bask\s+me\s+anything\b",
+    r"\bpretty\s+much\s+anything\s+about\b",
+    r"\b(?:what|who)\s+do\s+you\s+(?:think|use|run)\b[^.?!]*\?",
+    r"\b(?:any|anyone|everyone)\s+(?:else\s+)?(?:thoughts|ideas|questions)\b",
+    r"\b(?:do|does)\s+anyone\s+else\b[^.?!]*\?",
+    r"\b(?:we|i)(?:'ve)?\s+just\s+(?:released|launched|shipped|published)\b",
+    r"\bour\s+(?:new\s+)?(?:post|article|write[\s-]?up)\b\s*"
+    r"(?:[:,]|about\b|on\b|explains?\b|details?\b|covers?\b)",
+)
+SOCIAL_PROMO_RE = re.compile("|".join(_SOCIAL_PROMO_MARKERS), re.I)
+# The trailing invitation / first-person promo, including the sentence that
+# introduces it, is the part to discard; the preceding claim stays verbatim.
+SOCIAL_PROMO_TAIL_RE = re.compile(
+    r"[.!?;:]\s*(?:" + "|".join(_SOCIAL_PROMO_MARKERS) + r").*$", re.I)
+SOCIAL_PROMO_LEAD_RE = re.compile(
+    r"^\s*(?:(?:we|i)(?:'ve)?\s+just\s+(?:released|launched|shipped|published)\b"
+    r"\s*[:,;\-–—]?\s*"
+    r"|our\s+(?:new\s+)?(?:post|article|write[\s-]?up)\b\s*"
+    r"(?:[:,;\-–—]|explains?\b|details?\b|covers?\b|about\b|on\b)\s*)",
+    re.I)
+
 
 def strip_title_debris(title):
     """Remove raw toot/aggregator debris from a headline: `#` hashtag MARKERS
@@ -1063,10 +1178,32 @@ def strip_title_debris(title):
     return re.sub(r"\s+", " ", t).strip()
 
 
+def sentence_case_lower_title(title):
+    """Capitalise the first alphabetic character of an all-lowercase headline.
+
+    2026-11-06 audit Issue 4: ingest stored the source headline verbatim, so
+    the OpenSSH lead rendered as an all-lowercase H1 and CTI case title.
+    Rule (owner decision e34a2e86cded): touch ONLY titles with no uppercase
+    letter at all, and change ONLY the first alphabetic character. A title
+    carrying any capital (macOS, miniOrange, iPhone, FreeRDP, a sentence-case
+    headline) is already deliberate and must never be rewritten. Digits and
+    punctuation before the first letter are preserved.
+    """
+    t = title or ""
+    if not re.search(r"[A-Za-z]", t) or any(c.isupper() for c in t):
+        return t
+    m = re.search(r"[^\W\d_]", t)
+    if not m:
+        return t
+    return t[:m.start()] + m.group(0).upper() + t[m.end():]
+
+
 def _display_title(title):
     """A story title fit to publish: emoji/marker-stripped, debris-stripped,
-    no leading/trailing zero-width residue."""
-    return clean_title(strip_title_debris(title)).strip(TITLE_ZW_RESIDUE).strip()
+    no leading/trailing zero-width residue, all-lowercase headlines sentence
+    -cased."""
+    return sentence_case_lower_title(
+        clean_title(strip_title_debris(title)).strip(TITLE_ZW_RESIDUE).strip())
 
 
 def _raw_title(title):
@@ -1075,6 +1212,28 @@ def _raw_title(title):
     t = title or ""
     return bool(TITLE_URL_DEBRIS_RE.search(t)
                 or TITLE_HASHTAG_DEBRIS_RE.search(t))
+
+
+def _social_promo_title(title):
+    """True when a headline is social commentary framing (AMA invitation,
+    ask-me-anything, audience-addressed question, first-person promo), not a
+    publishable headline — 2026-11-14 owner decision 15b8072c02e6."""
+    return bool(SOCIAL_PROMO_RE.search(title or ""))
+
+
+def _strip_social_promo_framing(title):
+    """Drop only the social framing; keep the claim the post already made.
+
+    Used when no clean outlet headline exists, so the fallback never invents
+    a headline or adds a claim. An empty result (an AMA-only post) keeps the
+    original text.
+    """
+    t = (title or "").strip()
+    m = SOCIAL_PROMO_TAIL_RE.search(t)
+    if m:
+        t = t[:m.start()].strip()
+    t = SOCIAL_PROMO_LEAD_RE.sub("", t).strip(" \t-–—:;,")
+    return t or (title or "").strip()
 
 
 def preferred_title(story, events_by_id=None):
@@ -1086,25 +1245,36 @@ def preferred_title(story, events_by_id=None):
     toot/aggregator headline, prefer the newest clean event title, non-social
     routes first (an outlet's clean headline beats a social repost of it); if
     no event has a clean title, strip the raw debris so it never renders.
+    The 2026-11-14 extension (owner decision 15b8072c02e6) additionally treats
+    clean-reading SOCIAL commentary framing as non-preferred: a newest clean
+    non-social event title wins, else the framing is stripped from the current
+    title without inventing a claim.
     """
     if events_by_id is None:
         events_by_id = globals().get("events") or {}
     cur = (story.get("title") or "").strip()
-    if not cur or not _raw_title(cur):
+    if not cur:
         return None
+    social = _social_promo_title(cur)
+    if not _raw_title(cur) and not social:
+        # A clean headline with NO capitals is the 2026-11-06 defect: the
+        # old heal returned None here, so an all-lowercase title survived
+        # forever. Sentence-case it; mixed-case brands stay untouched.
+        t = sentence_case_lower_title(cur)
+        return t if t != cur else None
     cands = [events_by_id[r["event_id"]]
              for r in story.get("events", [])
              if r.get("event_id") in events_by_id
              and (events_by_id[r["event_id"]].get("title") or "").strip()]
+    cands = [e for e in cands
+             if not _raw_title(e["title"]) and not _social_promo_title(e["title"])]
     cands.sort(key=lambda e: e.get("published_at") or "", reverse=True)
     for e in cands:                       # newest non-social clean title
-        if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES) \
-                and not _raw_title(e.get("title")):
+        if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES):
             return _display_title(e["title"])
     for e in cands:                       # then any route's clean title
-        if not _raw_title(e.get("title")):
-            return _display_title(e["title"])
-    t = _display_title(cur)
+        return _display_title(e["title"])
+    t = _display_title(_strip_social_promo_framing(cur) if social else cur)
     return t if t and t != cur else None
 
 
@@ -1121,7 +1291,9 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
     and the healed title is written back to the story json. For a story that
     has a CTI record, a record title that is itself raw debris is healed to
     the story's title: the CTI case page renders the record title verbatim,
-    so leaving it would keep the debris published. Returns
+    so leaving it would keep the debris published. Clean social-commentary
+    framing is healed on both the story and its CTI case title too (the
+    2026-11-14 extension of the same rule). Returns
     (stories_healed, cti_records_healed); pure except for the file writes.
     """
     if events_by_id is None:
@@ -1145,8 +1317,16 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
             r = json.load(open(p))
         except (json.JSONDecodeError, ValueError, OSError):
             continue
-        if _raw_title(r.get("title")):
-            r["title"] = s["title"]
+        # Raw CTI debris still heals to the story title (the older contract);
+        # a social-promo case title heals to it too. An otherwise clean
+        # all-lowercase case title is sentence-cased in place, so the CTI case
+        # page cannot keep an all-lowercase H1.
+        r_title = r.get("title") or ""
+        new_title = (sentence_case_lower_title(s["title"])
+                     if _raw_title(r_title) or _social_promo_title(r_title)
+                     else sentence_case_lower_title(r_title))
+        if new_title != r_title:
+            r["title"] = new_title
             write_json(p, r)
             cti_healed += 1
     return healed, cti_healed

@@ -1,0 +1,3 @@
+Attackers are exploiting a cross-site scripting vulnerability in Outlook Web Access that can allow unauthorized access to email sessions, including reading and sending messages as the victim. CISA added the vulnerability to its Known Exploited Vulnerabilities catalog on December 7. Why it matters: Compromised email accounts can expose private communications, facilitate phishing and undermine account security. Administrators should immediately apply Microsoft's emergency mitigation. Exchange Online is unaffected.
+
+via reddit r/cybersecurity: Critical Microsoft Exchange zero-day actively exploited — no permanent patch available

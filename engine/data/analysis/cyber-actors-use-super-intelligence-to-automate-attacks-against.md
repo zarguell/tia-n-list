@@ -1,0 +1,5 @@
+The FBI warned that hackers are using autonomous AI frameworks to attack government, law enforcement, and critical infrastructure organizations worldwide, with campaigns running since at least October. Named tools include ARTEX, Cairn, PentAGI, HexStrike, and Cyber Strike AI, which automate intrusion steps from reconnaissance to data theft while human operators still direct the attacks. Coverage by The Hacker News relays the FBI advisory, and a separate New York Times report attributes AI-aided intrusions into several US agencies to hackers tied to China.
+
+The significance is that agentic attack frameworks compress the time and skill needed to move from target discovery to data theft, raising the baseline threat against public-sector and critical-infrastructure networks. The FBI's framing keeps humans in the loop as operators, so attribution and response still center on operator tradecraft rather than fully autonomous malware.
+
+Watch for whether CISA or sector agencies issue detection guidance specific to these frameworks, and whether the China-attributed agency intrusions are tied to the same tooling.

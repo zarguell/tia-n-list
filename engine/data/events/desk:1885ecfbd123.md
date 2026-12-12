@@ -1,0 +1,1 @@
+Messageware's Patch Tuesday post, published 9 December 2026 at 07:00 UTC, listed CVE-2026-132575 and CVE-2026-118158 as Critical 9.8 remote code execution flaws fixed by KB5133455. It also identified CVE-2026-132569 as the one flaw Microsoft rates Exploitation More Likely, and reiterated that the update does not close the exploited OWA zero-day CVE-2026-145693.

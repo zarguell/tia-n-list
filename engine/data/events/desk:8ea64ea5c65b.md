@@ -1,0 +1,1 @@
+RuntimeWire reported that Have I Been Pwned added 273.9 million email addresses allegedly linked to DoorDash's 2026 breach, giving people a way to check their email addresses. DoorDash has not confirmed the dataset size or its connection to the incident. The listing does not change the company's earlier disclosure that passwords and payment card details were not exposed.

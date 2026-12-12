@@ -1,0 +1,1 @@
+The Register reports Google and Mozilla are moving away from P-256 amid speculation about AI-driven cryptanalytic discoveries, with a three-month migration window for CAs and site operators. Chrome will show full-page warnings after March 15, 2027 for chains anchored on P-256 CA keys. Both vendors prefer hybrid X25519MLKEM768 or P-384 as interim key exchange.

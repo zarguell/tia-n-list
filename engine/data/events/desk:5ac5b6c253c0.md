@@ -1,0 +1,1 @@
+CyCognito published an emerging threat advisory describing CVE-2026-56164 as a privilege escalation vulnerability in on-premises Microsoft SharePoint Server caused by a missing authentication check on a critical function (CWE-306). An unauthenticated attacker can exploit the flaw over the network without user interaction. The advisory is dated July 15, 2026.

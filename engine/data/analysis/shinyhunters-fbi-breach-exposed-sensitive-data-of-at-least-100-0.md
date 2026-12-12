@@ -1,0 +1,3 @@
+The FBI told Congress that personal information of at least 100,000 people was compromised in a September cyberattack by the ShinyHunters extortion gang, with the total expected to be significantly higher. Attackers breached the FBIJobs.gov recruitment portal and moved laterally into FBI-managed AWS GovCloud infrastructure, claiming to steal 2TB to 3TB of data on current and former employees, applicants and internal records.
+
+Exposed data includes home addresses, sensitive job assignments and information about employees' family members. A House Judiciary Committee letter demands FBI Director Kash Patel testify by year end over this and a second breach. Watch for the testimony and any confirmation of the full affected population.

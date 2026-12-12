@@ -1,0 +1,6 @@
+UNHCR disclosed that an external threat actor exploited a vulnerability in its Integrated Refugee Health Information System (iRHIS), a web platform used to collect, monitor, and analyze refugee health and nutrition data, potentially affecting about 660,000 people across 11 countries: Bangladesh, Burkina Faso, Burundi, Cameroon, the Democratic Republic of the Congo, Ethiopia, Kenya, the Republic of the Congo, Rwanda, South Sudan, and Tanzania. Of those, about 140,000 had sensitive healthcare information exposed, including names, email, employment details, and health and care information.
+
+UNHCR said there was no evidence the data had been published or misused, took iRHIS offline, patched the exploited vulnerability, and continues investigating; the attacker and motive are unknown. The agency stated its priority is protecting affected people, many already in vulnerable circumstances, and set up a website and contact channel for victims to get updates.
+
+What to watch: whether the affected population grows beyond 660,000, whether the data surfaces on leak sites or in targeted scams, and whether the underlying vulnerability (not yet specified) affects other UNHCR or partner systems sharing the platform. Refugee health data is high-value and difficult to rotate, so downstream fraud and targeting risks persist even without confirmed publication.
+EOF

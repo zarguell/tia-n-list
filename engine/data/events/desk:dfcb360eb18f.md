@@ -1,0 +1,1 @@
+Patchstack summarizes the December 9, 2026 Node.js release fixing 17 vulnerabilities in HTTP/2, TLS, and crypto across the supported lines. It notes that 20.x and older end-of-life lines receive no patches and recommends moving to 22.24.0, 24.24.0, or 26.15.0. The article also breaks down the TLS and HTTP/2 flaw groups for defenders.

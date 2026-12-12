@@ -1,0 +1,1 @@
+Microsoft's Security Update Guide lists CVE-2026-56164 as a Microsoft SharePoint Server elevation-of-privilege vulnerability released on July 14, 2026. The flaw is a missing authentication for a critical function issue (CWE-306) in on-premises SharePoint Server. Microsoft released patches covering the affected supported SharePoint Server versions.

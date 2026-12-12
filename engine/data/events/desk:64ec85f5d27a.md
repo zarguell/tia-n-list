@@ -1,0 +1,1 @@
+The GitHub Advisory Database published GHSA-wjwh-649g-6r5q for CVE-2026-138114 on 2 December 2026. It records an improper authentication vulnerability in Devolutions Server 2026.3.15.0 and earlier allowing an unauthenticated attacker to log in as a domain user using an invalid password. The advisory is marked critical and unreviewed.

@@ -1,0 +1,3 @@
+This entry is a Malware-Traffic-Analysis.net traffic capture and write-up series documenting seven days of scans, probes, and other traffic hitting a researcher's web server, with instances published November 25 and December 4, 2026. The available event content is only a link to the article; no CVE, actor, or victim detail is present in the ingested record, so the substance lives on the source site rather than in this store.
+
+Treat it as an observational reference sample rather than a discrete vulnerability or breach. It may be useful for detection engineering and traffic analysis practice, but it carries no confirmed exploitation, no affected product versions, and no defensive action item beyond reviewing the published pcaps and indicators on the source.

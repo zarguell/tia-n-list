@@ -1,0 +1,1 @@
+Hackmeteo reported that Have I Been Pwned added 273.9 million email addresses from a DoorDash breach, including names, phone numbers, and addresses. The data was claimed by the extortion group The Cabal, which published a sample on its leak site. HIBP founder Troy Hunt noted the data pairs emails with internal DoorDash customer IDs.

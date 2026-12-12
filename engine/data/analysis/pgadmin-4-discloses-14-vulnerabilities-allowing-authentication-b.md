@@ -1,0 +1,3 @@
+The pgAdmin Development Team released pgAdmin 4 version 9.20 on December 10, 2026, addressing 14 vulnerabilities tracked as CVE-2026-145782 through CVE-2026-145795. The flaws in the open-source PostgreSQL management tool could allow attackers to bypass authentication, access another user's secrets, or execute operating system commands under certain conditions.
+
+Administrators running pgAdmin 4 should upgrade to 9.20 promptly, since the tool is commonly used to manage production databases and the reported impact spans authentication bypass and credential exposure. Review deployment exposure, particularly any pgAdmin instances reachable beyond trusted networks, and verify that no unauthorized access or secret leakage occurred before patching.

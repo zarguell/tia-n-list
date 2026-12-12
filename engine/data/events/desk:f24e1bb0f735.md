@@ -1,0 +1,1 @@
+Node.js 24.24.0 (LTS), published December 9, 2026, is the security release for the 24.x line carrying the December 2026 fixes, including CVE-2026-143941 and CVE-2026-143948. It ships the HTTP/2 and TLS fixes plus the dependency updates to llhttp, OpenSSL, undici, and zstd. The 24.x line is among those affected by the HTTP/2 session memory and maxSessionMemory bypasses.

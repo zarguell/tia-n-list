@@ -1,0 +1,1 @@
+The Factum summarizes the Formbox finding, noting the unauthenticated Django server-side template injection that let the researcher read files, access embedded production credentials, and reach code execution on Google's Formbox service. Google patched the flaw and awarded a $75,000 bounty.

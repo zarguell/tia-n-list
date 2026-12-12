@@ -1,0 +1,43 @@
+title: ARTEX-Driven Intrusion - LLM Provider API Calls from Windows Script Hosts
+id: 14bda068-4ae3-4d41-be0f-8b6882846ffe
+status: experimental
+description: >
+  Detects Windows script hosts opening outbound connections to the LLM provider APIs
+  that FBI FLASH-20261113-001 and follow-on ARTEX reporting identify as model
+  backends used by the agentic intrusion framework. ARTEX translates natural-language
+  objectives into machine commands and calls these providers from operator-controlled
+  hosts and compromised tenants; a script interpreter reaching them directly is a
+  high-signal hunting lead for automated reconnaissance and post-compromise activity.
+  Derived from published case analysis, not validated against live telemetry.
+references:
+  - https://www.ic3.gov/csa/2026/261113.pdf
+  - https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise
+  - https://research.checkpoint.com/2026/hacking-on-autopilot-inside-artex-cybercrime-campaigns/
+  - https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html
+author: Tia N. List
+date: 2026/12/06
+tags:
+  - attack.t1059
+  - attack.t1071
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection_hosts:
+    DestinationHostname|endswith:
+      - 'api.anthropic.com'
+      - 'api.deepseek.com'
+      - 'open.bigmodel.cn'
+      - 'api.x.ai'
+  selection_processes:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cmd.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+  condition: selection_hosts and selection_processes
+falsepositives:
+  - Developer test harnesses, CI jobs or administrative scripts that call these model APIs directly from a script host; confirm the parent process and command line before escalating
+  - Authorised red-team exercises emulating ARTEX traffic
+level: medium

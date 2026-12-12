@@ -1,0 +1,1 @@
+Same-day press coverage, published about 45 minutes before the story's first-seen timestamp, called the bulletin the largest the author had seen in one batch. It relayed NVIDIA's safe Linux driver versions as 615.71.09, 610.57.04, 595.91.07, and 580.178.04. The piece filtered the long CVE table down to the Linux-affecting entries and urged readers below those versions to update.

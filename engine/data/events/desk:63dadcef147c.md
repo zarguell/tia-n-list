@@ -1,0 +1,1 @@
+Sophos documented PhantomNet (sslwnd64.exe) and EAGERBEE implants used by Cluster Alpha during Operation Crimson Palace against Southeast Asian government networks. The report describes PhantomNet dropping wlbsctrl.dll and TSVIPSrv.dll into System32 for service-based persistence and lateral movement.

@@ -1,0 +1,3 @@
+FreeBSD patched 15 security vulnerabilities across 10 advisories, led by privilege-escalation flaws CVE-2026-127760 and CVE-2026-127759. The update bundle addresses multiple components and represents a broad security refresh for FreeBSD systems.
+
+Administrators running FreeBSD should review the advisory list and apply the relevant updates, prioritizing hosts where local privilege escalation could lead to full system compromise. Watch for any follow-up advisories adding further CVEs to the same patch cycle.

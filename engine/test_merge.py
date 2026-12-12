@@ -28,6 +28,7 @@ import contextlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import merge  # noqa: E402
+from repair_dedupe import merge_story  # noqa: E402  (the path merge.py sweeps use)
 
 failures = []
 
@@ -400,10 +401,10 @@ check("raw founding title replaced by the newest clean event title",
 check("clean (analyst-set) title is never touched",
       merge.preferred_title(dict(_t_story, title="Analyst picked this"),
                             _t_events) is None, True)
-check("no clean candidate -> debris stripped from the current title",
+check("no clean candidate -> debris and social framing stripped from the title",
       merge.preferred_title(
           dict(_t_story, events=[{"event_id": "masto:old"}]), _t_events),
-      ("We've just released FreeRDP 3.32.0 This one is a huge feature and "
+      ("FreeRDP 3.32.0 This one is a huge feature and "
        "CVE release, update highly recommended! Check it out at"))
 _social_newer = dict(_t_events,
                      **{"rss:later": {"id": "rss:later",
@@ -411,6 +412,80 @@ _social_newer = dict(_t_events,
                                       "published_at": "2026-10-18T10:00:00Z"}})
 check("newest clean title wins across routes",
       merge.preferred_title(_t_story, _social_newer), CLEAN)
+
+# 2026-11-14 audit Issue 5 / Rec 5 (owner decision 15b8072c02e6): a clean
+# sentence can still be a social post rather than a headline. The Glow
+# PixelLeak story was titled with the founding Reddit AMA invitation; a new
+# clean outlet event must win, and an AMA-only story must fall back by
+# stripping the invitation, NEVER by inventing a claim.
+print("== social-commentary headline framing (2026-11-14 15b8072c02e6) ==")
+_GLOW = ("Engineers Yoni Gottesman and Noam Kesten from Glow found PixelLeak, "
+         "where AI coding agents pushed private data to public GitHub repos. "
+         "AMA about the research and pretty much anything about agentic security.")
+_GLOW_CLAIM = ("Engineers Yoni Gottesman and Noam Kesten from Glow found "
+               "PixelLeak, where AI coding agents pushed private data to public "
+               "GitHub repos")
+_GLOW_OUTLET = ("Glow researchers find PixelLeak: AI coding agents exposed "
+                "13,000 private images")
+_s_events = {
+    "rd:glow": {"id": "rd:glow", "title": _GLOW,
+                 "published_at": "2026-11-11T14:23:16Z",
+                 "url": "https://www.reddit.com/r/cybersecurity/comments/1xtj0qk"},
+    "web:glow": {"id": "web:glow", "title": _GLOW_OUTLET,
+                  "published_at": "2026-11-12T09:00:00Z",
+                  "url": "https://outlet.example/pixelleak"},
+}
+check("AMA invitation is social framing", merge._social_promo_title(_GLOW), True)
+check("ask-me-anything / pretty-much-anything is social framing",
+      merge._social_promo_title("Ask me anything: pretty much anything about AI"),
+      True)
+check("audience-addressed question is social framing",
+      merge._social_promo_title("We built this scanner. Any thoughts?"), True)
+check("first-person promo is social framing",
+      merge._social_promo_title("Our post explains the new CVE-2026-111380 fix"),
+      True)
+check("legitimate question-form outlet headline is NOT social framing",
+      merge._social_promo_title(
+          "What does the new CISA guidance mean for your incident response plan?"),
+      False)
+check("reader-addressed outlet question is NOT social framing",
+      merge._social_promo_title(
+          "How do you manage critical vulnerabilities when only the equipment "
+          "manufacturer can patch them?"), False)
+check("AMA story heals to the newest clean outlet title",
+      merge.preferred_title(
+          {"id": "glow", "title": _GLOW,
+           "events": [{"event_id": "rd:glow"}, {"event_id": "web:glow"}]},
+          _s_events), _GLOW_OUTLET)
+check("AMA-only story falls back without adding claims",
+      merge.preferred_title(
+          {"id": "glow-only", "title": _GLOW,
+           "events": [{"event_id": "rd:glow"}]}, _s_events), _GLOW_CLAIM)
+check("framing strip keeps only the claim the post already made",
+      merge._strip_social_promo_framing(_GLOW), _GLOW_CLAIM)
+
+# 2026-11-06 audit Issue 4 / owner decision e34a2e86cded: a clean headline
+# with no uppercase at all must be sentence-cased at mint AND on heal,
+# while a title that already carries capitals (brands, sentence case) is
+# NEVER rewritten.
+print("== all-lowercase headline sentence-casing ==")
+_LOW = "openssh on musl linux has been letting people into password-less accounts"
+check("all-lowercase headline is sentence-cased",
+      merge.sentence_case_lower_title(_LOW), _LOW.capitalize())
+check("first ALPHABETIC character after a digit is capitalised",
+      merge.sentence_case_lower_title("41 deceptive download sites"),
+      "41 Deceptive download sites")
+check("brand with capitals is untouched",
+      merge.sentence_case_lower_title("macOS and miniOrange and iPhone fixes"),
+      "macOS and miniOrange and iPhone fixes")
+check("sentence-case headline is untouched",
+      merge.sentence_case_lower_title("OpenSSH flaw patched"),
+      "OpenSSH flaw patched")
+check("display transform applies the rule",
+      merge._display_title(_LOW), _LOW.capitalize())
+check("heal path sentence-cases a clean lowercase title",
+      merge.preferred_title({"id": "low", "title": _LOW, "events": []}, {}),
+      _LOW.capitalize())
 
 # the attach seam applies the rule (the FreeRDP story heals on its next
 # event); the global events map is what _attach_event already uses elsewhere
@@ -451,6 +526,8 @@ _h_stories = {
                       "sources": [], "cves": []},
     "shell": {"id": "shell", "title": "raw # shell debris https:// x.y",
               "events": [], "merged_into": "healed"},
+    "lowercase": {"id": "lowercase", "title": _LOW,
+                  "events": [], "sources": [], "cves": []},
 }
 os.makedirs(os.path.join(_h_dir, "cti"), exist_ok=True)
 json.dump({"story_id": "healed", "title": "raw # debris https:// x.y",
@@ -459,6 +536,9 @@ json.dump({"story_id": "healed", "title": "raw # debris https:// x.y",
 json.dump({"story_id": "already-clean", "title": "Analyst case title",
            "references": []},
           open(os.path.join(_h_dir, "cti", "already-clean.json"), "w"))
+json.dump({"story_id": "lowercase", "title": _LOW,
+           "references": []},
+          open(os.path.join(_h_dir, "cti", "lowercase.json"), "w"))
 _h_n, _h_c = merge.heal_raw_titles(_h_stories, _h_events, stories_dir=_h_dir,
                                    cti_dir=os.path.join(_h_dir, "cti"))
 check("raw live story healed; clean title untouched",
@@ -467,7 +547,12 @@ check("raw live story healed; clean title untouched",
        "Analyst picked this headline"))
 check("merged redirect shell is not healed",
       _h_stories["shell"]["title"], "raw # shell debris https:// x.y")
-check("heal counts stories and cti records", (_h_n, _h_c), (1, 1))
+check("heal counts stories and cti records", (_h_n, _h_c), (2, 2))
+check("lowercase live story sentence-cased",
+      _h_stories["lowercase"]["title"], _LOW.capitalize())
+check("lowercase CTI case title sentence-cased",
+      json.load(open(os.path.join(_h_dir, "cti", "lowercase.json")))["title"],
+      _LOW.capitalize())
 check("raw CTI record title healed to the story title",
       json.load(open(os.path.join(_h_dir, "cti", "healed.json")))["title"],
       "A clean event headline about the FreeRDP release")
@@ -477,6 +562,24 @@ check("clean CTI record title untouched",
 check("heal is idempotent (second pass heals nothing)",
       merge.heal_raw_titles(_h_stories, _h_events, stories_dir=_h_dir,
                             cti_dir=os.path.join(_h_dir, "cti")), (0, 0))
+
+# Clean social framing must heal retroactively too — on the story and on the
+# CTI case page that renders its title verbatim.
+_sh_dir = tempfile.mkdtemp()
+_sh_cti = os.path.join(_sh_dir, "cti")
+os.makedirs(_sh_cti, exist_ok=True)
+_sh_stories = {"social": {"id": "social", "title": _GLOW,
+                            "events": [{"event_id": "web:glow"}],
+                            "sources": [], "cves": []}}
+json.dump({"story_id": "social", "title": _GLOW, "references": []},
+          open(os.path.join(_sh_cti, "social.json"), "w"))
+merge.heal_raw_titles(_sh_stories, _s_events, stories_dir=_sh_dir,
+                      cti_dir=_sh_cti)
+check("retroactive heal replaces a clean social title with the outlet title",
+      _sh_stories["social"]["title"], _GLOW_OUTLET)
+check("retroactive heal updates the CTI case title too",
+      json.load(open(os.path.join(_sh_cti, "social.json")))["title"],
+      _GLOW_OUTLET)
 
 # ── CTI record absorption on merge (2026-10-21 audit Rec 2 / owner decision
 # 0c60f8480897). A story merge used to leave TWO CTI records (two case pages)
@@ -544,6 +647,105 @@ with tempfile.TemporaryDirectory() as td:
           json.dumps([None, True, False]))
     check("no-record pair is a no-op",
           str(merge.absorb_cti_on_merge({}, "x", "y", cti_dir=cd)), "None")
+
+# ── analysis absorption on merge (2026-11-17 audit Rec 6 / owner decision
+# 3155cf42001d). The canonical's prose wins when it exists; the loser's file
+# is archived outside analysis/*.md. When ONLY the loser is documented, its
+# file is promoted to the canonical id and the canonical story's marker is
+# updated, so no write-up is silently lost and no consumer globs the shell.
+print("== analysis absorption on merge ==")
+
+with tempfile.TemporaryDirectory() as td:
+    ad = os.path.join(td, "analysis")
+    os.makedirs(ad)
+    open(os.path.join(ad, "canon.md"), "w").write("canonical write-up")
+    open(os.path.join(ad, "loser.md"), "w").write("loser write-up")
+    canon_marker = {"updated_at": "2026-11-17T09:00:00Z", "score": 7.1}
+    stories = {"canon": {"analysis": dict(canon_marker)},
+               "loser": {"analysis": {"updated_at": "2026-11-17T08:00:00Z",
+                                       "score": 4.2}}}
+    log = []
+    line = merge.absorb_analysis_on_merge(stories, "loser", "canon",
+                                          analysis_dir=ad, log=log)
+    check("both documented: one log line", len(log), 1)
+    check("both documented: log names the archive path",
+          ".archive/" in line, True)
+    check("canonical prose wins",
+          open(os.path.join(ad, "canon.md")).read(), "canonical write-up")
+    check("loser file no longer in analysis/*.md",
+          os.path.exists(os.path.join(ad, "loser.md")), False)
+    check("loser prose archived, not deleted",
+          open(os.path.join(ad, ".archive", "loser.md")).read(), "loser write-up")
+    check("live analysis glob has only the canonical",
+          json.dumps(sorted(f[:-3] for f in os.listdir(ad)
+                            if f.endswith(".md"))), '["canon"]')
+    check("canonical marker unchanged by the loser's write-up",
+          json.dumps(stories["canon"]["analysis"]), json.dumps(canon_marker))
+    check("shell's analysis marker cleared",
+          "analysis" in stories["loser"], False)
+    open(os.path.join(ad, "loser.md"), "w").write("second loser write-up")
+    merge.absorb_analysis_on_merge(
+        {"loser": {"analysis": {}}, "canon": {}},
+        "loser", "canon", analysis_dir=ad,
+        archive_dir=os.path.join(ad, ".archive"))
+    check("second loser archive does not overwrite history",
+          open(os.path.join(ad, ".archive", "loser.md")).read(),
+          "loser write-up")
+    check("archived copy kept under a numbered name",
+          open(os.path.join(ad, ".archive", "loser.1.md")).read(),
+          "second loser write-up")
+
+with tempfile.TemporaryDirectory() as td:
+    ad = os.path.join(td, "analysis")
+    os.makedirs(ad)
+    open(os.path.join(ad, "loser.md"), "w").write("only the loser wrote this")
+    loser_marker = {"updated_at": "2026-11-17T08:00:00Z", "score": 4.2,
+                    "depth_floor_waived": True}
+    stories = {"canon": {}, "loser": {"analysis": dict(loser_marker)}}
+    merge.absorb_analysis_on_merge(stories, "loser", "canon", analysis_dir=ad)
+    check("loser-only: promoted file is live under the canonical id",
+          open(os.path.join(ad, "canon.md")).read(),
+          "only the loser wrote this")
+    check("loser-only: no live file for the shell",
+          os.path.exists(os.path.join(ad, "loser.md")), False)
+    check("loser-only: canonical marker is the loser's marker",
+          json.dumps(stories["canon"].get("analysis")),
+          json.dumps(loser_marker))
+    check("loser-only: shell marker cleared",
+          "analysis" in stories["loser"], False)
+
+with tempfile.TemporaryDirectory() as td:
+    ad = os.path.join(td, "analysis")
+    os.makedirs(ad)
+    check("undocumented pair is a no-op",
+          str(merge.absorb_analysis_on_merge({}, "x", "y", analysis_dir=ad)),
+          "None")
+
+# --- merge losers are cold redirect shells (decision 92a620349a94) -----------
+# A merged shell must not keep the score/breakdown it earned before it was
+# emptied: any consumer that reads score without checking merged_into would
+# see a hot story with zero events.
+canon_story = story("canon-live", "ArcticRAT campaign", n_events=2)
+canon_story["score"] = 6.4
+canon_story["score_breakdown"] = {"recency": 1.0, "severity": 2.0}
+loser_story = story("loser-shell", "ArcticRAT re-report")
+loser_story["events"] = [{"event_id": "loser-e0", "label": "original"}]
+loser_story["score"] = 2.6
+loser_story["score_breakdown"] = {"recency": 0.8, "severity": 1.8}
+merge_log = []
+merge_story({"canon-live": canon_story, "loser-shell": loser_story},
+            "loser-shell", "canon-live", merge_log)
+check("merged shell keeps its redirect and empty events",
+      (loser_story.get("merged_into"), loser_story["events"]), ("canon-live", []))
+check("merged shell score is zero", loser_story["score"], 0.0)
+check("merged shell breakdown is empty",
+      json.dumps(loser_story["score_breakdown"]), "{}")
+check("canonical keeps its own score", canon_story["score"], 6.4)
+check("canonical keeps its own breakdown",
+      json.dumps(canon_story["score_breakdown"]),
+      json.dumps({"recency": 1.0, "severity": 2.0}))
+check("canonical absorbed the loser's event refs",
+      len(canon_story["events"]), 3)
 
 # --- emit_needs retry floor (2026-11-30 owner decision 813337214ed0) --------
 # Option (b): a story the analysis gate already rejected is re-queued with the

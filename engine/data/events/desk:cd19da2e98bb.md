@@ -1,0 +1,1 @@
+SMTPedia reported on 8 December 2026 that KB5133455 brings Exchange Server SE to build 15.02.2562.058 and closes 13 vulnerabilities, four of them critical unauthenticated remote code execution bugs including CVE-2026-132575 (CVSS 9.8, use-after-free) and CVE-2026-118158. The post states that CVE-2026-145693, the exploited OWA zero-day, remains unpatched by this release.

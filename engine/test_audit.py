@@ -10,13 +10,16 @@ auditor catches that failure class same-day:
      advisory codes exonerate same-base collisions; ghosts stay informational.
   2. duplicate_suspects finds real near-dups, excludes actor-only matches
      (one shared token) and distinct-advisory pairs.
-  3. language_scan flags CJK/Cyrillic bleed, ignores accents/emoji.
+  3. language_scan flags CJK/Cyrillic bleed, ignores accents/emoji, and
+     exempts backticked code spans plus a single native-script name that
+     carries an immediate English gloss in parentheses.
   4. triage_telemetry detects WARN drift, silent drift (runs, no decisions),
      and permissive triage; clean 24h passes.
   5. digest_overrides aggregates across digests.
 
 Run: python3 engine/test_audit.py   (exit 0 = pass)
 """
+import ast
 import json
 import os
 import sys
@@ -567,6 +570,42 @@ check("store-wide scan has no non-span bleed left (ARTEX file exempt)",
       [h for h in jc.language_scan(os.path.join(artex_dir, "data"))
        if "unknown-threat-actor-uses-ai-driven-artex" in h], [])
 
+# ── 3c. a single native-script name with an immediate English gloss is legal
+# (2026-12-03 owner decision a4a772588e41): the kimsuky shape
+# "Defense Technology Promotion Institute (국방기술진흥연구소)" is a readable
+# institutional name, not bleed — while unglossed native prose still fails.
+# The exemption is deliberately narrow: the gloss must be a capitalized English
+# NAME phrase (>= 2 words) immediately before the paren, the paren must hold
+# ONE contiguous native-script run of name length, and nothing Latin or
+# sentence-punctuated inside it. The backticked ARTEX case stays exempt (3b).
+tmp_gloss = tempfile.mkdtemp()
+os.makedirs(os.path.join(tmp_gloss, "analysis"))
+os.makedirs(os.path.join(tmp_gloss, "digests"))
+open(os.path.join(tmp_gloss, "analysis", "glossed.md"), "w").write(
+    "The shard is tracked as the output of the Defense Technology Promotion "
+    "Institute (국방기술진흥연구소), a body the report names directly, and the "
+    "loader ran from a scheduled task.")
+open(os.path.join(tmp_gloss, "analysis", "unglossed.md"), "w").write(
+    "The group 악성코드 유포 remains at large after the takedown.")
+open(os.path.join(tmp_gloss, "analysis", "translated-term.md"), "w").write(
+    "The note describes the demand as ransomware (勒索软件要求支付比特币) and "
+    "nothing more.")
+open(os.path.join(tmp_gloss, "analysis", "native-in-parens.md"), "w").write(
+    "The console string (ARTEX-自主渗透测试控制台) appears in page titles.")
+open(os.path.join(tmp_gloss, "digests", "2026-12-03.md"), "w").write(
+    "Digest naming the National Police Agency (警察庁) run of `ARTEX-自主渗透测试控制台`.")
+gloss_hits = jc.language_scan(tmp_gloss)
+check("a glossed native name passes language_scan",
+      [h for h in gloss_hits if h.startswith("analysis/glossed.md")], [])
+check("an unglossed native bleed still fails",
+      any("unglossed.md" in h for h in gloss_hits), True)
+check("parenthesized native prose with a lowercase lead-in still fails",
+      any("translated-term.md" in h for h in gloss_hits), True)
+check("native text mixed with Latin in parens still fails",
+      any("native-in-parens.md" in h for h in gloss_hits), True)
+check("a glossed name next to a backticked IOC passes in a digest",
+      any("2026-12-03.md" in h for h in gloss_hits), False)
+
 # ── 4. triage_telemetry ──────────────────────────────────────────────────────
 tlog = tempfile.mkdtemp()
 tdir = tempfile.mkdtemp()
@@ -892,6 +931,34 @@ finally:
     import shutil as _sh
     _sh.rmtree(tmp4, ignore_errors=True)
     _sh.rmtree(proc4, ignore_errors=True)
+
+# ── hourly_fresh: a future max timestamp is its own FAIL ───────────────────
+# audit.py is a top-level script (it prints the whole audit JSON on import),
+# so load ONLY the pure helper by AST — no subprocess, no live-store reads.
+_AUDIT_SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "audit.py"), encoding="utf-8").read()
+_AUDIT_FN = next(n for n in ast.parse(_AUDIT_SRC).body
+                 if isinstance(n, ast.FunctionDef)
+                 and n.name == "hourly_fresh_status")
+_NS = {"datetime": datetime, "timezone": timezone}
+exec(compile(ast.Module(body=[_AUDIT_FN], type_ignores=[]),
+             "audit.py", "exec"), _NS)
+hourly_fresh_status = _NS["hourly_fresh_status"]
+_AUDIT_NOW = datetime(2026, 11, 17, 13, 40, tzinfo=timezone.utc)
+
+fresh_ok, fresh_detail = hourly_fresh_status("2026-11-18T01:20:00",
+                                              _AUDIT_NOW)
+check("future newest event FAILs hourly_fresh with its own detail",
+      (fresh_ok, "future" in fresh_detail,
+       "2026-11-18T01:20:00" in fresh_detail,
+       "-12h old" in fresh_detail), (False, True, True, False))
+check("genuinely fresh newest event passes hourly_fresh",
+      hourly_fresh_status("2026-11-17T13:10:00", _AUDIT_NOW),
+      (True, "newest event 2026-11-17T13:10:00 (0h old)"))
+check("a fresh store with a naive timestamp passes too",
+      hourly_fresh_status("2026-11-17T13:10:00+00:00", _AUDIT_NOW)[0], True)
+check("absent events still fail with the no-events detail",
+      hourly_fresh_status("", _AUDIT_NOW), (False, "no events on disk"))
 
 print()
 if failures:

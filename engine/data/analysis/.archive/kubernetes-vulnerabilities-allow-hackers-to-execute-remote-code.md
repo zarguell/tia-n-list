@@ -1,0 +1,5 @@
+The Kubernetes Security Response Committee disclosed two high-severity vulnerabilities in Kubernetes control plane components. One lets an authenticated attacker execute code in the API server, while the other allows theft of a privileged service account token. The flaws sit in separate components and do not need to be chained. Neither permits unauthenticated access, so exploitation requires the attacker to already hold valid credentials or API access.
+
+Italy's national cyber agency ACN flagged the same fixes, confirming security updates for two high-severity Kubernetes flaws. That independent government notice corroborates the disclosure beyond the initial trade-press report. No CVE identifiers, affected versions, or exploitation claims appear in the reporting so far.
+
+Cluster operators should treat both as patch-priority for authenticated-attacker scenarios, especially where service account tokens carry broad RBAC rights. Watch for CVE assignments and fixed release numbers, which have not yet surfaced in coverage, and for any sign of in-the-wild use.

@@ -1,0 +1,1 @@
+CTV News, carrying AFP reporting, said Nestle was investigating a potential cyberattack after Emperador claimed on December 6 to have stolen about 360,000 files worth 51 GB and threatened to publish them. The company told AFP it had engaged third-party cybersecurity experts, had not identified any impact on operations, and that the investigation was ongoing.

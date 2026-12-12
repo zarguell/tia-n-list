@@ -1,0 +1,32 @@
+title: Web Shell Files in Oracle PeopleSoft PSEMHUB WAR Directory
+id: 139f19c3-3b1c-4503-9d49-5e455c9cd8ea
+status: experimental
+description: >
+  Detects creation of x.jsp or u.jsp inside the PSEMHUB.war directory on Oracle
+  PeopleSoft systems, the web shells identified in analysis of the ShinyHunters
+  intrusion behind the FBIJobs.gov breach. The intrusion was linked to
+  exploitation of the CVE-2026-35273 PSEMHUB WAF bypass; legitimate PeopleSoft
+  deployment or maintenance should not create these files in that directory.
+references:
+  - https://www.securityweek.com/hack-of-fbi-jobs-portal-compromised-personal-information-on-at-least-100000-people-lawmaker-says/
+  - https://thehackernews.com/2026/10/fbi-removes-accenture-contractor-after.html
+author: Tia N. List
+date: 2026/12/11
+tags:
+  - attack.t1190
+  - attack.t1100
+  - attack.t1219
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_path:
+    TargetFilename|contains: '\PSEMHUB.war\'
+  selection_name:
+    TargetFilename|endswith:
+      - '\x.jsp'
+      - '\u.jsp'
+  condition: selection_path and selection_name
+falsepositives:
+  - Planned deployment of a custom JSP into the PSEMHUB application; verify the change record and inspect file contents before escalating.
+level: high

@@ -1,0 +1,3 @@
+Attackers compromised downloads distributed through SoftwareOK's official channels. Tampered installers for Q-Dir and DesktopOK reportedly delivered a Python-based remote access trojan and another backdoor. Downloading software from its official website reduces risk but does not eliminate supply-chain attacks. Malware running on a user's device can undermine anonymity and compromise sensitive information. OPSEC advice: Verify cryptographic signatures using independently trusted signing keys whenever possible.
+
+via reddit r/cybersecurity: Official software downloads compromised to distribute malware

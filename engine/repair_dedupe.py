@@ -30,7 +30,8 @@ from build_registry import domain_of
 from score import SB_DEFAULTS as _SB_DEFAULTS, backfill_score_breakdown
 from merge import (GENERIC, DATE_STOP, _norm_tokens, _series_codes,
                    title_jaccard as jac, distinct_series_codes,
-                   distinct_advisory_ids, title_discriminators)
+                   distinct_advisory_ids, title_discriminators,
+                   clear_shell_score)
 from store import load_events, write_json
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
@@ -78,6 +79,10 @@ def merge_story(stories, frm, into, log):
     stories[frm]["merged_into"] = into
     stories[frm]["events"] = []
     stories[frm]["n_sources"] = 0
+    # The loser is now a redirect shell with no events of its own; the shared
+    # helper drops its pre-merge score/breakdown. The canonical's own score
+    # and breakdown are untouched.
+    clear_shell_score(stories[frm])
     log.append(f"merge {frm} -> {into}")
 
 
@@ -103,6 +108,7 @@ def strip_double_refs(stories, events, log):
                 changed = True
                 if not stories[sid]["events"] and not stories[sid].get("merged_into"):
                     stories[sid]["merged_into"] = keeper
+                    clear_shell_score(stories[sid])
                     log.append(f"shell {sid} -> {keeper}")
         if not changed:
             break
@@ -136,6 +142,7 @@ def break_cycles(stories, log):
         members = sorted(set(cyc), key=lambda x: (len(stories[x].get("events", [])), x))
         shell, keep = members[0], members[1]
         stories[shell]["merged_into"] = keep
+        clear_shell_score(stories[shell])
         stories[keep]["merged_into"] = None   # keep becomes the live canonical
         visited.update(members)
         log.append(f"cycle broken: {shell} -> {keep} (live)")
@@ -231,6 +238,7 @@ def main():
                 moved_n += 1
         s["events"] = []
         s["n_sources"] = 0
+        clear_shell_score(s)
         log.append(f"shell {s['id']} -> {tgt} (recovered {moved_n} event refs)")
 
     # 1. same-slug-base duplicate groups

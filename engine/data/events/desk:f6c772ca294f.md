@@ -1,0 +1,1 @@
+Help Net Security reported on November 24, 2026 that the Azure APIM vulnerability affected APIM Classic tiers and had been used for credential theft. It noted Microsoft had fixed the flaw and closed the access path the next day, while warning that credentials potentially accessed before the fix remained exposed. The piece framed secret rotation as the required follow-up action.

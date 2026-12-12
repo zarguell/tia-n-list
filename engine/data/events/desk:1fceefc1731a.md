@@ -1,0 +1,1 @@
+OpenEMR 8.5.0, dated October 26, 2026 in the project changelog and released October 27 on GitHub, bundles security fixes including a critical chained privilege escalation tracked under GHSA-vr7f-7c3w-49g7. The release raises minimum supported versions to PHP 8.3 and MariaDB 10.11 or MySQL 8.4. VulnCheck later identified 8.5.0 as the version closing all eight exploited flaws.

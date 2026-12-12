@@ -1,0 +1,5 @@
+Wordfence exposed a supply-chain compromise in ExtendThemes' feed infrastructure affecting Kubio AI Page Builder and related plugins: Colibri Page Builder, Mesmerize Companion, One Page Express Companion, and Materialis Companion. Poisoned feeds were used to create hidden WordPress administrator accounts on sites using the affected plugins.
+
+The risk is persistent site compromise: a hidden admin account gives an attacker durable control of a WordPress site, enabling content injection, malware hosting, or further lateral movement. Because the compromise arrived through the plugin's own feed mechanism, sites that auto-update or trust the vendor feed are most exposed, and the hidden accounts may survive plugin updates if not explicitly removed.
+
+Site owners should audit administrator accounts for unexpected users, remove any unauthorized admins, update the affected plugins to clean versions, and review recent plugin and feed activity. Watch for Wordfence's indicators of compromise and any further ExtendThemes advisories describing the full affected version range.

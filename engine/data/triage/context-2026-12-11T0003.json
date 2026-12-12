@@ -1,0 +1,824 @@
+{
+ "date": "2026-12-11",
+ "decisions_path": "engine/data/triage/decisions-2026-12-11T0003.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:aa4b4e2e912e7d7c",
+   "title": "Cyber Command, other Defense Department systems targeted by foreign hackers, people familiar say",
+   "source": "malware.news",
+   "published_at": "2026-12-10T23:20:58Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "U.S. Cyber Command was targeted by foreign hackers who may have used an offshoot of a widely documented AI-backed hacking tool to assist in the efforts, according to two people familiar with the matter. Chinese governmen"
+  },
+  {
+   "id": "rss:42284045e485c6e8",
+   "title": "Exposed ransomware server reveals 238 compromised FortiGate firewalls",
+   "source": "bleepingcomputer.com",
+   "published_at": "2026-12-10T23:15:51Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "An exposed ransomware staging server has revealed a threat actor's compromise of 238 Fortinet FortiGate firewalls across 27 countries as part of a campaign to steal credentials and breach corporate networks in ransomware"
+  },
+  {
+   "id": "rd:t3_1yhw4hd",
+   "title": "NemesIIS attackers are already pivoting into AWS and Azure within 15 minutes of exploitation",
+   "source": "wiz.io",
+   "published_at": "2026-12-10T23:00:38Z",
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Wiz published some interesting findings on CVE-2026-142748. They identified dozens of exploitation clusters, including attackers stealing cloud credentials, targeting ASP.NET machine keys and deploying malware.  via redd"
+  },
+  {
+   "id": "rss:9fa1cf9d4f5ff210",
+   "title": "Cyber experts, Democrats accuse feds of being asleep at the wheel on AI hacks",
+   "source": "cyberscoop.com",
+   "published_at": "2026-12-10T22:56:15Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The 119th Congress began with lawmakers grappling with the Trump administration\u2019s decision to dismantle the AI safety regime created by President Joe Biden and to fire thousands of cybersecurity employees across the fede"
+  },
+  {
+   "id": "rd:t3_1yhvoe0",
+   "title": "A server was asked to repeat a 4 letter word. It sent back 64 KB of its memory. (Heartbleed, 2014)",
+   "source": "youtube.com",
+   "published_at": "2026-12-10T22:39:27Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "[removed]  via reddit r/cybersecurity: A server was asked to repeat a 4 letter word. It sent back 64 KB of its memory. (Heartbleed, 2014) "
+  },
+  {
+   "id": "rd:t3_1yhvntj",
+   "title": "Microsoft releases second critical vulnerability - this one specifically in IIS",
+   "source": "msrc.microsoft.com",
+   "published_at": "2026-12-10T22:38:42Z",
+   "cves": [
+    "CVE-2026-105519"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Microsoft disclosed that - on top of NemesIIS - there's a vulnerability in IIS 10 (the only currently supported version) which allows a similar authentication pipeline bypass. This one has also been exploited in the wild"
+  },
+  {
+   "id": "rd:t3_1yhv8o7",
+   "title": "God Mode at the Border: Compromising Global Passport, Visa, and Immigration Systems",
+   "source": "eaton-works.com",
+   "published_at": "2026-12-10T22:19:16Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "[removed]  via reddit r/cybersecurity: God Mode at the Border: Compromising Global Passport, Visa, and Immigration Systems "
+  },
+  {
+   "id": "masto:117764049286548213",
+   "title": "Hackers misbruiken kritiek Microsoft-lek NemesIIS bij ruim 2.700 organisaties https:// desnips.nl/6df046e-microsoft-b eveiligingslek/ # Neme",
+   "source": "desnips.nl",
+   "published_at": "2026-12-10T21:06:27.214Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Hackers misbruiken kritiek Microsoft-lek NemesIIS bij ruim 2.700 organisaties https:// desnips.nl/6df046e-microsoft-b eveiligingslek/ # Neme  via Mastodon https://desnips.nl/6df046e-microsoft-beveiligingslek/ "
+  },
+  {
+   "id": "masto:117764046670951823",
+   "title": "# Nato # cybersecurity https://www. aol.com/articles/nato-cyber-ch ief-urges-going-133050000.html",
+   "source": "www.aol.com",
+   "published_at": "2026-12-10T21:05:46.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "# Nato # cybersecurity https://www. aol.com/articles/nato-cyber-ch ief-urges-going-133050000.html  via Mastodon https://www.aol.com/articles/nato-cyber-chief-urges-going-133050000.html "
+  },
+  {
+   "id": "masto:117764030977092576",
+   "title": "Standard Chartered CEO warns of threat that could hit banking customers # AI is aiding attackers as banks face an escalating # CyberSecurity",
+   "source": "www.thestreet.com",
+   "published_at": "2026-12-10T21:01:45.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Standard Chartered CEO warns of threat that could hit banking customers # AI is aiding attackers as banks face an escalating # CyberSecurity  via Mastodon https://www.thestreet.com/investing/stocks/standard-chartered-ceo"
+  },
+  {
+   "id": "masto:117764030786586516",
+   "title": "Microsoft: rilevato sfruttamento in rete della CVE-2026-105519 Rilevato lo sfruttamento attivo in rete della vulnerabilit\u00e0 CVE-2026-105519 r",
+   "source": "www.acn.gov.it",
+   "published_at": "2026-12-10T21:01:44.176Z",
+   "cves": [
+    "CVE-2026-105519"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Microsoft: rilevato sfruttamento in rete della CVE-2026-105519 Rilevato lo sfruttamento attivo in rete della vulnerabilit\u00e0 CVE-2026-105519 r  via Mastodon https://www.acn.gov.it/portale/w/microsoft-rilevato-sfruttamento-"
+  },
+  {
+   "id": "masto:117764028506891316",
+   "title": "\u26a0\ufe0f Actively exploited: CVE-2026-147577 (CVSS 9.8) Fortinet FortiAnalyzer and FortiManager \u2013 Fortinet FortiAnalyzer and FortiManager Improper",
+   "source": "habsmarthome.de",
+   "published_at": "2026-12-10T21:01:10.151Z",
+   "cves": [
+    "CVE-2026-147577"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\u26a0\ufe0f Actively exploited: CVE-2026-147577 (CVSS 9.8) Fortinet FortiAnalyzer and FortiManager \u2013 Fortinet FortiAnalyzer and FortiManager Improper  via Mastodon https://habsmarthome.de/cve/CVE-2026-147577?lang=en "
+  },
+  {
+   "id": "masto:117764028450175205",
+   "title": "\u26a0\ufe0f Actively exploited: CVE-2026-136858 (CVSS 9.1) JetBrains TeamCity \u2013 JetBrains TeamCity Authorization Bypass Through User-Controlled Key V",
+   "source": "habsmarthome.de",
+   "published_at": "2026-12-10T21:01:09.285Z",
+   "cves": [
+    "CVE-2026-136858"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\u26a0\ufe0f Actively exploited: CVE-2026-136858 (CVSS 9.1) JetBrains TeamCity \u2013 JetBrains TeamCity Authorization Bypass Through User-Controlled Key V  via Mastodon https://habsmarthome.de/cve/CVE-2026-136858?lang=en "
+  },
+  {
+   "id": "masto:117764028388908815",
+   "title": "\u26a0\ufe0f Actively exploited: CVE-2026-0342 (CVSS 8.3) Palo Alto Networks PAN-OS \u2013 Palo Alto PAN-OS Improper Verification of Cryptographic Signatur",
+   "source": "habsmarthome.de",
+   "published_at": "2026-12-10T21:01:08.350Z",
+   "cves": [
+    "CVE-2026-0342"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\u26a0\ufe0f Actively exploited: CVE-2026-0342 (CVSS 8.3) Palo Alto Networks PAN-OS \u2013 Palo Alto PAN-OS Improper Verification of Cryptographic Signatur  via Mastodon https://habsmarthome.de/cve/CVE-2026-0342?lang=en "
+  },
+  {
+   "id": "masto:117764024705225106",
+   "title": "\ud83d\udce2 Secteur financier 2026 : ransomware +51 %, zero-days Citrix NetScaler, deepfakes, malware mobile et PhaaS Il analyse les principales menac",
+   "source": "cyberveille.ch",
+   "published_at": "2026-12-10T21:00:06.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udce2 Secteur financier 2026 : ransomware +51 %, zero-days Citrix NetScaler, deepfakes, malware mobile et PhaaS Il analyse les principales menac  via Mastodon https://cyberveille.ch/posts/2026-12-10-secteur-financier-2026-ra"
+  },
+  {
+   "id": "masto:117763988469580759",
+   "title": "Don\u2019t Blame the Auditor: Why the Vulnerability Flood Is Forty Years of Willful Technical Debt https:// spaf.cerias.purdue.edu/pers/Sp afford",
+   "source": "spaf.cerias.purdue.edu",
+   "published_at": "2026-12-10T20:50:57.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Don\u2019t Blame the Auditor: Why the Vulnerability Flood Is Forty Years of Willful Technical Debt https:// spaf.cerias.purdue.edu/pers/Sp afford  via Mastodon https://spaf.cerias.purdue.edu/pers/Spafford-DontBlameTheAuditor-"
+  },
+  {
+   "id": "masto:117763988043461124",
+   "title": "Woolworths has shut down online shopping and Everyday Rewards services in Australia and New Zealand, along with Big W and Milkrun, after fin",
+   "source": "www.woolworthsgroup.com.au",
+   "published_at": "2026-12-10T20:50:52.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Woolworths has shut down online shopping and Everyday Rewards services in Australia and New Zealand, along with Big W and Milkrun, after fin  via Mastodon https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-relea"
+  },
+  {
+   "id": "masto:117763998265505654",
+   "title": "The Pentagon Has Been Hacked https:// futurism.com/future-society/pe ntagon-cyber-command-hacked",
+   "source": "futurism.com",
+   "published_at": "2026-12-10T18:41:00.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The Pentagon Has Been Hacked https:// futurism.com/future-society/pe ntagon-cyber-command-hacked  via Mastodon https://futurism.com/future-society/pentagon-cyber-command-hacked "
+  },
+  {
+   "id": "masto:117761274648210504",
+   "title": "Unused accounts, software and demo capabilities give an attacker more to work with while doing nothing for the service. NCSC's architecture ",
+   "source": "www.ncsc.gov.uk",
+   "published_at": "2026-12-10T09:20:49.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Unused accounts, software and demo capabilities give an attacker more to work with while doing nothing for the service. NCSC's architecture   via Mastodon https://www.ncsc.gov.uk/collection/10-steps/architecture-and-conf"
+  },
+  {
+   "id": "masto:117761262875855268",
+   "title": "@ frogglin Here is a list of data breaches this year alone. It is well past time for serious legislative reform to bolster privacy rights, e",
+   "source": "ironsights.com.au",
+   "published_at": "2026-12-10T09:17:48.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "@ frogglin Here is a list of data breaches this year alone. It is well past time for serious legislative reform to bolster privacy rights, e  via Mastodon https://ironsights.com.au/australian-data-breach-tracker/2026 "
+  },
+  {
+   "id": "masto:117761484917192248",
+   "title": "The European Commission has named inverters as one of two supply chains needing faster action under its new DiversifyEU package, citing depe",
+   "source": "www.pv-magazine.com",
+   "published_at": "2026-12-10T09:17:00.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The European Commission has named inverters as one of two supply chains needing faster action under its new DiversifyEU package, citing depe  via Mastodon https://www.pv-magazine.com/2026/12/10/eu-targets-solar-inverters"
+  },
+  {
+   "id": "masto:117761199575100808",
+   "title": "\ud83e\udd16 Vigie v0.1.0, first public release: automatic screen-change capture. Pick a screen area, it saves a PNG only when the content really chang",
+   "source": "github.com",
+   "published_at": "2026-12-10T09:01:43.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83e\udd16 Vigie v0.1.0, first public release: automatic screen-change capture. Pick a screen area, it saves a PNG only when the content really chang  via Mastodon https://github.com/madpowah/vigie/releases/tag/v0.1.0 "
+  },
+  {
+   "id": "masto:117761198212929799",
+   "title": "AGCO Reports Manufacturing Disruptions Following Cyberattack on Precision Farming Systems AGCO Corporation reported a cyberattack on Novembe",
+   "source": "beyondmachines.net",
+   "published_at": "2026-12-10T09:01:22.000Z",
+   "cves": [],
+   "low_trust": true,
+   "attribution_urls": [],
+   "snippet": "AGCO Reports Manufacturing Disruptions Following Cyberattack on Precision Farming Systems AGCO Corporation reported a cyberattack on Novembe  via Mastodon https://beyondmachines.net/event_details/agco-reports-manufacturi"
+  },
+  {
+   "id": "masto:117761197744193773",
+   "title": "TeamCity On-Premises CVE-2026-136858: an unauthenticated attacker can take a build agent's place and read its secrets. JetBrains disclosed i",
+   "source": "diesec.com",
+   "published_at": "2026-12-10T09:01:12.000Z",
+   "cves": [
+    "CVE-2026-136858"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "TeamCity On-Premises CVE-2026-136858: an unauthenticated attacker can take a build agent's place and read its secrets. JetBrains disclosed i  via Mastodon https://diesec.com/2026/12/teamcity-build-agent-vulnerability-cve"
+  },
+  {
+   "id": "masto:117761193565411276",
+   "title": "Cisco Secure Email: CVE-2026-131530 added to the KEV catalog (Cisco published fixes)",
+   "source": "cyber.gc.ca",
+   "published_at": "2026-12-10T09:00:07.000Z",
+   "cves": [
+    "CVE-2026-131530"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udce2 [VULN] Cisco Secure Email: CVE-2026-131530 added to the KEV catalog. Cisco published fixes for Secure Email. CISA added it to the catalog.  via Mastodon https://cyber.gc.ca/fr/alertes-avis/bulletin-securite-cisco-av26-"
+  },
+  {
+   "id": "masto:117761193100979797",
+   "title": "\ud83d\udd01 via @ hxzone Vielen Dank an unseren Silber-Sponsor PR-Link (Peter Rauter GmbH)! \ud83d\ude4f Glasfaser-Internet, Telefonie und IT-Services aus einer ",
+   "source": "tix.hxz.one",
+   "published_at": "2026-12-10T09:00:02.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udd01 via @ hxzone Vielen Dank an unseren Silber-Sponsor PR-Link (Peter Rauter GmbH)! \ud83d\ude4f Glasfaser-Internet, Telefonie und IT-Services aus einer   via Mastodon https://tix.hxz.one/iwd/hxzone03/ "
+  },
+  {
+   "id": "masto:117761189669731167",
+   "title": "\ud83d\uddb2\ufe0f # Cybersecurity # Ciberseguridad # Ciberseguranca # Security # Seguridad # Seguranca # News # Noticia # Noticias # Tecnologia # Technolog",
+   "source": "www.darkreading.com",
+   "published_at": "2026-12-10T08:59:12.942Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\uddb2\ufe0f # Cybersecurity # Ciberseguridad # Ciberseguranca # Security # Seguridad # Seguranca # News # Noticia # Noticias # Tecnologia # Technolog  via Mastodon https://www.darkreading.com/vulnerabilities-threats/cisa-adds-cri"
+  },
+  {
+   "id": "rd:t3_1yhe60a",
+   "title": "The Lattice Held. The Bytes Didn't.",
+   "source": "dev.to",
+   "published_at": "2026-12-10T08:52:03Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "[removed]  via reddit r/netsec: The Lattice Held. The Bytes Didn't. "
+  },
+  {
+   "id": "masto:117761154035758369",
+   "title": "Texas and Maryland confirmed cyber incidents as unemployment websites went offline. The disruptions highlight availability risks for essenti",
+   "source": "cyberworldops.eu",
+   "published_at": "2026-12-10T08:50:08.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Texas and Maryland confirmed cyber incidents as unemployment websites went offline. The disruptions highlight availability risks for essenti  via Mastodon https://cyberworldops.eu/en/cyber-incidents-interrupt-texas-and-m"
+  },
+  {
+   "id": "masto:117761153552250335",
+   "title": "CVE-2026-142748: A code injection vulnerability in Microsoft .NET Framework is being actively exploited. Defensive AI agents from CYBERTOP h",
+   "source": "cybertop.ai",
+   "published_at": "2026-12-10T08:50:01.810Z",
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "CVE-2026-142748: A code injection vulnerability in Microsoft .NET Framework is being actively exploited. Defensive AI agents from CYBERTOP h  via Mastodon https://cybertop.ai/t/cve-2026-142748-microsoft-net-framework-cod"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "cyber-command-other-defense-department-systems-targeted-by-forei",
+   "title": "Cyber Command, other Defense Department systems targeted by foreign hackers, people familiar say",
+   "n_events": 1,
+   "last_seen": "2026-12-10T23:20:58Z",
+   "first_event_title": "Cyber Command, other Defense Department systems targeted by foreign hackers, people familiar say"
+  },
+  {
+   "id": "exposed-ransomware-server-reveals-238-compromised-fortigate-fire",
+   "title": "Exposed ransomware server reveals 238 compromised FortiGate firewalls",
+   "n_events": 1,
+   "last_seen": "2026-12-10T23:15:51Z",
+   "first_event_title": "Exposed ransomware server reveals 238 compromised FortiGate firewalls"
+  },
+  {
+   "id": "microsoft-out-of-band-iis-update-fixes-exploited-cve-2026-105519",
+   "title": "Microsoft out-of-band IIS update fixes exploited CVE-2026-105519",
+   "n_events": 12,
+   "last_seen": "2026-12-10T23:00:38Z",
+   "first_event_title": "Added to CISA's Known Exploited Vulnerabilities catalog: CVE-2026-105519 Microsoft Windows Internet Information Services (IIS) contains an i"
+  },
+  {
+   "id": "cyber-experts-democrats-accuse-feds-of-being-asleep-at-the-wheel",
+   "title": "Cyber experts, Democrats accuse feds of being asleep at the wheel on AI hacks",
+   "n_events": 1,
+   "last_seen": "2026-12-10T22:56:15Z",
+   "first_event_title": "Cyber experts, Democrats accuse feds of being asleep at the wheel on AI hacks"
+  },
+  {
+   "id": "nemesiis-the-first-real-and-impactful-ai-assisted-security-vulne",
+   "title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability",
+   "n_events": 122,
+   "last_seen": "2026-12-10T22:40:41Z",
+   "first_event_title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability"
+  },
+  {
+   "id": "a-server-was-asked-to-repeat-a-4-letter-word-it-sent-back-64-kb",
+   "title": "A server was asked to repeat a 4 letter word. It sent back 64 KB of its memory. (Heartbleed, 2014)",
+   "n_events": 1,
+   "last_seen": "2026-12-10T22:39:27Z",
+   "first_event_title": "A server was asked to repeat a 4 letter word. It sent back 64 KB of its memory. (Heartbleed, 2014)"
+  },
+  {
+   "id": "acronis-s-cpanel-backup-plugin-is-being-actively-exploited-for-s",
+   "title": "Acronis cPanel backup plugin actively exploited for root escalation",
+   "n_events": 41,
+   "last_seen": "2026-12-10T22:38:43.721Z",
+   "first_event_title": "Acronis's cPanel backup plugin is being actively exploited for silent root escalation - patch now. 9 detections, 15 IOCs. Full analysis + IO"
+  },
+  {
+   "id": "microsoft-releases-emergency-windows-updates-to-fix-rds-failures",
+   "title": "Microsoft releases emergency Windows updates to fix RDS failures",
+   "n_events": 9,
+   "last_seen": "2026-12-10T22:38:42Z",
+   "first_event_title": "Microsoft releases emergency Windows updates to fix RDS failures"
+  },
+  {
+   "id": "palo-alto-networks-pan-os-vulnerabilities-allow-remote-code-exec",
+   "title": "Palo Alto Networks PAN-OS Vulnerabilities Allow Remote Code Execution and Firewall Disruption",
+   "n_events": 17,
+   "last_seen": "2026-12-10T22:37:40Z",
+   "first_event_title": "Palo Alto Networks PAN-OS Vulnerabilities Allow Remote Code Execution and Firewall Disruption"
+  },
+  {
+   "id": "nestl-faces-80-million-ransom-demand-as-hackers-threaten-to-leak",
+   "title": "Nestl\u00e9 Faces $80 Million Ransom Demand as Hackers Threaten to Leak 360,000 Files",
+   "n_events": 33,
+   "last_seen": "2026-12-10T22:26:30.000Z",
+   "first_event_title": "Nestl\u00e9 Faces $80 Million Ransom Demand as Hackers Threaten to Leak 360,000 Files"
+  },
+  {
+   "id": "god-mode-at-the-border-compromising-global-passport-visa-and-imm",
+   "title": "God Mode at the Border: Compromising Global Passport, Visa, and Immigration Systems",
+   "n_events": 1,
+   "last_seen": "2026-12-10T22:19:16Z",
+   "first_event_title": "God Mode at the Border: Compromising Global Passport, Visa, and Immigration Systems"
+  },
+  {
+   "id": "gitlab-pushes-a-prompt-injection-to-every-instance",
+   "title": "GitLab Pushes a Prompt Injection to Every Instance",
+   "n_events": 3,
+   "last_seen": "2026-12-10T22:15:50.811Z",
+   "first_event_title": "GitLab Pushes a Prompt Injection to Every Instance"
+  },
+  {
+   "id": "cisco-secure-email-gateway-zero-day-cve-2026-131530-exploited-in",
+   "title": "Cisco Secure Email Gateway zero-day CVE-2026-131530 exploited in the wild",
+   "n_events": 64,
+   "last_seen": "2026-12-10T22:14:45.000Z",
+   "first_event_title": "Cisco exploited zero-day: CVE-2026-131530 (6.5 medium) Cisco Secure Email Gateway Code Injection Vulnerability Note: Cisco has assigned this"
+  },
+  {
+   "id": "breaking-hdcp-2-x-part-1-keys-in-the-firmware",
+   "title": "Breaking HDCP 2.x \u2013 Part 1: Keys in the Firmware",
+   "n_events": 1,
+   "last_seen": "2026-12-10T22:11:16Z",
+   "first_event_title": "Breaking HDCP 2.x \u2013 Part 1: Keys in the Firmware"
+  },
+  {
+   "id": "rapid7-discloses-zimbra-document-service-ssrf-and-remote-code-ex",
+   "title": "Rapid7 discloses Zimbra document-service SSRF and remote code execution flaws",
+   "n_events": 1,
+   "last_seen": "2026-12-10T22:07:43.000Z",
+   "first_event_title": "Rapid7 finds Zimbra document flaws that can let attackers run server commands Rapid7 says four flaws in Zimbra's external-account and docume"
+  },
+  {
+   "id": "researchers-find-novel-paragon-spyware-allowing-unique-persisten",
+   "title": "Researchers find novel Paragon spyware allowing unique \u2018persistent\u2019 snooping",
+   "n_events": 1,
+   "last_seen": "2026-12-10T22:01:00Z",
+   "first_event_title": "Researchers find novel Paragon spyware allowing unique \u2018persistent\u2019 snooping"
+  },
+  {
+   "id": "google-gtig-details-plume-castle-flashhill-bootkit-and-coldstart",
+   "title": "Google GTIG details Plume Castle FLASHHILL bootkit and ColdStart framework",
+   "n_events": 2,
+   "last_seen": "2026-12-10T21:53:11.740Z",
+   "first_event_title": "Google Threat Intelligence Group and Mandiant describe technical sophistication and espionage tradecraft of Chinese-aligned cyberespionage g"
+  },
+  {
+   "id": "researchers-trick-offensive-ai-agents-into-playing-video-games",
+   "title": "Researchers Trick Offensive AI Agents Into Playing Video Games",
+   "n_events": 0,
+   "last_seen": "2026-12-10T21:43:49Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "turntag-ics-malware-changed-settings-in-attacks-on-water-utiliti",
+   "title": "TurnTag ICS malware changed settings in attacks on water utilities",
+   "n_events": 1,
+   "last_seen": "2026-12-10T21:38:10Z",
+   "first_event_title": "TurnTag ICS malware changed settings in attacks on water utilities"
+  },
+  {
+   "id": "2027-ai-8-ai",
+   "title": "\u30de\u30b7\u30f3\u30b9\u30d4\u30fc\u30c9\u6642\u4ee3\uff1a2027\u5e74\u306eai\u3068\u30b5\u30a4\u30d0\u30fc\u30bb\u30ad\u30e5\u30ea\u30c6\u30a3\u306b\u95a2\u3059\u308b8\u3064\u306e\u4e88\u6e2c ai\u306f\u9632\u5fa1\u3001\u653b\u6483\u3001\u30bb\u30ad\u30e5\u30ea\u30c6\u30a3\u904b\u7528\u306e\u7d4c\u6e08\u6027\u3092\u3069\u3046\u5909\u3048\u308b\u306e\u304b",
+   "n_events": 0,
+   "last_seen": "2026-12-10T21:35:45Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "microsoft-december-2026-patch-tuesday-fixes-1-541-flaws-four-zer",
+   "title": "Microsoft December 2026 Patch Tuesday fixes 1,541 flaws, four zero days",
+   "n_events": 40,
+   "last_seen": "2026-12-10T21:32:19.718Z",
+   "first_event_title": "Microsoft December 2026 Patch Tuesday fixes 1,541 flaws, four zero days"
+  },
+  {
+   "id": "emerging-ransomware-gang-uses-custom-tool-to-take-out-security-s",
+   "title": "Emerging ransomware gang uses custom tool to take out security software",
+   "n_events": 10,
+   "last_seen": "2026-12-10T21:32:09.384Z",
+   "first_event_title": "Emerging ransomware gang uses custom tool to take out security software"
+  },
+  {
+   "id": "ai-assisted-bug-hunting-how-llms-help-make-zero-days-rain",
+   "title": "AI-Assisted Bug Hunting: How LLMs Help Make Zero-Days Rain",
+   "n_events": 1,
+   "last_seen": "2026-12-10T21:15:43Z",
+   "first_event_title": "AI-Assisted Bug Hunting: How LLMs Help Make Zero-Days Rain"
+  },
+  {
+   "id": "security-help",
+   "title": "Security help",
+   "n_events": 0,
+   "last_seen": "2026-12-10T21:08:26Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "cisa-warns-hackers-are-actively-exploiting-cisco-vmware-sap-and",
+   "title": "CISA Warns Hackers Are Actively Exploiting Cisco, VMware, SAP, and Apache Vulnerabilities",
+   "n_events": 130,
+   "last_seen": "2026-12-10T21:01:10.151Z",
+   "first_event_title": "CISA Warns Hackers Are Actively Exploiting Cisco, VMware, SAP, and Apache Vulnerabilities"
+  },
+  {
+   "id": "crowdstrike-reports-vapor-panda-campaign-using-deepseek-llm-and",
+   "title": "CrowdStrike Reports VAPOR PANDA Campaign Using DeepSeek LLM and ARTEX",
+   "n_events": 21,
+   "last_seen": "2026-12-10T21:00:56Z",
+   "first_event_title": "CrowdStrike OverWatch identified a VAPOR PANDA campaign using ARTEX alongside the Chinese-developed DeepSeek large language model (LLM) and "
+  },
+  {
+   "id": "i-just-completed-the-sq4-hand-me-down-room-on-tryhackme-with-the",
+   "title": "I just completed the SQ4: Hand-Me-Down room on TryHackMe with the help of this writeup!",
+   "n_events": 0,
+   "last_seen": "2026-12-10T20:44:11Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "senators-grill-national-cyber-director-nominee-on-post-quantum-c",
+   "title": "Senators grill national cyber director nominee on post-quantum cryptography, conflicts of interest, federal staffing levels",
+   "n_events": 0,
+   "last_seen": "2026-12-10T20:42:47Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "the-passport-data-of-world-leaders-was-exposed-by-flaws-in-borde",
+   "title": "The Passport Data of World Leaders Was Exposed by Flaws in Border Systems",
+   "n_events": 1,
+   "last_seen": "2026-12-10T20:41:41Z",
+   "first_event_title": "The Passport Data of World Leaders Was Exposed by Flaws in Border Systems"
+  },
+  {
+   "id": "who-knew-dna-could-secure-data-storage",
+   "title": "Who Knew DNA Could Secure Data Storage?",
+   "n_events": 0,
+   "last_seen": "2026-12-10T20:38:29Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "from-first-alert-to-verified-outcome-how-to-operationalize-micro",
+   "title": "From first alert to verified outcome: How to operationalize Microsoft Perception",
+   "n_events": 0,
+   "last_seen": "2026-12-10T20:37:18Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "ai-s-cryptography-breakthroughs-present-a-danger-and-an-opportun",
+   "title": "AI\u2019s Cryptography Breakthroughs Present a Danger\u2014and an Opportunity",
+   "n_events": 0,
+   "last_seen": "2026-12-10T20:30:00.000Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "trail-of-bits-discloses-unpatched-critical-vulnerabilities-in-or",
+   "title": "Trail of Bits discloses unpatched critical vulnerabilities in orjson",
+   "n_events": 5,
+   "last_seen": "2026-12-10T20:25:48.000Z",
+   "first_event_title": "We\u2019re disclosing critical vulnerabilities in orjson. Depending on how your app uses it, attackers can run code on your servers or give thems"
+  },
+  {
+   "id": "bunnings-cyberattack-exposes-70-000-wesfarmers-customer-and-supp",
+   "title": "Bunnings cyberattack exposes 70,000 Wesfarmers customer and supplier records",
+   "n_events": 1,
+   "last_seen": "2026-12-10T20:13:05.000Z",
+   "first_event_title": "Bunnings is the latest Australian company hit by a cyber attack. Wesfarmers says about 70,000 customer and supplier records were accessed, i"
+  },
+  {
+   "id": "got-my-first-cve-credited-to-me",
+   "title": "Got my first CVE credited to me",
+   "n_events": 0,
+   "last_seen": "2026-12-10T20:12:30Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "cyberattacks-hit-at-least-17-states-unemployment-systems-7-take",
+   "title": "Cyberattacks hit at least 17 states\u2019 unemployment systems, 7 take portals offline, reports say",
+   "n_events": 20,
+   "last_seen": "2026-12-10T20:01:12.579Z",
+   "first_event_title": "Cyberattacks hit at least 17 states\u2019 unemployment systems, 7 take portals offline, reports say"
+  },
+  {
+   "id": "glucose-in-the-air-introduction-to-cgm-security",
+   "title": "Glucose in the Air: Introduction to CGM Security",
+   "n_events": 0,
+   "last_seen": "2026-12-10T19:51:03Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "solarwinds-security-advisory-av26-1259",
+   "title": "SolarWinds security advisory (AV26-1259)",
+   "n_events": 1,
+   "last_seen": "2026-12-10T19:45:43Z",
+   "first_event_title": "SolarWinds security advisory (AV26-1259)"
+  },
+  {
+   "id": "shinyhunters-fbi-breach-exposed-sensitive-data-of-at-least-100-0",
+   "title": "ShinyHunters FBI breach exposed sensitive data of at least 100,000 people",
+   "n_events": 1,
+   "last_seen": "2026-12-10T19:39:59Z",
+   "first_event_title": "ShinyHunters FBI breach exposed sensitive data of at least 100,000 people"
+  },
+  {
+   "id": "sharing-isn-t-caring-break-one-system-chill-a-whole-industry",
+   "title": "Sharing Isn't Caring: Break One System, Chill a Whole Industry",
+   "n_events": 1,
+   "last_seen": "2026-12-10T19:38:50Z",
+   "first_event_title": "Sharing Isn't Caring: Break One System, Chill a Whole Industry"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1248",
+   "title": "Adobe security advisory (AV26-1248)",
+   "n_events": 0,
+   "last_seen": "2026-12-09T19:11:26Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1255",
+   "title": "Apache security advisory (AV26-1255)",
+   "n_events": 6,
+   "last_seen": "2026-12-10T14:55:59Z",
+   "first_event_title": "Apache security advisory (AV26-1255)"
+  },
+  {
+   "id": "apple-security-advisory-av26-839",
+   "title": "Apple security advisory (AV26-839)",
+   "n_events": 1,
+   "last_seen": "2026-08-21T13:55:45Z",
+   "first_event_title": "Apple security advisory (AV26-839)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 2,
+   "last_seen": "2026-12-10T15:31:28.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-hitachi-security-advisory-av26-1238",
+   "title": "[Control systems] Hitachi security advisory (AV26-1238)",
+   "n_events": 1,
+   "last_seen": "2026-12-08T14:50:40Z",
+   "first_event_title": "[Control systems] Hitachi security advisory (AV26-1238)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "dell-security-advisory-av26-1233",
+   "title": "Dell security advisory (AV26-1233)",
+   "n_events": 1,
+   "last_seen": "2026-12-07T16:51:02Z",
+   "first_event_title": "Dell security advisory (AV26-1233)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "jetbrains-patches-teamcity-authentication-bypass-and-flaws-acros",
+   "title": "JetBrains patches TeamCity authentication bypass and flaws across Ktor and Kotlin",
+   "n_events": 32,
+   "last_seen": "2026-12-10T19:01:24.349Z",
+   "first_event_title": "JetBrains patched 12 JetBrains security vulnerabilities across TeamCity, Ktor, and Kotlin, led by CVSS 9.1 TeamCity authentication bypass CV"
+  },
+  {
+   "id": "critical-vbulletin-flaw-gets-public-exploit-for-unauthenticated",
+   "title": "Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution",
+   "n_events": 19,
+   "last_seen": "2026-12-07T10:50:02.000Z",
+   "first_event_title": "Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution"
+  },
+  {
+   "id": "three-critical-fortinet-fortianalyzer-and-fortimanager-flaws",
+   "title": "Three critical Fortinet FortiAnalyzer and FortiManager flaws",
+   "n_events": 21,
+   "last_seen": "2026-12-10T19:01:24.687Z",
+   "first_event_title": "\ud83d\udea8 Rapid Response: Three critical Fortinet FortiAnalyzer and FortiManager flaws. Censys identified 3,065 Internet-exposed hosts, about half w"
+  },
+  {
+   "id": "the-lattice-held-the-bytes-didn-t",
+   "title": "The Lattice Held. The Bytes Didn't.",
+   "n_events": 1,
+   "last_seen": "2026-12-10T08:52:03Z",
+   "first_event_title": "The Lattice Held. The Bytes Didn't."
+  },
+  {
+   "id": "palo-alto-networks-patches-13-vulnerabilities",
+   "title": "Palo Alto Networks Patches 13 Vulnerabilities",
+   "n_events": 23,
+   "last_seen": "2026-11-25T22:05:09Z",
+   "first_event_title": "Palo Alto Networks Patches 13 Vulnerabilities"
+  },
+  {
+   "id": "fortinet-releases-critical-security-updates-for-fortios-fortiman",
+   "title": "Fortinet Releases Critical Security Updates for FortiOS, FortiManager, and FortiAnalyzer",
+   "n_events": 4,
+   "last_seen": "2026-10-24T02:30:16.000Z",
+   "first_event_title": "Fortinet Releases Critical Security Updates for FortiOS, FortiManager, and FortiAnalyzer"
+  },
+  {
+   "id": "cisco-warns-of-unpatched-secure-email-flaws-patches-critical-swi",
+   "title": "Cisco Patches Critical Nexus 9000 Switch Flaws, Warns of Unpatched Secure Email Vulnerabilities",
+   "n_events": 7,
+   "last_seen": "2026-09-09T13:37:21.000Z",
+   "first_event_title": "Cisco Warns of Unpatched Secure Email Flaws, Patches Critical Switch Vulnerabilities"
+  },
+  {
+   "id": "palo-alto-networks-pan-os-zero-day-cve-2026-0300-unauthenticated",
+   "title": "Palo Alto Networks PAN-OS zero-day (CVE-2026-0300) \u2014 unauthenticated RCE with root on firewalls, actively exploited, no patch for 7+ days",
+   "n_events": 4,
+   "last_seen": "2026-10-31T07:59:01Z",
+   "first_event_title": "Palo Alto Networks PAN-OS zero-day (CVE-2026-0300) \u2014 unauthenticated RCE with root on firewalls, actively exploited, no patch for 7+ days"
+  },
+  {
+   "id": "woolworths-cyber-incident-disrupts-online-shopping-in-australia",
+   "title": "Woolworths cyber incident disrupts online shopping in Australia",
+   "n_events": 5,
+   "last_seen": "2026-12-09T06:00:02.000Z",
+   "first_event_title": "Online shoppers in limbo as Woolworths hack disrupts purchases Many Australians are in the dark about their online Woolworths orders followi"
+  },
+  {
+   "id": "fortinet-cve-2025-46773-sql-injection-in-fortianalyzer",
+   "title": "Fortinet CVE-2025-46773 SQL injection in FortiAnalyzer",
+   "n_events": 1,
+   "last_seen": "2026-10-16T17:17:39.000Z",
+   "first_event_title": "Fortinet has addressed another high-severity vulnerability: CVE-2025-46773 - SQL Injection in FortiAnalyzer and FortiAnalyzer Cloud Allows R"
+  },
+  {
+   "id": "microsoft-uncovers-second-backdoor-in-softwareok-attack-targetin",
+   "title": "Microsoft Uncovers Second Backdoor in SoftwareOK Attack Targeting Windows PCs",
+   "n_events": 6,
+   "last_seen": "2026-12-03T16:50:04.000Z",
+   "first_event_title": "Microsoft Uncovers Second Backdoor in SoftwareOK Attack Targeting Windows PCs"
+  }
+ ]
+}

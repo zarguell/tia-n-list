@@ -570,6 +570,21 @@ try:
     check("story merge leaves the fragment shell with 0 events",
           (st["merge-frag"].get("merged_into"), st["merge-frag"]["events"]),
           ("merge-canon", []))
+    # 2026-11-16 audit Issue 5 / decision 92a620349a94: an emptied shell must
+    # not keep the score it earned before the merge. Both triage shell-creation
+    # paths (keep reassignment and explicit merge) and the invariant backstop
+    # have to zero it, while the live targets keep their own rescored value.
+    check("keep reassignment zeroes the loser's score and breakdown",
+          (st["keep-a"].get("score"), st["keep-a"].get("score_breakdown")),
+          (0.0, {}))
+    check("story merge zeroes the fragment's score and breakdown",
+          (st["merge-frag"].get("score"), st["merge-frag"].get("score_breakdown")),
+          (0.0, {}))
+    check("invariant-repaired legacy shell is cold too",
+          (st["legacy-shell"].get("score"),
+           st["legacy-shell"].get("score_breakdown")), (0.0, {}))
+    check("live targets keep their own score",
+          (st["keep-b"]["score"], st["merge-canon"]["score"]), (4.0, 4.0))
     check("no story carrying merged_into holds any event",
           [sid for sid, s in st.items()
            if s.get("merged_into") and s.get("events")], [])
@@ -583,6 +598,28 @@ finally:
     _restore_stubs()
     shutil.rmtree(tmp)
 
+
+# ── mint path: a clean all-lowercase headline is sentence-cased once ────────
+# 2026-11-06 audit Issue 4 / owner decision e34a2e86cded. The slug is
+# lowercase by construction; only the display title gains the first capital.
+print("== minted title sentence-casing ==")
+_mint_stories = {}
+_mint_slug = triage._new_story(
+    _mint_stories,
+    "openssh on musl linux has been letting people into password-less accounts",
+    {"published_at": "2026-11-06T10:00:00Z", "url": "https://x.test/a"},
+    "mf:1")
+check("minted story title is sentence-cased",
+      _mint_stories[_mint_slug]["title"],
+      "Openssh on musl linux has been letting people into password-less accounts")
+check("slug stays lowercase",
+      _mint_slug,
+      "openssh-on-musl-linux-has-been-letting-people-into-password-less")
+_brand_slug = triage._new_story(
+    _mint_stories, "macOS patch notes",
+    {"published_at": "2026-11-06T10:00:00Z"}, "mf:2")
+check("a minted brand title is never rewritten",
+      _mint_stories[_brand_slug]["title"], "macOS patch notes")
 
 print()
 if failures:

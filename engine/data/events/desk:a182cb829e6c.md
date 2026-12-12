@@ -1,0 +1,1 @@
+The GitHub Advisory Database published CVE-2026-138296, a heap-based buffer overflow in CHandler::ReadBlock of 7-Zip's SquashFS handler affecting 7-Zip before 21.02, p7zip 16.02, and p7zip-project through 17.06, credited to Sujit Jaunjal. It references the oss-security disclosure and the upstream p7zip commit that imported the 7-Zip 21.02 sources.

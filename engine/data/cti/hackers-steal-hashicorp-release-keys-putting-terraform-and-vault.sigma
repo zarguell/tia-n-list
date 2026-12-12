@@ -1,0 +1,37 @@
+title: HashiCorp CI Secret Exfiltration to 32.197.127.15
+id: 18aa6dc5-e55b-4e32-b962-1172fe643b9d
+status: experimental
+description: >
+    Detects network connections from a build runner or developer host to
+    32.197.127.15 on TCP 8443 or 18739, the exfiltration endpoint reported by
+    Aikido Security in the December 2026 HashiCorp CI/CD compromise. Two
+    hijacked automation accounts pushed branches to HashiCorp repositories;
+    the workflows and Go tests exfiltrated release-signing keys, Signore
+    credentials and cloud tokens. No malicious release was published, so a hit
+    points at the build and signing path rather than at a shipped artifact.
+references:
+  - https://gbhackers.com/hashicorp-release-keys/
+  - https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+  - https://securityonline.info/stolen-hashicorp-release-keys-cicd-breach/?utm_source=mastodon&amp;utm_medium=jetpack_social
+author: Tia N. List
+date: 2026/12/07
+tags:
+  - attack.t1195
+  - attack.t1677
+  - attack.t1552
+  - attack.t1567
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection_ip:
+    DestinationIp: '32.197.127.15'
+  selection_port:
+    DestinationPort:
+      - 8443
+      - 18739
+  condition: selection_ip and selection_port
+falsepositives:
+  - Authorized red-team reproduction of the published Aikido Security findings
+  - Reassignment of the reported IP to a legitimate service after the incident
+level: high

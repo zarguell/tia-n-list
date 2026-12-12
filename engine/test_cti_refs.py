@@ -19,6 +19,10 @@ Contracts:
      survives, and reports `no-fallback` (empty list, never an invented URL)
      when the story has no resolvable source at all. It is idempotent and
      rewrites nothing but the `references` block.
+  4. `cti.reference_quality_flag` (2026-11-12 audit Issue 2 / Rec 4) flags a
+     record whose ONLY references are known rewrite-mill hosts, while a
+     primary link plus a rewrite-mill link passes. The flag is surfaced in
+     data/cti-queue.json by cti_pass, not raised as a publish-gate error.
 
 Run:  python3 engine/test_cti_refs.py   (exit 0 = pass)
       or: pytest engine/test_cti_refs.py
@@ -56,6 +60,9 @@ def record(sid, refs, attack=None):
 BARE = "https://gbhackers.com"
 TRUNCATED = "https://bleepingcomputer.com/news/security/brevo-"
 GOOD = ("https://www.securityweek.com/14000-trezor-customers-impacted-by-data-breach-at-shipmonk/")
+PRIMARY = "https://www.huntress.com/blog/documents-evolving-clickfix-attack-chains"
+MILL = ("https://secquill.com/articles/huntress-documents-evolving-clickfix-attack-chains/")
+MILL_2 = ("https://www.infonewscyber.fr/clickfix-attack-chains-explained/")
 
 FIXTURES = {
     "fixture-bare": record("fixture-bare", [BARE, GOOD]),
@@ -97,6 +104,34 @@ def test_validate_records():
     check("good record reports nothing", good_errs, [])
     check("empty references list is legal",
           [e for e in cti.validate_records({"none": record("none", [])})], [])
+
+
+def test_reference_quality():
+    print("reference_quality_flag (rewrite-mill syndication is not corroboration)")
+    check("primary plus one rewrite mill passes",
+          cti.reference_quality_flag(record("mixed", [PRIMARY, MILL])), None)
+    check("only rewrite-mill refs are flagged",
+          cti.reference_quality_flag(record("mill-only", [MILL])) is not None, True)
+    check("flag names the mill host",
+          "secquill.com" in cti.reference_quality_flag(record("mill-only", [MILL])), True)
+    check("two rewrite mills are still flagged",
+          cti.reference_quality_flag(record("two-mills", [MILL, MILL_2])) is not None, True)
+    check("flag lists both hosts",
+          all(h in cti.reference_quality_flag(record("two-mills", [MILL, MILL_2]))
+              for h in ("secquill.com", "infonewscyber.fr")), True)
+    check("one primary among mills passes",
+          cti.reference_quality_flag(record("primary-among-mills", [MILL, MILL_2, PRIMARY])), None)
+    check("www host variant is still a rewrite mill",
+          cti.reference_quality_flag(record("www-mill", [MILL_2])) is not None, True)
+    check("empty references list stays legal",
+          cti.reference_quality_flag(record("none", [])), None)
+    flagged = cti.reference_quality_flags({"mill-only": record("mill-only", [MILL]),
+                                           "mixed": record("mixed", [PRIMARY, MILL])})
+    check("flags list names only the flagged record",
+          [f["id"] for f in flagged], ["mill-only"])
+    check("flag carries the offending references", flagged[0]["references"], [MILL])
+    check("rewrite-mill flag is not a publish-gate error",
+          cti.validate_records({"mill-only": record("mill-only", [MILL])}), [])
 
 
 def _write(path, obj):
@@ -189,6 +224,7 @@ def test_repair_rules():
 def main():
     test_reference_state()
     test_validate_records()
+    test_reference_quality()
     test_repair_rules()
     print()
     if failures:

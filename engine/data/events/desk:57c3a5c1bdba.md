@@ -1,0 +1,1 @@
+Livewire v3 up to and including v3.6.3 allows unauthenticated attackers to achieve remote command execution in specific scenarios through component property update hydration. The issue is unique to Livewire v3 and does not affect prior major versions. It was patched in Livewire v3.6.4, and no workaround is known.

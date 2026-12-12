@@ -1,0 +1,3 @@
+Woolworths has shut down online shopping and Everyday Rewards services in Australia and New Zealand, along with Big W and Milkrun, following a cyber security incident. Distribution centres moved to manual systems, affecting stock on shelves, and the company's CEO Amanda Bardwell said there is no timeframe for restoration of online services. The incident follows what has been described as Australia's worst month for cyber attacks.
+
+Online shoppers have been left in limbo over pending orders, with accessibility options cut off for some customers. The full scope of the compromise and any data exposure remain unconfirmed, and the company has not attributed the incident to a specific threat actor.

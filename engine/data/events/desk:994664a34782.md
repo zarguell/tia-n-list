@@ -1,0 +1,1 @@
+Munich Re was hit by cyberattacks and took all internet-reachable systems offline, including its ERGO and MEAG units. A controlled restart is planned with services returned cautiously and step by step, and full restoration may take some time. The company said it is investigating the incident and is in close contact with the relevant authorities.

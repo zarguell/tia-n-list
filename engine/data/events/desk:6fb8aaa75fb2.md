@@ -1,0 +1,1 @@
+On October 21, 2026 the OpenEMR community posted an advisory about php2shell, a pair of critical PHP core flaws tracked as CVE-2026-109618 and CVE-2026-109619 with CVSS v4.0 9.2. The advisory warns the bugs allow unauthenticated remote code execution and gives OpenEMR-specific patching guidance. It predates the November wave of OpenEMR CVE disclosures by several weeks.

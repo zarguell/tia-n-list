@@ -1,0 +1,1 @@
+CERT-EU warned that ARTEX, originally a penetration testing tool, has become a cyber threat as adversaries adopt it for unauthorized intrusions. The post, dated November 5, 2026, provides a European perspective and corroborates earlier vendor reporting. It urges defenders to treat agentic pentest frameworks as an active threat class.

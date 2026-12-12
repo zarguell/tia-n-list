@@ -1,0 +1,3 @@
+OpenSSH's ssh-keygen is switching its default key type from Ed25519 to ECDSA P-384, a change surfaced through Hacker News and Mastodon. P-384 has been supported for some time, so the shift is a default change rather than new capability, and OpenBSD -current has already moved a plain ssh-keygen invocation to produce ECDSA P-384 keys.
+
+Seth Larson published a check for 256-bit curve keys in existing authorized_keys and known_hosts files, giving administrators a way to find and upgrade weak keys left over from the old default. Operators should audit their key inventories, since the default change does not migrate keys already deployed.

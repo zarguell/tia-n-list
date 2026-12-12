@@ -1,0 +1,5 @@
+A ransomware attack on the Sonnen-Gesundheitszentrum network of medical practices in Munich affected data belonging to up to 225,000 patients, Bavarian cybercrime prosecutors said on December 4, 2026. Investigators reported extortion attempts but had not identified the responsible party or confirmed whether patient data was published. The incident was first reported by Spiegel and covered by a cyber news outlet.
+
+The scale of affected patients and the healthcare targeting make this a significant extortion case even without a named actor. Defenders in healthcare networks should verify backup isolation, monitor for data publication, and prepare patient-notification workflows given the uncertainty about exfiltration.
+
+Watch for any claim of responsibility, data leak, or attribution from Bavarian prosecutors that would clarify scope and whether the extortion succeeded.

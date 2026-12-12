@@ -1,0 +1,3 @@
+In December 2026, ransomware operation The Gentlemen claimed it posted "all Nvidia data" allegedly stolen in November, saying the leak contains confidential engineering documents, intellectual property, and tens of thousands of emails. Nvidia responded that the majority of the leaked information originated from a third-party supplier's environment and that it has no indication that customer or employee data was involved.
+
+Nvidia declined to identify the supplier. The incident shows how a third-party environment can become the source of a major vendor's leaked data even when the vendor's own systems are not directly breached. Watch for identification of the supplier, confirmation of what was exposed, and any downstream impact on partners or customers.

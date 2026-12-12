@@ -1,0 +1,1 @@
+via reddit r/cybersecurity: I saw the new cybersecurity job posting with the Tech Force. Does anyone currently work as a cyber tech force and is willing to share some insights about their work? Is it worth applying?

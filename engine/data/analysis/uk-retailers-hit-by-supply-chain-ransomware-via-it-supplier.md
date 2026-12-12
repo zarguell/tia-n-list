@@ -1,0 +1,5 @@
+A single stored report describes a supply-chain ransomware attack reaching major UK retailers B&Q, Wickes and Travis Perkins through an IT supplier, published December 11, 2026. The event text read here is truncated and names no supplier, no ransomware group, no affected systems and no data exposure figures. On the available material, the confirmed shape is limited to three named retailers and a shared IT supplier as the route in.
+
+That shared-supplier shape is why this needs corroboration quickly. If one supplier serves multiple retailers, the open questions are whether the retailers' own systems were encrypted or only the supplier's, whether trading or store operations were disrupted, and whether customer or employee data was taken. None of that is answered in the stored text.
+
+Watch for statements from B&Q, Wickes or Travis Perkins, or identification of the supplier, before treating any wider claim as established. A ransomware group claim, a leak site listing or a supplier incident notice would be the next concrete evidence to look for.

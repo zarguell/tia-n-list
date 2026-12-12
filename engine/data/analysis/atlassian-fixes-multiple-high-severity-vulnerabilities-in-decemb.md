@@ -1,0 +1,5 @@
+Atlassian's December 2026 update resolves multiple high-severity vulnerabilities across Bamboo, Bitbucket, Confluence, Crowd, Fisheye/Crucible, Jira, and Jira Service Management Data Center and Server. The advisory, tracked as AV26-1258, lists fixed versions for each product line, ranging from Bamboo 10.2.27 through 13.0.2 to Jira and Jira Service Management 11.3.14. Six of the flaws are rated high severity.
+
+These are self-hosted Data Center and Server deployments, so the burden of patching falls on each organization rather than Atlassian. Many of the affected products sit behind corporate firewalls but are reachable by authenticated users and, in some configurations, by external collaborators, which raises the practical risk of lateral movement and privilege escalation.
+
+Administrators should map their installed versions against the fixed-version matrix in the advisory and upgrade all affected instances. Because Atlassian ships separate fixed trains per product and version family, partial upgrades leave gaps. Prioritize internet-facing and multi-tenant instances, then verify plugin compatibility before rolling out across the estate.

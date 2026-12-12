@@ -1,0 +1,1 @@
+NIST NVD lists CVE-2026-122783 as incorrect authorization in Microsoft Teams for Android that allows an authorized attacker to elevate privileges over a network, with CVSS 3.1 base score 8.0 (AV:N/AC:L/PR:L/UI:R). At publication the record was awaiting analysis and references the MSRC update guide for the patch.

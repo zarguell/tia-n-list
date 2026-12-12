@@ -1,0 +1,3 @@
+The Ohio Auditor of State disclosed a cyberattack on October 27, 2026 that forced its web server offline and disrupted online services. Auditor Keith Faber attributed the attack to overseas cybercriminals, according to Cincinnati.com reporting captured as provenance for this story.
+
+The disclosure is narrow so far: a public office confirming its site was taken down after an attack, with no detailed account yet of what was accessed or how long services were affected. Watch for a follow-up statement on scope, whether any internal or constituent data was involved, and when full online services were restored.

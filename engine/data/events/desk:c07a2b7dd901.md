@@ -1,0 +1,1 @@
+BleepingComputer reported on the FBI warning that the ARTEX AI hacking tool is powering global cyberattacks against government and private sector targets. The article, dated November 15, 2026, echoes the IC3 flash and summarizes ARTEX capabilities and affected sectors. It represents early news coverage of the FBI advisory.

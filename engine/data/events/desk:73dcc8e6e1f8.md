@@ -1,0 +1,1 @@
+Help Net Security reported on August 14, 2026 on WindRelay as malware built to capture live payment card data over NFC and relay it to attackers in real time, paired with SpyNote RAT. The combination enables live-call fraud combining social engineering with dual digital and physical cash-out.

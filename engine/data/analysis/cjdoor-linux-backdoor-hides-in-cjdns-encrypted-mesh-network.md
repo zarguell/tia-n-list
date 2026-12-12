@@ -1,0 +1,5 @@
+JPCERT/CC disclosed CJDoor, a Linux backdoor that abuses the open-source cjdns mesh networking suite to give attackers encrypted, inbound-only control of compromised devices. Infected hosts never beacon to a fixed command server, which complicates network detection. The disclosure ties to UAT-7810, an actor documented by Cisco Talos in July 2026 that builds Operational Relay Box networks including the LapDogs ORB network.
+
+Because CJDoor rides on a legitimate encrypted mesh protocol, traditional command-and-control blocklists are ineffective; defenders should hunt for unauthorized cjdns processes, unexpected IPv6 mesh interfaces, and anomalous outbound mesh traffic on Linux hosts.
+
+Watch for JPCERT and vendor indicators of compromise and any follow-up reporting linking CJDoor to specific intrusions or victim sets.

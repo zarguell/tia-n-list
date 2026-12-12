@@ -1,0 +1,1 @@
+NemesIIS (CVE-2026-142748) is a critical RCE flaw in Microsoft IIS and ASP.NET Framework. Learn which systems are affected and how to prioritize patching. Article Link: NemesIIS (CVE-2026-142748): Critical Microsoft IIS RCE

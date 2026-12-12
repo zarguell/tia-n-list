@@ -1,0 +1,1 @@
+RansomNews reported on 3 December 2026 that Inception listed Delta Air Lines, Hilton, Vail Resorts, Texas Roadhouse and Roche on 2 December 2026. It also found look-alike domains registered up to 14 days before each listing and identified 24 more brands with a lure domain but no listing yet.

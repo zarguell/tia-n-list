@@ -1,0 +1,5 @@
+A scan of DKIM records in the Tranco ranking found 96 domains still publishing keys vulnerable to the Debian OpenSSL flaw, CVE-2008-0166, nearly two decades after the vulnerability was disclosed. The finding was reported by a Brazilian tech outlet and echoed in a security newsletter marking 20 years of the CVE.
+
+The continued presence of weak DKIM keys means those domains' email authentication can be forged, undermining SPF, DKIM, and DMARC protections for recipients. Operators of the affected domains should rotate DKIM keys generated under the flawed Debian OpenSSL implementation and audit DNS records for stale entries.
+
+The issue is a long-tail hygiene problem rather than an active campaign, but it shows that legacy cryptographic weaknesses persist in production DNS records long after public disclosure.

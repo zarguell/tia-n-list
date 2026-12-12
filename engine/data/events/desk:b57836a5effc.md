@@ -1,0 +1,1 @@
+SocPrime published a brief on CVE-2026-145693, an actively exploited Exchange OWA XSS flaw with CVSS 9.3 affecting Exchange SE at any update level. The post is oriented toward detection engineering and references the MSRC advisory, noting the flaw was reported by Gregory Lesnewich of Proofpoint.

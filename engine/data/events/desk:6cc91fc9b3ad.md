@@ -1,0 +1,1 @@
+Munich Re said it detected cyberattacks on several of its business entities last week, prompting the German reinsurer to take all internet-facing systems worldwide offline as a precaution. It began a controlled restart on Monday and is restoring services in phases. The company is investigating whether any data was stolen.

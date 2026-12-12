@@ -1,0 +1,1 @@
+PrivacyAffairs reported that Have I Been Pwned added 273.9 million email addresses from the DoorDash breach, alongside names, phone numbers, and home addresses. The dataset was allegedly obtained during the attack DoorDash disclosed on December 3. DoorDash has not disclosed how many users were affected.

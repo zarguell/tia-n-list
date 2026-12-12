@@ -1,0 +1,3 @@
+Disclosure: I'm the Caseway CEO Victoria Femia interviews in this clip. The attack took about 125,000 files from NEXCOL, the system companies use to apply for permits to export military and dual-use goods. She asked whether Ottawa is equipped to stop the next one. My honest answer is that I don't think anyone, anywhere, is prepared for AI-assisted attacks yet. The first job is getting off legacy systems. A lot of the federal government still runs what it ran 30 years ago, and you can't put modern security software or AI defences on top of that. I'm curious whether people here who work with federal systems see the same thing.
+
+via reddit r/cybersecurity: Federal data breach sparks security fears

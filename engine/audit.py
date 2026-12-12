@@ -57,6 +57,29 @@ def sh(cmd, timeout=25, cwd=None):
         return f"ERR {e}"
 
 
+def hourly_fresh_status(newest, now=None):
+    """(ok, detail) for the newest event's published_at (2026-11-17 audit
+    Issue 3 / Rec 4). A max timestamp in the FUTURE used to report a NEGATIVE
+    age and pass, so a padded feed date could keep a stalled ingest green.
+    Future is now its own distinct FAIL naming the date and the lead; a
+    genuinely fresh store still passes on a non-negative age."""
+    now = now or datetime.now(timezone.utc)
+    if not newest:
+        return False, "no events on disk"
+    try:
+        dt = datetime.fromisoformat(str(newest).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        age_h = (now - dt).total_seconds() / 3600
+    except Exception as e:
+        return False, f"parse {newest}: {e}"
+    if age_h < 0:
+        return False, (f"newest event {newest} is in the future "
+                       f"({-age_h:.0f}h ahead of now) — a future-dated event "
+                       f"cannot prove the hourly engine is fresh")
+    return age_h <= 26, f"newest event {newest} ({age_h:.0f}h old)"
+
+
 # 1. digest published today
 dp = os.path.join(DATA, "digests", TODAY + ".md")
 if os.path.exists(dp):
@@ -74,17 +97,8 @@ for f in glob.glob(os.path.join(DATA, "events", "*.json")):
             newest = d
     except Exception:
         pass
-if newest:
-    try:
-        dt = datetime.fromisoformat(newest.replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        age_h = (NOW - dt).total_seconds() / 3600
-        check("hourly_fresh", age_h <= 26, f"newest event {newest} ({age_h:.0f}h old)")
-    except Exception as e:
-        check("hourly_fresh", False, f"parse {newest}: {e}")
-else:
-    check("hourly_fresh", False, "no events on disk")
+fresh_ok, fresh_detail = hourly_fresh_status(newest, NOW)
+check("hourly_fresh", fresh_ok, fresh_detail)
 
 last = sh(["git", "log", "-1", "--format=%cI"], cwd=ROOT, timeout=10).strip()
 if last and not last.startswith("ERR"):

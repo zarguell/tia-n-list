@@ -1,0 +1,1 @@
+TradingView reported on December 4, 2026 that NRG Energy disclosed unauthorized access to company data and that its planned sale of six natural gas generation assets remains on track for Q2 2027. The post summarizes the SEC filing describing the cybersecurity incident.

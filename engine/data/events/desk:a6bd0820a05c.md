@@ -1,0 +1,1 @@
+The FBI's Cyber Branch launched Countershift on November 30, 2026, a 90-day national cyber defense and resilience campaign. The initiative pairs six changes in the threat landscape with actions organizations can take to defend at machine speed against AI-powered cyberattacks.

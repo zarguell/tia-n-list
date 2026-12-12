@@ -1,0 +1,1 @@
+biscomputer published a security advisory on 8 December 2026 covering the ExtendThemes notification-feed compromise across eight WordPress plugins. The advisory states the attack was actively exploited and summarizes the creation of rogue administrators through poisoned feeds. It advises checking for unexpected administrator accounts and updating to the fixed releases.

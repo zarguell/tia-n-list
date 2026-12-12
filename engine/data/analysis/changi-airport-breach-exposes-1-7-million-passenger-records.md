@@ -1,0 +1,5 @@
+Changi Airport Group has confirmed a data breach affecting approximately 1.7 million passengers, with reporting putting booking and passport information among the data exposed. The confirmation was reported on December 10, 2026, and Singapore's Changi Airport was investigating how the records were accessed.
+
+The reports available in the collected events establish the scale and the airport's confirmation, but they do not yet detail the intrusion vector, which passenger records were taken beyond the booking and passport categories, or whether the data has surfaced for extortion or sale. For a hub airport, passport-linked exposure matters because those records tie identities to travel documents rather than to a single retail account.
+
+Watch for Changi Airport Group's own follow-up on which passengers are affected, what notification and remediation it is offering, and whether law enforcement or the vendor involved is named. Until then, the confirmed facts are the breach, the affected population, and the categories of records named in reporting.

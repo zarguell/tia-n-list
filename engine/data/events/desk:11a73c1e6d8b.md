@@ -1,0 +1,1 @@
+Aikido Security reported that on December 5, two HashiCorp bot accounts pushed branches to 12 hashicorp repositories. Credentials left HashiCorp's CI and appear to include release keys and Signore signing credentials. No malicious code was found in a release so far; the real risk is the next release.

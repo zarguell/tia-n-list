@@ -1,0 +1,3 @@
+BleepingComputer published a piece on defending against zero-day attacks when no patch is available, framed around five layers an MSP should have in place. The only concrete reference in the source material is the article title and link; no specific vulnerabilities, vendors, or incidents are named in the event record.
+
+The write-up sits in the store as a low-weight advisory item rather than a discrete incident. It is useful context for the current Exchange zero-day situation, where no permanent fix has shipped and only a stopgap mitigation exists, but it adds no new factual claims beyond the headline. Treat it as background reading, not a reportable event.

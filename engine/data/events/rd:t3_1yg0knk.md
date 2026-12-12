@@ -1,0 +1,3 @@
+InfoGuard found that the Lenovo ThinkPad Hybrid USB-C with USB-A Dock ships with unsigned, unencrypted firmware, and its Infineon CY7C65210 USB-serial bridge has an unauthenticated manufacturing mode that allows arbitrary SRAM write-and-execute. Anyone who can send USB control transfers can turn the dock into a rogue HID keyboard that keeps typing into any laptop plugged in later, without reflashing the firmware. As of the December 5 disclosure, Lenovo and Infineon had not shipped a fix, so defenders should control docks in hot-desking and supply-chain settings, alert on the dock switching to the Cypress IDs 04b4:00fa or 04b4:5218, and use device control to block unexpected HID devices.
+
+via reddit r/cybersecurity: Lenovo ThinkPad Hybrid USB-C with USB-A Dock exposed

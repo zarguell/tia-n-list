@@ -1,0 +1,3 @@
+Hong Kong Baptist Hospital reported an internet security incident on December 4, 2026 involving unauthorized access to personal data on the hospital's website. Hong Kong's Department of Health expressed deep concern and launched an investigation on December 6. The hospital has not disclosed how many individuals are affected or whether patient medical records were involved, and no attacker has been identified.
+
+Healthcare breaches of this kind warrant close follow-up because hospital websites often hold patient portal and appointment data that can be combined with identity information. Watch for the Department of Health investigation findings, the scope of exposed personal data, and whether the incident is linked to a known threat actor or a third-party vendor.

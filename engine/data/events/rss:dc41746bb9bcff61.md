@@ -1,0 +1,1 @@
+Post-quantum cryptography (PQC) is often described as an algorithm change. For software organizations, the larger challenge is understanding where cryptography enters their software, which systems depend on it, and how teams can change those systems safely. Article Link: PQC Readiness Starts With Software Supply Chain Visibility

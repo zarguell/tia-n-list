@@ -41,7 +41,9 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
-from merge import title_jaccard, norm_url, CVE_RE, absorb_cti_on_merge
+from merge import (title_jaccard, norm_url, CVE_RE, absorb_cti_on_merge,
+                   absorb_analysis_on_merge, sentence_case_lower_title,
+                   clear_shell_score)
 import lifecycle
 from store import write_json
 
@@ -440,6 +442,7 @@ def _enforce_shell_invariants(stories):
               f"-> {'moved to ' + target if moved else 'cleared, no live target'}")
         s["events"] = []
         s["n_sources"] = 0
+        clear_shell_score(s)
         repaired += 1
     return repaired
 
@@ -491,7 +494,8 @@ def _absorb(story, ev, label):
 def _new_story(stories, title, ev, eid):
     slug = _slugify(title, set(stories))
     stories[slug] = {
-        "id": slug, "title": re.sub(r"\s+", " ", title).strip(),
+        "id": slug, "title": sentence_case_lower_title(
+            re.sub(r"\s+", " ", title).strip()),
         "first_seen": ev.get("published_at", ""), "last_seen": ev.get("published_at", ""),
         "sources": [dom for dom in [_domain(ev.get("url"))] if dom],
         "n_sources": 1 if ev.get("url") else 0,
@@ -735,6 +739,7 @@ def apply(decisions_path):
                   f"active {wrest} (double-reference guard: auto-reassign)")
         for sid in _strip_event_refs(stories, eid, target):
             stories[sid]["merged_into"] = target
+            clear_shell_score(stories[sid])
 
     # story merges: move all events from -> into, mark from as merged_into
     for m in merges:
@@ -768,12 +773,19 @@ def apply(decisions_path):
         stories[frm]["merged_into"] = into
         stories[frm]["events"] = []
         stories[frm]["n_sources"] = 0
+        clear_shell_score(stories[frm])
         # A CTI record is a separate authored artefact: when both stories own
         # one, absorb the loser's references into the canonical and archive
         # the loser's record, so the incident keeps ONE case page and history
         # is preserved (2026-10-21 audit Rec 2 / owner decision 0c60f8480897).
         absorb_cti_on_merge(stories, frm, into,
                             cti_dir=os.path.join(DATA, "cti"))
+        # The analysis file is a separate authored artefact with no absorption
+        # path: archive the loser's write-up when the canonical has one, or
+        # promote it (and the marker) when the canonical has none, so a merge
+        # never strands a live file or silently discards the better prose
+        # (2026-11-17 audit Rec 6 / decision 3155cf42001d).
+        absorb_analysis_on_merge(stories, frm, into, analysis_dir=ANALYSIS)
         _recompute_derived(stories[into])   # merged events may extend derived fields
         frozen_touched.add(into)            # explicit canonical naming = editorial
         print(f"  merged {frm} -> {into}")

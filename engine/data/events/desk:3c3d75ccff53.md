@@ -1,0 +1,1 @@
+Global reinsurer Munich Re began restoring online services after temporarily shutting them down to manage cyber-attacks faced last week. The firm took all internet-facing systems offline worldwide, affecting Munich Re, ERGO and MEAG, and is performing a controlled restart prioritized by business relevance.
