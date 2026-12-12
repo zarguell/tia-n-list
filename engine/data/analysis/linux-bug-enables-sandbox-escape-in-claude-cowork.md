@@ -1,0 +1,3 @@
+Researchers have escaped the sandbox in Anthropic's Claude Cowork twice in one week, gaining access to sensitive host data, according to a Dark Reading report and a researcher write-up linked from Reddit. The original report frames the risk in plain terms: an AI agent can be as useful to an attacker as to its owner, quietly running code on a machine while the user is away.
+
+The captured event content is thin on technical detail and does not name a CVE or a fixed version; the linked researcher post points at kernel-side fixes, but no specifics are reproduced in the record. The practical takeaway is to treat agent host access as a security boundary and to keep the underlying sandbox and kernel components patched rather than assuming isolation holds.
