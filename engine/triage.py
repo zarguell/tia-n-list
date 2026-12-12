@@ -44,6 +44,7 @@ from datetime import datetime, timedelta, timezone
 from merge import (title_jaccard, norm_url, CVE_RE, absorb_cti_on_merge,
                    absorb_analysis_on_merge, sentence_case_lower_title,
                    clear_shell_score)
+from ingest import reject_mint_slug
 import lifecycle
 from store import write_json
 
@@ -113,8 +114,11 @@ def _load_stories():
 
 def _slugify(title, taken):
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:64].rstrip("-")
-    if not slug:
-        slug = "story"
+    # 2026-11-18 audit Issue 6 / Rec 5: never mint an empty, all-digit or
+    # numeric-lead buyer's-guide slug (the `11 Cloud Email Security ...`
+    # family). "" means REFUSED — callers must not create a story.
+    if reject_mint_slug(title, slug):
+        return ""
     n = 2
     base = slug
     while slug in taken:
@@ -469,6 +473,49 @@ def _domain(url):
     return m.group(1).lower() if m else ""
 
 
+# ── aggregator link-share stubs (2026-11-18 audit Issue 6 / Rec 5) ──────────
+# A link-share post is a headline plus `Article link: <url>` and nothing else
+# (optionally a `via Mastodon` footer / tag line). It carries no reporting of
+# its own: it must AMPLIFY the story that already carries the linked article,
+# never mint a standalone story around the aggregator's rephrased headline.
+LINK_SHARE_RE = re.compile(r"\barticle\s+link\s*:\s*(https?://[^\s)\]\}>]+)", re.I)
+LINK_SHARE_FOOTER_RE = re.compile(
+    r"(?im)^\s*(?:via\s+(?:mastodon|reddit)\b|tags?(?:\s+in\s+the\s+original\s+post)?\s*:).*$")
+
+
+def _words(text):
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
+def link_share_url(event):
+    """The linked article URL when the body is ONLY a link-share stub.
+
+    A full write-up that happens to quote an Article link: line is NOT a stub
+    (the residue after removing the link and relay footers must be the event's
+    own headline), so real articles keep their normal mint path. Returns ""
+    for anything else.
+    """
+    body = str(event.get("content_md") or event.get("content") or "")
+    m = LINK_SHARE_RE.search(body)
+    if not m:
+        return ""
+    url = m.group(1).rstrip(".,;:)")
+    rest = LINK_SHARE_RE.sub("", body)
+    rest = LINK_SHARE_FOOTER_RE.sub("", rest)
+    rest = re.sub(r"https?://\S+", "", rest)
+    rest = re.sub(r"\s+", " ", rest).strip(" \t#.,;:-–—")
+    return url if not rest or _words(rest) == _words(event.get("title")) else ""
+
+
+def _link_share_owner(stories, ev, url_owner):
+    """Live story that already carries the stub's linked article, or None."""
+    url = link_share_url(ev)
+    if not url:
+        return None
+    return (url_owner.get(norm_url(url))
+            or url_owner.get(norm_url(ev.get("url") or "")))
+
+
 def _absorb(story, ev, label):
     """Merge an event into a story (dedupe, update aggregate fields)."""
     refs = [r["event_id"] for r in story["events"]]
@@ -493,6 +540,8 @@ def _absorb(story, ev, label):
 
 def _new_story(stories, title, ev, eid):
     slug = _slugify(title, set(stories))
+    if not slug:                        # refused by the mint-slug guard
+        return None
     stories[slug] = {
         "id": slug, "title": sentence_case_lower_title(
             re.sub(r"\s+", " ", title).strip()),
@@ -640,7 +689,26 @@ def apply(decisions_path):
                   f"{live or 'no live target (mint path)'}")
             target = live
         if not target or target == "NEW":
-            if ev.get("low_trust") and not ev.get("provenance"):
+            share_url = link_share_url(ev)
+            if share_url:
+                # A bare link-share stub has no reporting of its own: attach
+                # it to the story that already carries the linked article,
+                # or refuse it when no source story exists. Never mint.
+                owner = _link_share_owner(stories, ev, url_owner)
+                if owner:
+                    print(f"  LINK-SHARE-ATTACH: {eid} is a link-share stub -> "
+                          f"{owner} ({share_url})")
+                    _absorb(stories[owner], ev, "update")
+                    ev["kind"] = "update"
+                    moved += 1
+                    target = owner
+                else:
+                    print(f"  SKIP: keep -> NEW refused for link-share stub "
+                          f"{eid}: no source story carries {share_url}")
+                    denied += 1
+                    _write_event(ev)
+                    continue
+            elif ev.get("low_trust") and not ev.get("provenance"):
                 # Low-trust feeds amplify, never create: a keep cannot
                 # materialize a new story from one. 2026-09-27: a threadlinqs
                 # repost of 5-day-old KEV adds minted a single-source story
@@ -650,22 +718,35 @@ def apply(decisions_path):
                 denied += 1
                 _write_event(ev)
                 continue
-            owner = url_owner.get(norm_url(ev.get("url") or ""))
-            if owner:
-                # Repost of an article the store already carries: attach,
-                # never mint (URL identity beats a reworded title that
-                # out-voted the mechanical matcher). 2026-10-03 Sandworm
-                # incident class — see _url_owner.
-                print(f"  URL-ATTACH: keep -> NEW redirected to {owner} "
-                      f"({eid} links an already-carried article URL)")
-                _absorb(stories[owner], ev, "update")
-                ev["kind"] = "update"
-                moved += 1
-                target = owner
-            else:
-                target = _new_story(stories, d.get("story_title") or ev.get("title", ""), ev, eid)
-                ev["kind"] = "original"
-                moved += 1
+            # A link-share stub was already attached (or refused) above:
+            # it must NOT fall through into URL-attach/_new_story. The
+            # stub's own URL is the aggregator post, not the linked article,
+            # so that fall-through minted a twin and wrested the event out
+            # of the source story that was just amplified.
+            if not share_url:
+                owner = url_owner.get(norm_url(ev.get("url") or ""))
+                if owner:
+                    # Repost of an article the store already carries: attach,
+                    # never mint (URL identity beats a reworded title that
+                    # out-voted the mechanical matcher). 2026-10-03 Sandworm
+                    # incident class — see _url_owner.
+                    print(f"  URL-ATTACH: keep -> NEW redirected to {owner} "
+                          f"({eid} links an already-carried article URL)")
+                    _absorb(stories[owner], ev, "update")
+                    ev["kind"] = "update"
+                    moved += 1
+                    target = owner
+                else:
+                    title = d.get("story_title") or ev.get("title", "")
+                    target = _new_story(stories, title, ev, eid)
+                    if not target:
+                        print(f"  SKIP: keep -> NEW refused: unusable mint slug for "
+                              f"{eid} ({title[:80]!r})")
+                        denied += 1
+                        _write_event(ev)
+                        continue
+                    ev["kind"] = "original"
+                    moved += 1
         elif target not in stories:
             if target in aliased:
                 target = aliased[target]
@@ -674,6 +755,24 @@ def apply(decisions_path):
                     ev["kind"] = "update"
                     moved += 1
             else:
+                share_url = link_share_url(ev)
+                if share_url:
+                    owner = _link_share_owner(stories, ev, url_owner)
+                    if owner:
+                        print(f"  LINK-SHARE-ATTACH: {eid} is a link-share stub "
+                              f"-> {owner} ({share_url})")
+                        _absorb(stories[owner], ev, "update")
+                        ev["kind"] = "update"
+                        moved += 1
+                        aliased[target] = owner
+                        _write_event(ev)
+                    else:
+                        print(f"  SKIP: keep -> unknown story refused for "
+                              f"link-share stub {eid}: no source story")
+                        denied += 1
+                        _write_event(ev)
+                        continue
+                    continue
                 if ev.get("low_trust") and not ev.get("provenance"):
                     # Same mint bar as the NEW path above: a low-trust keep
                     # naming an unknown story may not materialize it.
@@ -696,7 +795,14 @@ def apply(decisions_path):
                 else:
                     print(f"  WARN: keep -> unknown story {target} for {eid}; "
                           f"minting once — further keeps naming it consolidate here")
-                    real = _new_story(stories, d.get("story_title") or ev.get("title", ""), ev, eid)
+                    title = d.get("story_title") or ev.get("title", "")
+                    real = _new_story(stories, title, ev, eid)
+                    if not real:
+                        print(f"  SKIP: keep -> unknown story refused: unusable "
+                              f"mint slug for {eid} ({title[:80]!r})")
+                        denied += 1
+                        _write_event(ev)
+                        continue
                     aliased[target] = real
                     target = real
                     ev["kind"] = "original"

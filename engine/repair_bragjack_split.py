@@ -132,6 +132,14 @@ def build_plan(stories_dir, events_dir, story_id=TARGET):
             continue
         claim = clean_claim(ev.get("title") or ref["event_id"])
         new_id = build_slug(claim or ref["event_id"], taken)
+        if not new_id:
+            # The mint-slug guard can refuse a cleaned claim (numeric-lead
+            # buyer-guide / no ASCII slug). The repair must still split the
+            # event under its stable event id rather than writing an empty
+            # story id; refuse loudly if even that id is unusable.
+            new_id = build_slug(ref["event_id"], taken)
+        if not new_id:
+            raise ValueError(f"event {ref.get('event_id')!r} has no usable slug")
         taken.add(new_id)
         moves.append((ref["event_id"], ev, new_id, _display_title(claim)
                       or claim or ref["event_id"]))

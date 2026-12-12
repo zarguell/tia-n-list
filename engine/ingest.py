@@ -107,6 +107,33 @@ def norm_dt(s):
         return s          # malformed feed date — pass through, never crash ingest
 
 
+# ── mint-slug hygiene (2026-11-18 audit Issue 6 / Recommendation 5) ─────────
+# A gbhackers affiliate family mints stories from headlines like "11 Cloud
+# Email Security ...: The 2026 Buyer's Verdict Guide", producing URLs such as
+# /stories/11-cloud-email-security-... — a count, not a story name. The slug
+# guard is deliberately narrow: a numeric LEAD that merely counts items in a
+# roundup stays legal ("13 Malicious NuGet Packages ..."), but a numeric lead
+# plus a generic buyer's-guide phrase is refused at mint time. Empty and
+# all-digit slugs are refused too. Existing published ids are left alone
+# (no redirect migration in this fix); the guard only stops new mints.
+BUYER_GUIDE_RE = re.compile(
+    r"\bbuyer(?:['\u2019]?s)?\b[\s-]*(?:verdict[\s-]*)?guide\b", re.I)
+NUMERIC_SLUG_LEAD_RE = re.compile(r"^\d+-")
+
+
+def reject_mint_slug(title, slug):
+    """True when a candidate story slug must NOT mint a story.
+
+    Pure: no network, no store access. Callers use it at BOTH mint sites
+    (merge.build_slug and triage._slugify) so a rejected title never becomes
+    a live /stories/<id>/ page.
+    """
+    if not slug or slug.isdigit():
+        return True
+    return bool(NUMERIC_SLUG_LEAD_RE.match(slug)
+                and BUYER_GUIDE_RE.search(title or ""))
+
+
 # A padded feed date >24h ahead of ingest time is not a publish time: it made
 # audit.hourly_fresh read a NEGATIVE age and go green while the sources had
 # stalled (2026-11-17 audit Issue 3 / Rec 4). Clamp the date used by the store
