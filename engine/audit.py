@@ -374,22 +374,29 @@ _entity_dup_stats: dict = {}
 
 _dup_suspects = jc.duplicate_suspects(_all_stories, NOW,
                                           exclusions=_sweep_exclusions)
+# 2026-12-12 audit Issue 2 / Rec 3, owner decision 7f51b4f40b1e: the entity
+# probe stays the FULL advisory table, but pairs whose events independently
+# corroborate one incident are ALSO appended to the title-probe adjudication
+# payload, in the same schema. No blanket jaccard floor — the Woolworths,
+# Chaos and PhantomPulse pairs all sit below 0.25 — and no change to the
+# title probe, the merge licence or the entity probe's stats.
+_entity_dup_suspects = merge_mod.entity_dup_suspects(
+    _all_stories, NOW,
+    exclude={frozenset((x["a"], x["b"])) for x in _dup_suspects},
+    # audit-dismissed pairs (sweep_exclusions.json) are settled: the title
+    # probe already honors them, and without passing them here the entity
+    # probe re-reported pairs dismissed on 10-21/10-25/10-26/10-31 every
+    # following day (2026-11-01 audit Issue 3).
+    exclusions=_sweep_exclusions,
+    max_out=merge_mod.AUDIT_ENTITY_DUP_CAP, stats=_entity_dup_stats)
 EXTRA = {
-    "duplicate_suspects": _dup_suspects,
+    "duplicate_suspects": _dup_suspects + [
+        p for p in _entity_dup_suspects
+        if p.get("confidence") == "high_confidence"],
     # 2026-10-20 owner decision eda9f1100d5d (audit Issue 3 / Rec 2):
-    # report-only ENTITY-based duplicate probe appended to the same
-    # adjudication flow — pairs the title-jaccard probe cannot see because the
-    # headlines were reworded past it. Never merges; pairs the title probe
-    # already surfaced are skipped so each pair is adjudicated once.
-    "entity_dup_suspects": merge_mod.entity_dup_suspects(
-        _all_stories, NOW,
-        exclude={frozenset((x["a"], x["b"])) for x in _dup_suspects},
-        # audit-dismissed pairs (sweep_exclusions.json) are settled: the title
-        # probe already honors them, and without passing them here the entity
-        # probe re-reported pairs dismissed on 10-21/10-25/10-26/10-31 every
-        # following day (2026-11-01 audit Issue 3).
-        exclusions=_sweep_exclusions,
-        max_out=merge_mod.AUDIT_ENTITY_DUP_CAP, stats=_entity_dup_stats),
+    # report-only ENTITY-based duplicate probe. Never merges; pairs the title
+    # probe already surfaced are skipped so each pair is adjudicated once.
+    "entity_dup_suspects": _entity_dup_suspects,
     # how many pairs the store actually holds vs how many the section got
     # (qualifying/returned/capped/store_pool) — see merge.AUDIT_ENTITY_DUP_CAP
     "entity_dup_probe": _entity_dup_stats,

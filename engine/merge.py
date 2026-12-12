@@ -431,9 +431,71 @@ ENTITY_DUP_CAP = 10
 AUDIT_ENTITY_DUP_CAP = 25
 
 
+# Confidence PRIORITY on the same report-only table (2026-12-12 audit Issue 2
+# / Rec 3, owner decision 7f51b4f40b1e). This is NOT a merge licence and NOT a
+# jaccard floor: Woolworths (0.22), Chaos (0.15-0.20) and PhantomPulse (0.22)
+# are all below 0.25 and must still be flagged. A pair is `high_confidence`
+# only when (a) it has an identity anchor — a shared CVE, a canonical campaign
+# alias, or a shared named actor/victim/product (`shared_ent`, the probe's
+# entity anchor) — AND (b) both stories' EVENTS independently corroborate one
+# incident: the same URL, the same numeric figure, or the same named figure
+# (researcher/organization/actor/place) beyond words already in the two
+# headlines. CISA's re-report of the JetBrains CVE shares the CVE but adds a
+# new KEV development, so its events carry no such corroboration and it stays
+# `advisory`. The event store is loaded lazily, once, and tests inject their
+# own `events` dict; a missing event contributes no evidence, never a crash.
+HIGH_CONF_EVIDENCE_NOISE = frozenset("""
+    mastodon https http via amp article link post posts news blog read more
+    source sources gbhackers globally trusted platform securityweek
+    bleepingcomputer therecord thehackernews darkreading scmagazine
+    helpnetsecurity cybersecuritynews
+""".split())
+_DUP_FIGURE_RE = re.compile(
+    r"\b\d+(?:[.,]\d+)?\s*(?:million|billion|thousand|m|bn|percent|%|"
+    r"victims?|customers?|records?|arrests?|arrested|sites?|servers?|users?|"
+    r"companies|organizations|GB|TB)\b", re.I)
+
+
+def _event_confidence_evidence(story, events, extra_stop):
+    """(urls, figures, named figures) from a story's merged events."""
+    urls, figures, names = set(), set(), set()
+    for ref in story.get("events") or []:
+        ev = events.get(ref.get("event_id")) if isinstance(ref, dict) else None
+        if not isinstance(ev, dict):
+            continue
+        url = norm_url(ev.get("url") or "")
+        if url:
+            urls.add(url)
+        text = (ev.get("title") or "") + " " + (ev.get("content_md") or "")
+        for match in _DUP_FIGURE_RE.finditer(text):
+            figures.add(re.sub(r"\s+", " ", match.group(0).lower()))
+        strong, loose = _entity_tokens(text, extra_stop)
+        names |= strong | loose
+    return urls, figures, names
+
+
+def _pair_confidence(shared_ent, shared_campaign, cves_a, cves_b,
+                     evidence_a, evidence_b, headline_entities):
+    """Return (confidence, evidence) for one surfaced pair. See the note
+    above HIGH_CONF_EVIDENCE_NOISE: the anchor plus event corroboration."""
+    if not ((cves_a & cves_b) or shared_campaign or shared_ent):
+        return "advisory", []
+    urls = evidence_a[0] & evidence_b[0]
+    figures = evidence_a[1] & evidence_b[1]
+    names = (evidence_a[2] & evidence_b[2]) - headline_entities
+    evidence = []
+    if urls:
+        evidence.append("shared_event_urls")
+    if figures:
+        evidence.append("shared_figures")
+    if names:
+        evidence.append("shared_named_figures")
+    return ("high_confidence" if evidence else "advisory"), evidence
+
+
 def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                         max_out=ENTITY_DUP_CAP, max_age_days=45,
-                        window_days=10, stats=None):
+                        window_days=10, stats=None, events=None):
     """Entity-based near-duplicate LIVE story pairs, REPORT-ONLY (2026-10-20
     owner decision eda9f1100d5d, audit Issue 3 / Rec 2): the pairs the
     title-jaccard probe (duplicate_suspects, floor 0.5) cannot see because the
@@ -479,9 +541,18 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
     a pair an earlier audit read and rejected is settled, so it must not be
     re-reported every day (2026-11-01 audit: six pairs dismissed on 10-21,
     10-25, 10-26, 10-31 were still in today's list because this probe
-    ignored the file the sweep honors)."""
+    ignored the file the sweep honors).
+
+    Every surfaced pair carries `confidence` (`high_confidence` or `advisory`)
+    plus the evidence keys that made it high. `events` is an optional injected
+    event dict for offline fixtures; production callers read the merged event
+    store lazily. Confidence NEVER changes the predicate, cap, stats or merge
+    behaviour — it only lets audit.py promote corroborated pairs into the
+    title-probe adjudication payload."""
     from audit_checks import SUSPECT_GENERIC   # lazy: audit_checks imports merge
     generic_stop = GENERIC | SUSPECT_GENERIC
+    evidence_stop = (generic_stop | ENTITY_BOILERPLATE | BR_STOP
+                     | BR_CYBER_STOP | HIGH_CONF_EVIDENCE_NOISE)
     aliases = load_campaign_aliases()
     settled = exclusions or frozenset()
     cutoff = (now - timedelta(days=max_age_days)).strftime("%Y-%m-%dT%H:%M:%S")
@@ -501,6 +572,8 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
     story_cves = [{str(c).upper() for c in (s.get("cves") or [])}
                   for s in pool]
     out = []
+    event_store = None
+    evidence_cache = {}
     for i in range(len(pool)):
         for j in range(i + 1, len(pool)):
             pair = frozenset((pool[i]["id"], pool[j]["id"]))
@@ -549,6 +622,25 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
             inter = len(disc[i] & disc[j])
             jj = inter / len(disc[i] | disc[j]) if (disc[i] | disc[j]) else 0.0
             newest = max(pool[i]["first_seen"], pool[j]["first_seen"])
+            # Confidence is derived only for pairs that SURFACE. The event
+            # store is read once per invocation (warm cache ~0.4 s) and only
+            # when at least one pair qualifies; injected fixtures stay offline.
+            if events is None:
+                if event_store is None:
+                    event_store = load_events()
+                source_events = event_store
+            else:
+                source_events = events
+            for k in (i, j):
+                if k not in evidence_cache:
+                    evidence_cache[k] = _event_confidence_evidence(
+                        pool[k], source_events, evidence_stop)
+            ent_i = _entity_tokens(ta, evidence_stop)
+            ent_j = _entity_tokens(tb, evidence_stop)
+            headline_entities = ent_i[0] | ent_i[1] | ent_j[0] | ent_j[1]
+            confidence, confidence_evidence = _pair_confidence(
+                shared_ent, shared_campaign, ci, cj,
+                evidence_cache[i], evidence_cache[j], headline_entities)
             out.append({"a": pool[i]["id"], "b": pool[j]["id"],
                         "jaccard": round(jj, 2),
                         "title_a": ta[:70], "title_b": tb[:70],
@@ -556,7 +648,9 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                         "shared_campaigns": sorted(shared_campaign),
                         "shared_tokens": len(shared_tok),
                         "first_seen_gap_days": gap,
-                        "newest_first_seen": newest})
+                        "newest_first_seen": newest,
+                        "confidence": confidence,
+                        "confidence_evidence": confidence_evidence})
     # Newest pair first: the probe exists to catch reworded duplicates BEFORE
     # the digest links them, so today's pairs outrank the deep backlog (which
     # the score-0 sweep and the daily merge budget drain over time). Entity
