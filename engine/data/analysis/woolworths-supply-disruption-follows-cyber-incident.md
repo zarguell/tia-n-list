@@ -1,0 +1,3 @@
+Woolworths has been hit by a cyber incident that is affecting store supply and customer services. Australian reporting says customers are seeing empty shelves, with everyday rewards points returning and pork deliveries slashed, while a Dutch post frames the disruption as a pre-Christmas outage.
+
+The available material is social and news aggregation rather than a vendor advisory, so root cause, scope, and recovery timeline are not established. Treat the operational impact as reported but unverified until Woolworths publishes an incident statement.
