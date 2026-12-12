@@ -1,0 +1,1 @@
+A Windows C++ client called Eris (after its own class names) falls back to SHA-256-generated domains when its DuckDNS server goes dark. One seed is today’s date. The other is whatever BlockCypher returns for the balance of the Bitcoin genesis address. Article Link: The DGA of Eris - Advent of DGAs - Day 12
