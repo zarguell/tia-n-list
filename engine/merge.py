@@ -15,6 +15,7 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 
 from build_registry import (clean_title, tokens, domain_of,
                             STOP as BR_STOP, CYBER_STOP as BR_CYBER_STOP)
@@ -186,6 +187,65 @@ CLAIM_VERB_RE = re.compile(
     r"compromise(s|d)?|victim(s)?|leak(s|ed)?|encrypt(s|ed)?|demand(s)?|"
     r"hack(s|ed|ing)?|breach(es|ed)?|disrupt(s|ed)?|extort(s|ed)?)\b", re.I)
 ACTOR_WINDOW_DAYS = 14      # merge same-actor claims only into an ACTIVE series
+
+# ── campaign aliases (2026-11-16 audit Issue 4 / Rec 4, owner decision
+# 16a609e24bf1). Two vendors named the same GitHub CI-secret-stealer operation
+# ("GhostAction" / "wfx-loot"), so the store minted a dozen fragments and the
+# digest kept demoting "re-reports" of a story it could not see as one. The
+# identity is DATA, not an if/elif in the engine: add a campaign here (canonical
+# + its aliases) and both the entity probe and score.py canonicalize it.
+CAMPAIGN_ALIASES_PATH = os.path.join(ENGINE, "campaign_aliases.json")
+CONFIRMED_CAMPAIGN_MERGES_PATH = os.path.join(
+    ENGINE, "confirmed_campaign_merges.json")
+
+
+def load_campaign_aliases(path=None):
+    """phrase -> canonical campaign token, from campaign_aliases.json.
+
+    A phrase is normalized to space-separated lowercase alnum words, so
+    'wfx-loot', 'wfx loot' and 'WFX Loot' are one key. Fail-open: a missing or
+    corrupt table disables aliasing rather than stalling the hourly pass.
+    Cached per path: score.py asks for this on every event of every story.
+    """
+    return _load_campaign_aliases(path or CAMPAIGN_ALIASES_PATH)
+
+
+@lru_cache(maxsize=8)
+def _load_campaign_aliases(path):
+    raw = _load_json_or_default(path, {})
+    out = {}
+    if not isinstance(raw, dict):
+        return out
+    for entry in raw.get("campaigns", []):
+        if not isinstance(entry, dict):
+            continue
+        canonical = " ".join(re.findall(
+            r"[a-z0-9]+", str(entry.get("canonical") or "").lower()))
+        if not canonical:
+            continue
+        canon_token = canonical.replace(" ", "-")
+        for name in [canonical] + [str(x) for x in (entry.get("aliases") or [])]:
+            phrase = " ".join(re.findall(r"[a-z0-9]+", name.lower()))
+            if phrase:
+                out[phrase] = canon_token
+    return out
+
+
+def campaign_tokens(text, aliases=None):
+    """Canonical campaign tokens NAMED in RAW title/body text (phrase-aware).
+
+    Callers MUST pass raw text: matching single tokens of a discriminator set
+    would fold unrelated headlines ('class action', 'Ghost CMS', 'GitHub
+    Action RCE') into the campaign via the 'action'/'ghost' alias words.
+    """
+    aliases = load_campaign_aliases() if aliases is None else aliases
+    words = " ".join(re.findall(r"[a-z0-9]+", (text or "").lower()))
+    out = set()
+    for phrase, canonical in aliases.items():
+        pattern = re.escape(phrase).replace("\\ ", r"[\s-]+")
+        if re.search(r"(?<![a-z0-9])" + pattern + r"(?![a-z0-9])", words):
+            out.add(canonical)
+    return out
 
 
 def _norm_tokens(title, minlen=4):
@@ -372,9 +432,71 @@ ENTITY_DUP_CAP = 10
 AUDIT_ENTITY_DUP_CAP = 25
 
 
+# Confidence PRIORITY on the same report-only table (2026-12-12 audit Issue 2
+# / Rec 3, owner decision 7f51b4f40b1e). This is NOT a merge licence and NOT a
+# jaccard floor: Woolworths (0.22), Chaos (0.15-0.20) and PhantomPulse (0.22)
+# are all below 0.25 and must still be flagged. A pair is `high_confidence`
+# only when (a) it has an identity anchor — a shared CVE, a canonical campaign
+# alias, or a shared named actor/victim/product (`shared_ent`, the probe's
+# entity anchor) — AND (b) both stories' EVENTS independently corroborate one
+# incident: the same URL, the same numeric figure, or the same named figure
+# (researcher/organization/actor/place) beyond words already in the two
+# headlines. CISA's re-report of the JetBrains CVE shares the CVE but adds a
+# new KEV development, so its events carry no such corroboration and it stays
+# `advisory`. The event store is loaded lazily, once, and tests inject their
+# own `events` dict; a missing event contributes no evidence, never a crash.
+HIGH_CONF_EVIDENCE_NOISE = frozenset("""
+    mastodon https http via amp article link post posts news blog read more
+    source sources gbhackers globally trusted platform securityweek
+    bleepingcomputer therecord thehackernews darkreading scmagazine
+    helpnetsecurity cybersecuritynews
+""".split())
+_DUP_FIGURE_RE = re.compile(
+    r"\b\d+(?:[.,]\d+)?\s*(?:million|billion|thousand|m|bn|percent|%|"
+    r"victims?|customers?|records?|arrests?|arrested|sites?|servers?|users?|"
+    r"companies|organizations|GB|TB)\b", re.I)
+
+
+def _event_confidence_evidence(story, events, extra_stop):
+    """(urls, figures, named figures) from a story's merged events."""
+    urls, figures, names = set(), set(), set()
+    for ref in story.get("events") or []:
+        ev = events.get(ref.get("event_id")) if isinstance(ref, dict) else None
+        if not isinstance(ev, dict):
+            continue
+        url = norm_url(ev.get("url") or "")
+        if url:
+            urls.add(url)
+        text = (ev.get("title") or "") + " " + (ev.get("content_md") or "")
+        for match in _DUP_FIGURE_RE.finditer(text):
+            figures.add(re.sub(r"\s+", " ", match.group(0).lower()))
+        strong, loose = _entity_tokens(text, extra_stop)
+        names |= strong | loose
+    return urls, figures, names
+
+
+def _pair_confidence(shared_ent, shared_campaign, cves_a, cves_b,
+                     evidence_a, evidence_b, headline_entities):
+    """Return (confidence, evidence) for one surfaced pair. See the note
+    above HIGH_CONF_EVIDENCE_NOISE: the anchor plus event corroboration."""
+    if not ((cves_a & cves_b) or shared_campaign or shared_ent):
+        return "advisory", []
+    urls = evidence_a[0] & evidence_b[0]
+    figures = evidence_a[1] & evidence_b[1]
+    names = (evidence_a[2] & evidence_b[2]) - headline_entities
+    evidence = []
+    if urls:
+        evidence.append("shared_event_urls")
+    if figures:
+        evidence.append("shared_figures")
+    if names:
+        evidence.append("shared_named_figures")
+    return ("high_confidence" if evidence else "advisory"), evidence
+
+
 def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                         max_out=ENTITY_DUP_CAP, max_age_days=45,
-                        window_days=10, stats=None):
+                        window_days=10, stats=None, events=None):
     """Entity-based near-duplicate LIVE story pairs, REPORT-ONLY (2026-10-20
     owner decision eda9f1100d5d, audit Issue 3 / Rec 2): the pairs the
     title-jaccard probe (duplicate_suspects, floor 0.5) cannot see because the
@@ -402,6 +524,10 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
         sub-4-char words like 'api', so the entity set is what lets the
         reworded OpenCode pair reach the bar),
       - first_seen within `window_days` of each other (the audit's ~10 days),
+        EXCEPT when both titles name the same aliased campaign (the alias is
+        a durable identity, so a 2025 GhostAction story and a 2026 wfx-loot
+        re-report are still one pair); that alias also satisfies the
+        distinctive-token bar on its own,
       - NOT distinct CVE sets: both empty or intersecting. Pairs where BOTH
         sides carry disjoint CVE sets are different disclosures, exonerated;
       - distinct advisory/series codes or disjoint report periods exonerate
@@ -416,9 +542,19 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
     a pair an earlier audit read and rejected is settled, so it must not be
     re-reported every day (2026-11-01 audit: six pairs dismissed on 10-21,
     10-25, 10-26, 10-31 were still in today's list because this probe
-    ignored the file the sweep honors)."""
+    ignored the file the sweep honors).
+
+    Every surfaced pair carries `confidence` (`high_confidence` or `advisory`)
+    plus the evidence keys that made it high. `events` is an optional injected
+    event dict for offline fixtures; production callers read the merged event
+    store lazily. Confidence NEVER changes the predicate, cap, stats or merge
+    behaviour — it only lets audit.py promote corroborated pairs into the
+    title-probe adjudication payload."""
     from audit_checks import SUSPECT_GENERIC   # lazy: audit_checks imports merge
     generic_stop = GENERIC | SUSPECT_GENERIC
+    evidence_stop = (generic_stop | ENTITY_BOILERPLATE | BR_STOP
+                     | BR_CYBER_STOP | HIGH_CONF_EVIDENCE_NOISE)
+    aliases = load_campaign_aliases()
     settled = exclusions or frozenset()
     cutoff = (now - timedelta(days=max_age_days)).strftime("%Y-%m-%dT%H:%M:%S")
     pool = sorted((s for s in stories.values()
@@ -426,13 +562,19 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                    and s.get("last_seen", "") >= cutoff),
                   key=lambda s: s["id"])
     titles = [s.get("title", "") for s in pool]
-    disc = [title_discriminators(t) for t in titles]
+    # Campaign aliases are identity, not phrasing: 'wfx-loot' and
+    # 'GhostAction' contribute the SAME discriminator, so a long-running
+    # campaign's re-reports can clear the 2-distinctive-token bar.
+    campaigns = [campaign_tokens(t, aliases) for t in titles]
+    disc = [title_discriminators(t) | campaigns[k] for k, t in enumerate(titles)]
     ents = [_entity_tokens(t, generic_stop) for t in titles]
     strong = [e[0] for e in ents]
     loose = [e[1] for e in ents]
     story_cves = [{str(c).upper() for c in (s.get("cves") or [])}
                   for s in pool]
     out = []
+    event_store = None
+    evidence_cache = {}
     for i in range(len(pool)):
         for j in range(i + 1, len(pool)):
             pair = frozenset((pool[i]["id"], pool[j]["id"]))
@@ -446,6 +588,13 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
             # (acronym/compound or sentence-case proper noun) on at least one
             shared_ent = ((strong[i] & loose[j]) | (loose[i] & strong[j]))
             shared_ent = (shared_ent | actor)
+            # Same campaign under two vendor names: a durable identity anchor
+            # (the 2026-11-16 GhostAction/wfx-loot finding). A campaign can be
+            # re-reported months apart, so the 10-day first_seen window does
+            # NOT exonerate an alias-matched pair; max_age_days still bounds
+            # the scan.
+            shared_campaign = campaigns[i] & campaigns[j]
+            shared_ent |= shared_campaign
             if not shared_ent:
                 continue
             oi = set(_DAY_ORDINAL_RE.findall(titles[i]))
@@ -454,7 +603,9 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                 continue              # recurring series, different installments
             shared_tok = (disc[i] & disc[j]) - SUSPECT_GENERIC
             distinctive = shared_tok | shared_ent
-            if len(distinctive) < 2:
+            # A named campaign is itself the identity: 'GhostAction Returns'
+            # and 'wfx-loot: CI stealer' may share only that alias token.
+            if len(distinctive) < 2 and not shared_campaign:
                 continue
             ci, cj = story_cves[i], story_cves[j]
             if ci and cj and not (ci & cj):
@@ -467,18 +618,40 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
                            - parse_utc(pool[j]["first_seen"])).days)
             except (KeyError, ValueError, TypeError):
                 continue
-            if gap > window_days:
+            if gap > window_days and not shared_campaign:
                 continue
             inter = len(disc[i] & disc[j])
             jj = inter / len(disc[i] | disc[j]) if (disc[i] | disc[j]) else 0.0
             newest = max(pool[i]["first_seen"], pool[j]["first_seen"])
+            # Confidence is derived only for pairs that SURFACE. The event
+            # store is read once per invocation (warm cache ~0.4 s) and only
+            # when at least one pair qualifies; injected fixtures stay offline.
+            if events is None:
+                if event_store is None:
+                    event_store = load_events()
+                source_events = event_store
+            else:
+                source_events = events
+            for k in (i, j):
+                if k not in evidence_cache:
+                    evidence_cache[k] = _event_confidence_evidence(
+                        pool[k], source_events, evidence_stop)
+            ent_i = _entity_tokens(ta, evidence_stop)
+            ent_j = _entity_tokens(tb, evidence_stop)
+            headline_entities = ent_i[0] | ent_i[1] | ent_j[0] | ent_j[1]
+            confidence, confidence_evidence = _pair_confidence(
+                shared_ent, shared_campaign, ci, cj,
+                evidence_cache[i], evidence_cache[j], headline_entities)
             out.append({"a": pool[i]["id"], "b": pool[j]["id"],
                         "jaccard": round(jj, 2),
                         "title_a": ta[:70], "title_b": tb[:70],
                         "shared_entities": sorted(shared_ent),
+                        "shared_campaigns": sorted(shared_campaign),
                         "shared_tokens": len(shared_tok),
                         "first_seen_gap_days": gap,
-                        "newest_first_seen": newest})
+                        "newest_first_seen": newest,
+                        "confidence": confidence,
+                        "confidence_evidence": confidence_evidence})
     # Newest pair first: the probe exists to catch reworded duplicates BEFORE
     # the digest links them, so today's pairs outrank the deep backlog (which
     # the score-0 sweep and the daily merge budget drain over time). Entity
@@ -696,6 +869,77 @@ def absorb_cti_on_merge(stories, frm, into, *, cti_dir=None,
     return line
 
 
+def absorb_analysis_on_merge(stories, frm, into, *, analysis_dir=None,
+                             archive_dir=None, log=None):
+    """Apply the analysis counterpart of absorb_cti_on_merge on a story merge.
+
+    A CTI record has an absorption path, but the authored analysis at
+    ``analysis/<id>.md`` did not: merging a documented story left the loser's
+    file live in the ``analysis/*.md`` glob (it renders nowhere — shells are
+    redirects — while inflating the coverage count), and the canonical kept
+    whichever write-up it happened to have. The CA v. OpenAI pair needed a
+    human to work out which analysis survived (2026-11-17 audit Rec 6).
+
+    Winner rule, explicit and deterministic:
+      * canonical has a file -> its prose and marker WIN; a loser file is
+        ARCHIVED to ``analysis/.archive/`` (never deleted, and outside every
+        consumer's non-recursive glob).
+      * only the loser has a file -> the file is PROMOTED to the canonical
+        id and the canonical story's ``analysis`` marker is replaced by the
+        loser's (or stamped from the file mtime when no marker exists).
+      * neither has a file -> no-op.
+
+    The loser is a redirect shell after the merge, so its own marker is
+    always cleared. ``stories`` is mutated in place; callers persist it.
+    Returns a log line, or None. Existing orphan files are a separate
+    background backfill (cleanup_ghosts.py), not part of this path.
+    """
+    analysis_dir = analysis_dir or ANALYSIS_DIR
+    archive_dir = archive_dir or os.path.join(analysis_dir, ".archive")
+    if frm == into:
+        return None
+    loser_path = os.path.join(analysis_dir, f"{frm}.md")
+    canon_path = os.path.join(analysis_dir, f"{into}.md")
+    loser_exists, canon_exists = os.path.exists(loser_path), os.path.exists(canon_path)
+    if not (loser_exists or canon_exists):
+        return None
+    stories = stories if isinstance(stories, dict) else {}
+    loser_story = stories.get(frm)
+    canon_story = stories.get(into)
+
+    if canon_exists:
+        if loser_exists:
+            os.makedirs(archive_dir, exist_ok=True)
+            dest = os.path.join(archive_dir, f"{frm}.md")
+            n = 1
+            while os.path.exists(dest):
+                dest = os.path.join(archive_dir, f"{frm}.{n}.md")
+                n += 1
+            os.replace(loser_path, dest)
+        line = (f"analysis {frm} -> {into}: canonical write-up kept"
+                + ("; loser archived to " + os.path.basename(archive_dir) + "/"
+                   if loser_exists else ""))
+    else:
+        # Loser-only: the only authored write-up must survive under the
+        # canonical id, and the canonical marker must describe that file.
+        os.replace(loser_path, canon_path)
+        marker = dict((loser_story or {}).get("analysis") or {})
+        if not marker.get("updated_at"):
+            marker["updated_at"] = datetime.fromtimestamp(
+                os.path.getmtime(canon_path), timezone.utc).isoformat().replace("+00:00", "Z")
+        if canon_story is not None:
+            canon_story["analysis"] = marker
+        line = (f"analysis {frm} promoted to {into}: canonical marker updated "
+                f"({marker['updated_at']})")
+
+    if loser_story is not None:
+        loser_story.pop("analysis", None)
+    if log is not None:
+        log.append(line)
+    print(f"  {line}")
+    return line
+
+
 def clear_shell_score(story):
     """A merged-away redirect shell owns no events, so its pre-merge score
     and breakdown must not survive the merge (2026-11-16 audit Issue 5,
@@ -776,6 +1020,87 @@ def sweep_score0_merges(stories, events=None, *, stories_dir=None,
             s.setdefault("score", 0.0)
         backfill_score_breakdown(s)
         s.setdefault("score", 0.0)
+        write_json(os.path.join(stories_dir, sid + ".json"), s)
+    return log
+
+
+def load_confirmed_campaign_merges(path=None):
+    """Adjudicated campaign pairs the HOURLY may merge without the audit's
+    two-merge budget (2026-11-16 audit Issue 4 / Rec 4, owner decision
+    16a609e24bf1). Explicit, code-side rows only: the unattended path never
+    guesses a duplicate from the entity probe alone.
+    """
+    raw = _load_json_or_default(
+        path or CONFIRMED_CAMPAIGN_MERGES_PATH, {"merges": []})
+    out = []
+    if not isinstance(raw, dict):
+        return out
+    for m in raw.get("merges", []):
+        if (isinstance(m, dict) and m.get("from") and m.get("into")
+                and m.get("campaign")):
+            out.append(m)
+    return out
+
+
+def sweep_confirmed_campaign_merges(stories, *, path=None, aliases=None,
+                                     events=None, reddit_posts=None,
+                                     stories_dir=None, log=None):
+    """Hourly, idempotent application of confirmed campaign-alias merges.
+
+    A row fires only when BOTH stories are live and actually name the row's
+    campaign alias. The loser keeps its json with merged_into + 0 events (old
+    URLs still redirect); its CTI record is absorbed/archived; the canonical
+    keeps its own identity and is rescored with the moved events. No story
+    file is deleted. Returns the merge log (one line per applied row).
+    """
+    from repair_dedupe import merge_story, recompute_derived_fields
+    log = log if log is not None else []
+    aliases = load_campaign_aliases() if aliases is None else aliases
+    touched = set()
+    for m in load_confirmed_campaign_merges(path):
+        frm, into, campaign = m["from"], m["into"], m["campaign"]
+        loser, winner = stories.get(frm), stories.get(into)
+        if not loser or not winner:
+            continue
+        if loser.get("merged_into") or winner.get("merged_into"):
+            continue                  # already applied (idempotent)
+        # One side is enough: an explicit row is the adjudication ('Attacker
+        # Targets 60,000 GitHub Repositories...' does not name its campaign in
+        # the headline). If NEITHER side matches, the alias table changed and
+        # the row must never fire on a guess.
+        names = (campaign_tokens(loser.get("title"), aliases)
+                 | campaign_tokens(winner.get("title"), aliases))
+        if campaign not in names:
+            continue
+        merge_story(stories, frm, into, log)
+        # The deterministic merge path zeroes the shell (decision 92a620349a94);
+        # keep this sweep safe when it runs before that fix ships.
+        loser["score"] = 0.0
+        loser["score_breakdown"] = {}
+        absorb_cti_on_merge(stories, frm, into, log=log)
+        touched.update((frm, into))
+    if not touched:
+        return log
+    events = load_events() if events is None else events
+    recompute_derived_fields(stories, events, only=touched)
+    if reddit_posts is None:
+        from store import load_social_posts
+        reddit_posts = load_social_posts()
+    stories_dir = stories_dir or STORIES
+    for sid in sorted(touched):
+        s = stories[sid]
+        if s.get("merged_into"):
+            write_json(os.path.join(stories_dir, sid + ".json"), s)
+            continue
+        try:
+            sc = hot_score(s, events, reddit_posts)
+            s["score"] = sc["score"]
+            s["score_breakdown"] = {k: v for k, v in sc.items() if k != "score"}
+            update_peak(s, sc)
+        except Exception as e:
+            print(f"  WARN: score {sid}: {e}")
+            s.setdefault("score", 0.0)
+        backfill_score_breakdown(s)
         write_json(os.path.join(stories_dir, sid + ".json"), s)
     return log
 
@@ -1067,6 +1392,36 @@ TITLE_HASHTAG_DEBRIS_RE = re.compile(r"(?<![A-Za-z0-9])#\s*(?=\w)")
 # invisible variation selector.
 TITLE_ZW_RESIDUE = "\ufe0f\u200b\u200c\u200d\u2060\ufeff"
 
+# ── social-commentary headline hygiene (2026-11-14 owner decision
+# 15b8072c02e6, audit Issue 5 / Rec 5). The 10-18/10-19 debris rules keyed on
+# MARKUP (# markers, truncated URLs), so a clean-reading social post still
+# became a published headline: the Glow PixelLeak story was titled with the
+# founding Reddit AMA invitation. Detect the COMMENTARY shape instead, and
+# never prefer it over a real outlet headline. The marker list is explicit and
+# narrow; a legitimate question-form outlet headline is not a promo.
+_SOCIAL_PROMO_MARKERS = (
+    r"\bama\s+about\b",
+    r"\bask\s+me\s+anything\b",
+    r"\bpretty\s+much\s+anything\s+about\b",
+    r"\b(?:what|who)\s+do\s+you\s+(?:think|use|run)\b[^.?!]*\?",
+    r"\b(?:any|anyone|everyone)\s+(?:else\s+)?(?:thoughts|ideas|questions)\b",
+    r"\b(?:do|does)\s+anyone\s+else\b[^.?!]*\?",
+    r"\b(?:we|i)(?:'ve)?\s+just\s+(?:released|launched|shipped|published)\b",
+    r"\bour\s+(?:new\s+)?(?:post|article|write[\s-]?up)\b\s*"
+    r"(?:[:,]|about\b|on\b|explains?\b|details?\b|covers?\b)",
+)
+SOCIAL_PROMO_RE = re.compile("|".join(_SOCIAL_PROMO_MARKERS), re.I)
+# The trailing invitation / first-person promo, including the sentence that
+# introduces it, is the part to discard; the preceding claim stays verbatim.
+SOCIAL_PROMO_TAIL_RE = re.compile(
+    r"[.!?;:]\s*(?:" + "|".join(_SOCIAL_PROMO_MARKERS) + r").*$", re.I)
+SOCIAL_PROMO_LEAD_RE = re.compile(
+    r"^\s*(?:(?:we|i)(?:'ve)?\s+just\s+(?:released|launched|shipped|published)\b"
+    r"\s*[:,;\-–—]?\s*"
+    r"|our\s+(?:new\s+)?(?:post|article|write[\s-]?up)\b\s*"
+    r"(?:[:,;\-–—]|explains?\b|details?\b|covers?\b|about\b|on\b)\s*)",
+    re.I)
+
 
 def strip_title_debris(title):
     """Remove raw toot/aggregator debris from a headline: `#` hashtag MARKERS
@@ -1114,6 +1469,28 @@ def _raw_title(title):
                 or TITLE_HASHTAG_DEBRIS_RE.search(t))
 
 
+def _social_promo_title(title):
+    """True when a headline is social commentary framing (AMA invitation,
+    ask-me-anything, audience-addressed question, first-person promo), not a
+    publishable headline — 2026-11-14 owner decision 15b8072c02e6."""
+    return bool(SOCIAL_PROMO_RE.search(title or ""))
+
+
+def _strip_social_promo_framing(title):
+    """Drop only the social framing; keep the claim the post already made.
+
+    Used when no clean outlet headline exists, so the fallback never invents
+    a headline or adds a claim. An empty result (an AMA-only post) keeps the
+    original text.
+    """
+    t = (title or "").strip()
+    m = SOCIAL_PROMO_TAIL_RE.search(t)
+    if m:
+        t = t[:m.start()].strip()
+    t = SOCIAL_PROMO_LEAD_RE.sub("", t).strip(" \t-–—:;,")
+    return t or (title or "").strip()
+
+
 def preferred_title(story, events_by_id=None):
     """The story's display title after an event attaches, or None to keep it.
 
@@ -1123,13 +1500,18 @@ def preferred_title(story, events_by_id=None):
     toot/aggregator headline, prefer the newest clean event title, non-social
     routes first (an outlet's clean headline beats a social repost of it); if
     no event has a clean title, strip the raw debris so it never renders.
+    The 2026-11-14 extension (owner decision 15b8072c02e6) additionally treats
+    clean-reading SOCIAL commentary framing as non-preferred: a newest clean
+    non-social event title wins, else the framing is stripped from the current
+    title without inventing a claim.
     """
     if events_by_id is None:
         events_by_id = globals().get("events") or {}
     cur = (story.get("title") or "").strip()
     if not cur:
         return None
-    if not _raw_title(cur):
+    social = _social_promo_title(cur)
+    if not _raw_title(cur) and not social:
         # A clean headline with NO capitals is the 2026-11-06 defect: the
         # old heal returned None here, so an all-lowercase title survived
         # forever. Sentence-case it; mixed-case brands stay untouched.
@@ -1139,15 +1521,15 @@ def preferred_title(story, events_by_id=None):
              for r in story.get("events", [])
              if r.get("event_id") in events_by_id
              and (events_by_id[r["event_id"]].get("title") or "").strip()]
+    cands = [e for e in cands
+             if not _raw_title(e["title"]) and not _social_promo_title(e["title"])]
     cands.sort(key=lambda e: e.get("published_at") or "", reverse=True)
     for e in cands:                       # newest non-social clean title
-        if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES) \
-                and not _raw_title(e.get("title")):
+        if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES):
             return _display_title(e["title"])
     for e in cands:                       # then any route's clean title
-        if not _raw_title(e.get("title")):
-            return _display_title(e["title"])
-    t = _display_title(cur)
+        return _display_title(e["title"])
+    t = _display_title(_strip_social_promo_framing(cur) if social else cur)
     return t if t and t != cur else None
 
 
@@ -1164,7 +1546,9 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
     and the healed title is written back to the story json. For a story that
     has a CTI record, a record title that is itself raw debris is healed to
     the story's title: the CTI case page renders the record title verbatim,
-    so leaving it would keep the debris published. Returns
+    so leaving it would keep the debris published. Clean social-commentary
+    framing is healed on both the story and its CTI case title too (the
+    2026-11-14 extension of the same rule). Returns
     (stories_healed, cti_records_healed); pure except for the file writes.
     """
     if events_by_id is None:
@@ -1189,11 +1573,12 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
         except (json.JSONDecodeError, ValueError, OSError):
             continue
         # Raw CTI debris still heals to the story title (the older contract);
-        # an otherwise clean all-lowercase case title is sentence-cased in
-        # place, so the CTI case page cannot keep an all-lowercase H1.
+        # a social-promo case title heals to it too. An otherwise clean
+        # all-lowercase case title is sentence-cased in place, so the CTI case
+        # page cannot keep an all-lowercase H1.
         r_title = r.get("title") or ""
         new_title = (sentence_case_lower_title(s["title"])
-                     if _raw_title(r_title)
+                     if _raw_title(r_title) or _social_promo_title(r_title)
                      else sentence_case_lower_title(r_title))
         if new_title != r_title:
             r["title"] = new_title
@@ -1368,6 +1753,15 @@ def main():
         target_slug = target or (next(s for s in stories.values() if s["events"] and s["events"][-1]["event_id"] == eid)["id"])
         if target_slug not in manifest["stories_per_day"][day]:
             manifest["stories_per_day"][day].append(target_slug)
+
+    # Entity-confirmed campaign merges move out of the audit's 2-merge budget
+    # into the hourly (2026-11-16 audit Issue 4 / Rec 4, owner decision
+    # 16a609e24bf1): only explicit alias-confirmed rows in the code-side table
+    # fire, and only while both stories still carry the campaign name.
+    confirmed_log = sweep_confirmed_campaign_merges(stories)
+    if confirmed_log:
+        print(f"campaign merges: {len([x for x in confirmed_log if x.startswith('merge ')])} "
+              f"({'; '.join(x for x in confirmed_log if x.startswith('merge '))})")
 
     for s in stories.values():
         if s["id"] in frozen:

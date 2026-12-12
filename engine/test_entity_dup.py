@@ -445,6 +445,149 @@ check("audit run returns all 12", len(audit_pairs), 12)
 check("audit run reports not capped when the backlog fits",
       audit_stats["capped"], False)
 
+# ── 11. campaign aliases are one identity (2026-11-16 Issue 4 / Rec 4) ─
+print("11. entity probe folds GhostAction and wfx-loot into one campaign")
+ALIAS = {
+    "ga-canonical": story(
+        "ga-canonical",
+        "GhostAction Supply Chain Campaign Returns",
+        "2026-09-25T13:00:00Z", last_seen="2026-10-24T10:00:00Z"),
+    "wfx-fragment": story(
+        "wfx-fragment",
+        "wfx-loot: A CI Secret Stealer Pushed With Stolen GitHub Credentials",
+        "2026-10-24T14:45:42Z", last_seen="2026-10-24T14:45:42Z"),
+}
+alias_pairs = merge.entity_dup_suspects(ALIAS, NOW, max_out=None)
+check("alias pair surfaces despite a 29-day first_seen gap", len(alias_pairs), 1)
+if alias_pairs:
+    check("shared campaign is canonicalized",
+          alias_pairs[0]["shared_campaigns"], ["ghostaction"])
+    check("the alias bypasses only the 10-day window",
+          alias_pairs[0]["first_seen_gap_days"] > 10, True)
+check("an explicit dismissal still wins over the alias",
+      merge.entity_dup_suspects(
+          ALIAS, NOW, exclusions={frozenset(("ga-canonical", "wfx-fragment"))}),
+      [])
+
+# ── 12. event-corroborated confidence (2026-12-12 audit Issue 2 / Rec 3) ─
+# Owner decision 7f51b4f40b1e: report-only, no jaccard floor. Woolworths,
+# Chaos and PhantomPulse all sit below 0.25; their EVENTS (same named
+# figures, actors or URLs) support one incident. The JetBrains advisory vs
+# CISA pair shares a CVE but adds a new KEV development, so it stays an
+# advisory entity pair and is NOT promoted into duplicate_suspects.
+print("12. entity probe: event-corroborated high_confidence pairs")
+CONF_NOW = datetime(2026, 12, 12, 15, 0, tzinfo=timezone.utc)
+CONF_EVENTS = {}
+
+
+def conf_event(eid, title, url, body=""):
+    CONF_EVENTS[eid] = {"id": eid, "title": title, "url": url,
+                        "content_md": body}
+    return {"event_id": eid, "label": "original"}
+
+
+CONF_STORIES = {}
+
+
+def conf_story(sid, title, first_seen, refs, cves=None):
+    s = story(sid, title, first_seen, cves=cves)
+    s["events"] = refs
+    CONF_STORIES[sid] = s
+    return s
+
+
+conf_story(
+    "wool-a", "Woolworths cyber incident disrupts online shopping in Australia",
+    "2026-12-08T20:00:03Z",
+    [conf_event("w1", "Online shoppers in limbo as Woolworths hack disrupts purchases",
+                "https://abc.net.au/news/2026-12-09/woolworths-cyber-incident/107477270",
+                "Amanda Bardwell faced the media; Everyday Rewards was offline.")])
+conf_story(
+    "wool-b", "Woolworths supply disruption follows cyber incident",
+    "2026-12-12T07:20:01Z",
+    [conf_event("w2", "Woolworths hit by supply shortages as reward points return",
+                "https://abc.net.au/news/2026-12-12/woolworths-hack-impacts-supply/107492774",
+                "Everyday Rewards points returned while deliveries were cut.")])
+conf_story(
+    "chaos-a", "German police dismantle Chaos ransomware network, four arrested in Ukraine",
+    "2026-12-11T10:55:18Z",
+    [conf_event("c1", "German police dismantle Chaos ransomware network",
+                "https://www.securityweek.com/authorities-dismantle-chaos-ransomware-infrastructure/",
+                "German police shut down the Chaos gang, formerly Royal and BlackSuit, in Operation Checkmate.")])
+conf_story(
+    "chaos-b", "Police seize Chaos ransomware sites, confirm link to BlackSuit",
+    "2026-12-11T17:09:20Z",
+    [conf_event("c2", "Police seize Chaos ransomware sites, confirm link to BlackSuit",
+                "https://www.bleepingcomputer.com/news/security/police-seize-chaos-ransomware-sites/",
+                "Operation Checkmate: German police seized the sites of the Royal/BlackSuit group.")])
+conf_story(
+    "phantom-a", "Elastic documents updated PhantomPulse RAT and new Windows loader",
+    "2026-12-11T16:21:04Z",
+    [conf_event("p1", "Elastic Security Labs has documented an updated version of the PhantomPulse remote access trojan for Windows",
+                "https://en.hacks.gr/i-elastic-entopise-nea-ekdosi-toy-phantompulse/")])
+conf_story(
+    "phantom-b", "Hackers Upgrade PhantomPulse Malware to Run Hidden PowerShell Commands on Windows",
+    "2026-12-11T07:05:50Z",
+    [conf_event("p2", "Hackers Upgrade PhantomPulse Malware to Run Hidden PowerShell Commands on Windows",
+                "https://gbhackers.com/phantompulse-malware-attack/",
+                "Elastic Security Labs documented the changes to the implant.")])
+conf_story(
+    "ira-hook", "IRAHook RAT Hidden in Fake UnoPlay Game Could Steal Passwords and Windows Cookies",
+    "2026-12-11T07:00:00Z",
+    [conf_event("i1", "IRAHook RAT Hidden in Fake UnoPlay Game",
+                "https://gbhackers.com/irahook-rat/",
+                "GBHackers Security | #1 Globally Trusted Cyber Security News Platform.")])
+conf_story(
+    "jet-advisory", "JetBrains patches TeamCity authentication bypass and flaws across Ktor and Kotlin",
+    "2026-12-03T01:54:20Z",
+    [conf_event("j1", "Critical Security Issue Affecting TeamCity On-Premises",
+                "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/",
+                "JetBrains disclosed CVE-2026-136858 in TeamCity On-Premises.")],
+    cves=["CVE-2026-136858"])
+conf_story(
+    "jet-cisa", "JetBrains TeamCity CVE-2026-136858 authentication bypass exploited in the wild",
+    "2026-12-11T23:06:06Z",
+    [conf_event("j2", "CISA warns attackers are exploiting a JetBrains TeamCity build agent flaw",
+                "https://secquill.com/articles/cisa-warns-attackers-are-exploiting/",
+                "CISA added the TeamCity flaw to its Known Exploited Vulnerabilities catalog.")])
+
+conf_pairs = merge.entity_dup_suspects(
+    CONF_STORIES, CONF_NOW, max_out=None, events=CONF_EVENTS)
+confidence_by_pair = {frozenset((p["a"], p["b"])): p
+                      for p in conf_pairs}
+for label, left, right in (
+        ("Woolworths", "wool-a", "wool-b"),
+        ("Chaos", "chaos-a", "chaos-b"),
+        ("PhantomPulse", "phantom-a", "phantom-b")):
+    key = frozenset((left, right))
+    check(f"{label} pair still surfaces", key in confidence_by_pair, True)
+    if key in confidence_by_pair:
+        p = confidence_by_pair[key]
+        check(f"{label} pair is high_confidence",
+              p["confidence"], "high_confidence")
+        check(f"{label} pair pins its corroboration below jaccard 0.25",
+              p["jaccard"] < 0.25, True)
+        check(f"{label} high_confidence names real evidence",
+              bool(p["confidence_evidence"]), True)
+jet_key = frozenset(("jet-advisory", "jet-cisa"))
+check("JetBrains CVE pair still surfaces as an advisory",
+      jet_key in confidence_by_pair, True)
+if jet_key in confidence_by_pair:
+    check("JetBrains CVE pair is NOT high_confidence",
+          confidence_by_pair[jet_key]["confidence"], "advisory")
+generic_key = frozenset(("phantom-a", "ira-hook"))
+check("generic-token RAT pair still surfaces in the advisory table",
+      generic_key in confidence_by_pair, True)
+if generic_key in confidence_by_pair:
+    check("generic-token RAT pair is excluded from high_confidence",
+          confidence_by_pair[generic_key]["confidence"], "advisory")
+check("every surfaced pair carries a confidence field",
+      all("confidence" in p for p in conf_pairs), True)
+check("missing events never crash and never fabricate high confidence",
+      [p["confidence"] for p in merge.entity_dup_suspects(
+          CONF_STORIES, CONF_NOW, max_out=None, events={})],
+      ["advisory"] * len(conf_pairs))
+
 for d in (root, root2, root2b, root3, root3b, root3c, root4, root4b, root5,
           root5b, root7, root8):
     shutil.rmtree(d, ignore_errors=True)

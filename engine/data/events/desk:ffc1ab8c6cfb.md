@@ -1,0 +1,1 @@
+CNN reported on December 11, 2026 that customers had been locked out of retirement accounts at Principal Financial for nine days, and that the Iowa-based firm holds 625 billion dollars in retirement assets across 42,000 plans covering more than 11 million eligible participants. The US Labor Department told CNN there was an active investigation into the cyber incident.

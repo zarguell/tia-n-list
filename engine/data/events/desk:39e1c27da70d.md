@@ -1,0 +1,1 @@
+CISA added CVE-2026-131914 to the Known Exploited Vulnerabilities catalog on 2026-11-24 with a mitigation due date of 2026-11-27 and required forensic triage, citing active exploitation in the wild. The entry covers the Idunno.AntiCsrf insecure deserialization issue with no available patch.

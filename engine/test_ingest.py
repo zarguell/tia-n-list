@@ -13,9 +13,11 @@ Wired into CI (site-deploy.yml) and run_engine.sh.
 """
 import os
 import sys
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ingest import strip_html, reject_mint_slug  # noqa: E402
+from ingest import (clamp_future_published_at, reject_mint_slug,
+                    strip_html)  # noqa: E402
 
 
 def check(name, got, expect, sub=None):
@@ -78,6 +80,28 @@ def main():
                     "13 Malicious NuGet Packages Turn Fake Net Job Assessments Into Malware",
                     "13-malicious-nuget-packages-turn-fake-net-job-assessments-into-m"),
                 False)
+
+    # 7. future-dated feed value (2026-11-17 audit Issue 3 / Rec 4): the
+    # 12h-ahead Kimsuky-style row is clamped to ingest time, and the feed's
+    # own value is kept for forensics rather than silently discarded.
+    ingest_now = datetime(2026, 11, 17, 13, 40, tzinfo=timezone.utc)
+    padded = "2026-11-19T01:20:00Z"          # 35h40 ahead of ingest time
+    clamped, feed_value = clamp_future_published_at(padded, ingest_now)
+    ok &= check("padded feed date clamped to ingest time", clamped,
+                "2026-11-17T13:40:00Z")
+    ok &= check("original feed value kept for forensics", feed_value, padded)
+    ok &= check("genuinely fresh feed date passes unchanged",
+                clamp_future_published_at("2026-11-17T13:10:00Z", ingest_now),
+                ("2026-11-17T13:10:00Z", None))
+    ok &= check("exactly 24h ahead is inside the window",
+                clamp_future_published_at("2026-11-18T13:40:00Z", ingest_now),
+                ("2026-11-18T13:40:00Z", None))
+    ok &= check("within-24h future date still passes through at ingest",
+                clamp_future_published_at("2026-11-18T01:20:00Z", ingest_now),
+                ("2026-11-18T01:20:00Z", None))
+    ok &= check("malformed feed date still passes through (no crash)",
+                clamp_future_published_at("not-a-date", ingest_now),
+                ("not-a-date", None))
 
     print("ALL PASS" if ok else "FAILURES")
     return 0 if ok else 1

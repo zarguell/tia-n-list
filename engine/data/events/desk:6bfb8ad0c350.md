@@ -1,0 +1,1 @@
+Tenable's FAQ covers NemesIIS (CVE-2026-142748), an unauthenticated remote code execution vulnerability in Microsoft IIS and ASP.NET Framework reported by Searchlight Cyber. It is listed in CISA's Known Exploited Vulnerabilities catalog. The FAQ outlines risk, available updates, and restart requirements.

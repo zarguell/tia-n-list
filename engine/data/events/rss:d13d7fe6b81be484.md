@@ -1,1 +1,1 @@
-구글은 윈도우 10 1809 이전 버전에 대한 크롬 지원을 종료할 예정입니다.구글의 릴리스 노트에 따르면 구글 크롬 160은 윈도우 10 1809(빌드 17763) 이전 버전을 지원하는 마지막 크롬 버전이 될&nbs.. Article Link: 구글 크롬 160 윈도우 10 1809 이전 빌드에 대한 마지막 버전 전망
+Google will end Chrome support for Windows 10 versions older than 1809. According to Google's release notes, Google Chrome 160 will be the last Chrome version to support Windows 10 1809 (build 17763) and earlier builds. Article Link: Google Chrome 160, the last version for Windows 10 builds before 1809

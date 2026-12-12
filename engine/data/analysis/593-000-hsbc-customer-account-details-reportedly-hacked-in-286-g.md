@@ -1,0 +1,3 @@
+Reports relayed via Reddit indicate that 593,000 HSBC customer account details were stolen in a 286 GB ransomware attack. The available material consists of reposted headlines and a removed thread, with no primary source confirmation, technical details, or HSBC statement included.
+
+The claim is unverified beyond the circulated reports, so the scope of exposed data, the responsible group, and any customer impact remain unknown. Watch for a statement from HSBC, regulatory or law-enforcement notices, and any follow-up reporting that identifies the attacker and confirms the volume of data taken.

@@ -1,0 +1,1 @@
+A critical ASP.NET flaw (CVE-2026-142748, NemesIIS) enables unauthenticated remote code execution on IIS servers with a single HTTP request. Microsoft shipped the fix in its December 8, 2026 .NET Framework security update and advises installing it and rebooting. The article summarizes patches and interim protections for affected servers.

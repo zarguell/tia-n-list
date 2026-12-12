@@ -1,0 +1,5 @@
+Gumtree has published incident notices on its own site dated December 11 and December 12, 2026, describing a data security incident involving temporary unauthorised access to user account data. The notices are the primary source in this story, and the material available here does not state how many accounts were affected or which specific data fields were accessed.
+
+A secondary aggregator summary reported on December 12 that Gumtree confirmed a data breach on December 11 after attackers copied hashed user passwords. That detail comes from the aggregator rather than from Gumtree's own page text available here, so it should be read as a reported claim about the incident, not as a confirmed scope statement, and no account count accompanies it.
+
+Watch Gumtree's incident page for a fuller account of the access window, the data types involved and any password or account action users are asked to take. Users should follow Gumtree's own guidance rather than aggregator summaries until the company publishes those specifics.

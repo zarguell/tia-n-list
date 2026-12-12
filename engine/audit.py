@@ -57,6 +57,29 @@ def sh(cmd, timeout=25, cwd=None):
         return f"ERR {e}"
 
 
+def hourly_fresh_status(newest, now=None):
+    """(ok, detail) for the newest event's published_at (2026-11-17 audit
+    Issue 3 / Rec 4). A max timestamp in the FUTURE used to report a NEGATIVE
+    age and pass, so a padded feed date could keep a stalled ingest green.
+    Future is now its own distinct FAIL naming the date and the lead; a
+    genuinely fresh store still passes on a non-negative age."""
+    now = now or datetime.now(timezone.utc)
+    if not newest:
+        return False, "no events on disk"
+    try:
+        dt = datetime.fromisoformat(str(newest).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        age_h = (now - dt).total_seconds() / 3600
+    except Exception as e:
+        return False, f"parse {newest}: {e}"
+    if age_h < 0:
+        return False, (f"newest event {newest} is in the future "
+                       f"({-age_h:.0f}h ahead of now) — a future-dated event "
+                       f"cannot prove the hourly engine is fresh")
+    return age_h <= 26, f"newest event {newest} ({age_h:.0f}h old)"
+
+
 # 1. digest published today
 dp = os.path.join(DATA, "digests", TODAY + ".md")
 if os.path.exists(dp):
@@ -74,17 +97,8 @@ for f in glob.glob(os.path.join(DATA, "events", "*.json")):
             newest = d
     except Exception:
         pass
-if newest:
-    try:
-        dt = datetime.fromisoformat(newest.replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        age_h = (NOW - dt).total_seconds() / 3600
-        check("hourly_fresh", age_h <= 26, f"newest event {newest} ({age_h:.0f}h old)")
-    except Exception as e:
-        check("hourly_fresh", False, f"parse {newest}: {e}")
-else:
-    check("hourly_fresh", False, "no events on disk")
+fresh_ok, fresh_detail = hourly_fresh_status(newest, NOW)
+check("hourly_fresh", fresh_ok, fresh_detail)
 
 last = sh(["git", "log", "-1", "--format=%cI"], cwd=ROOT, timeout=10).strip()
 if last and not last.startswith("ERR"):
@@ -360,22 +374,29 @@ _entity_dup_stats: dict = {}
 
 _dup_suspects = jc.duplicate_suspects(_all_stories, NOW,
                                           exclusions=_sweep_exclusions)
+# 2026-12-12 audit Issue 2 / Rec 3, owner decision 7f51b4f40b1e: the entity
+# probe stays the FULL advisory table, but pairs whose events independently
+# corroborate one incident are ALSO appended to the title-probe adjudication
+# payload, in the same schema. No blanket jaccard floor — the Woolworths,
+# Chaos and PhantomPulse pairs all sit below 0.25 — and no change to the
+# title probe, the merge licence or the entity probe's stats.
+_entity_dup_suspects = merge_mod.entity_dup_suspects(
+    _all_stories, NOW,
+    exclude={frozenset((x["a"], x["b"])) for x in _dup_suspects},
+    # audit-dismissed pairs (sweep_exclusions.json) are settled: the title
+    # probe already honors them, and without passing them here the entity
+    # probe re-reported pairs dismissed on 10-21/10-25/10-26/10-31 every
+    # following day (2026-11-01 audit Issue 3).
+    exclusions=_sweep_exclusions,
+    max_out=merge_mod.AUDIT_ENTITY_DUP_CAP, stats=_entity_dup_stats)
 EXTRA = {
-    "duplicate_suspects": _dup_suspects,
+    "duplicate_suspects": _dup_suspects + [
+        p for p in _entity_dup_suspects
+        if p.get("confidence") == "high_confidence"],
     # 2026-10-20 owner decision eda9f1100d5d (audit Issue 3 / Rec 2):
-    # report-only ENTITY-based duplicate probe appended to the same
-    # adjudication flow — pairs the title-jaccard probe cannot see because the
-    # headlines were reworded past it. Never merges; pairs the title probe
-    # already surfaced are skipped so each pair is adjudicated once.
-    "entity_dup_suspects": merge_mod.entity_dup_suspects(
-        _all_stories, NOW,
-        exclude={frozenset((x["a"], x["b"])) for x in _dup_suspects},
-        # audit-dismissed pairs (sweep_exclusions.json) are settled: the title
-        # probe already honors them, and without passing them here the entity
-        # probe re-reported pairs dismissed on 10-21/10-25/10-26/10-31 every
-        # following day (2026-11-01 audit Issue 3).
-        exclusions=_sweep_exclusions,
-        max_out=merge_mod.AUDIT_ENTITY_DUP_CAP, stats=_entity_dup_stats),
+    # report-only ENTITY-based duplicate probe. Never merges; pairs the title
+    # probe already surfaced are skipped so each pair is adjudicated once.
+    "entity_dup_suspects": _entity_dup_suspects,
     # how many pairs the store actually holds vs how many the section got
     # (qualifying/returned/capped/store_pool) — see merge.AUDIT_ENTITY_DUP_CAP
     "entity_dup_probe": _entity_dup_stats,

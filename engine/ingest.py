@@ -134,6 +134,37 @@ def reject_mint_slug(title, slug):
                 and BUYER_GUIDE_RE.search(title or ""))
 
 
+# A padded feed date >24h ahead of ingest time is not a publish time: it made
+# audit.hourly_fresh read a NEGATIVE age and go green while the sources had
+# stalled (2026-11-17 audit Issue 3 / Rec 4). Clamp the date used by the store
+# to ingest time and keep the feed's own value in `published_at_feed`.
+FUTURE_DATE_MAX_H = 24
+FUTURE_DATE_FIELD = "published_at_feed"
+
+
+def clamp_future_published_at(value, now=None):
+    """Return (published_at, original_feed_value_or_None) for an incoming
+    feed date. More than FUTURE_DATE_MAX_H hours ahead of `now` means the
+    feed's date is unusable: the store gets `now` and the original is kept
+    separately for forensics (never silently discarded). Within the window
+    the source value passes through normalised, with no extra field.
+    Malformed dates keep the existing pass-through behavior."""
+    now = now or datetime.now(timezone.utc)
+    if not value:
+        return now.isoformat().replace("+00:00", "Z"), None
+    original = str(value)
+    try:
+        dt = datetime.fromisoformat(original.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return original, None             # never crash ingest on a bad date
+    norm = dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    if (dt - now).total_seconds() > FUTURE_DATE_MAX_H * 3600:
+        return now.isoformat().replace("+00:00", "Z"), original
+    return norm, None
+
+
 def strip_html(content, max_chars=1500):
     # Some feeds (e.g. CCyber advisories via malware.news) deliver their body
     # ENTITY-ENCODED — literal "&lt;div&gt;" text, not tags, sometimes double-
@@ -430,11 +461,14 @@ def ingest_rss(st, hours):
                 content = full
         body = strip_marketing(strip_html(content))
         cves = sorted({c.upper() for c in CVE_RE.findall(title + " " + body)})
+        published, feed_published = clamp_future_published_at(
+            e["dt"].isoformat() if e.get("dt") else None, now)
         meta = {"id": eid, "title": title, "kind": "pending",
                 "source": domain_of(url), "url": url,
-                "published_at": norm_dt(e["dt"].isoformat()) if e.get("dt")
-                else now.isoformat().replace("+00:00", "Z"),
+                "published_at": published,
                 "cves": cves, "lang": detect_lang(title + " " + body)}
+        if feed_published is not None:
+            meta[FUTURE_DATE_FIELD] = feed_published
         with open(os.path.join(EVENTS, eid + ".md"), "w") as f:
             f.write(body + "\n")
         json.dump(meta, open(os.path.join(EVENTS, eid + ".json"), "w"),
@@ -565,7 +599,7 @@ def ingest_reddit(st):
             seen_set.add(key)
             seen_list.append(key)
             live_posts += 1
-            pub = _reddit_iso(post)
+            pub, feed_pub = clamp_future_published_at(_reddit_iso(post), now)
             # one event per article per run — two subs posting the same
             # link must not double-count
             if article_url and article_url.lower() in seen_urls:
@@ -590,11 +624,12 @@ def ingest_reddit(st):
                   "kind": "pending",
                   "source": domain_of(article_url),
                   "url": article_url,
-                  "published_at": pub
-                  if pub else datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                  "published_at": pub,
                   "cves": sorted({c.upper() for c in CVE_RE.findall(
                       title + " " + body)}),
                   "lang": detect_lang(title + " " + body)}
+            if feed_pub is not None:
+                ev[FUTURE_DATE_FIELD] = feed_pub
             with open(os.path.join(EVENTS, eid + ".md"), "w") as f:
                 f.write((body + "\n\n" if body else "") +
                         f"via reddit r/{sub}: {title}\n")

@@ -1,0 +1,1 @@
+Microsoft released an out-of-band security update for CVE-2026-105519, a critical vulnerability affecting Internet Information Services. The December 10, 2026 update requires a server reboot and does not replace the December 8 .NET Framework update for CVE-2026-142748. Microsoft advises installing both updates and rebooting.

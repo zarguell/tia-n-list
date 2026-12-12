@@ -1,0 +1,5 @@
+The N0n ransomware group has listed HSBC Holdings on its leak site and claims to have stolen 286 GB of loan data, according to the collected report. Caixin Global independently reported HSBC being named in a cyber extortion claim over U.S. loan data, describing the group's claim as holding about 593,000 loan-application records.
+
+That distinction matters: the reporting establishes that the extortion claim was made, not that HSBC's systems were breached or that the claimed data is authentic. The event file contains the group's claim of stolen loan data and the corroborating Caixin report of the claim, and no confirmation from HSBC appears in the collected events.
+
+Watch for an HSBC statement confirming or denying access, and for any evidence beyond the leak-site listing itself, such as sample data verified by journalists or researchers. Until then this is a claimed theft and extortion attempt against a major bank, and the 286 GB figure should be read as the group's number rather than a measured loss.
