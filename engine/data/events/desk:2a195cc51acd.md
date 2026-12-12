@@ -1,0 +1,1 @@
+The White House published Executive Order 14434 on September 29, 2026, inaugurating what the administration calls the era of super intelligence. NSPM-19's directive to use super intelligence tools for federal cybersecurity follows from this order.

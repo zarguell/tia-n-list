@@ -1,0 +1,1 @@
+New Zealand Police reported that authorities in Morocco arrested a person suspected of operating the KAZU ransomware group behind the ManageMyHealth breach affecting about 100,000 patients. Infrastructure and digital evidence were seized during the arrest. The item is an early republication of the police statement ahead of the main news cycle on 12 December 2026.

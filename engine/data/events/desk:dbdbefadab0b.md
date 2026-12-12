@@ -1,0 +1,1 @@
+The Washington Times reported on December 11, 2026 that President Trump signed NSPM-19 ordering federal agencies to harden cyber defenses with super intelligence tools. The article notes the memorandum requires agencies to cut unneeded internet exposure and replace outdated systems, and that the administration established the Superintelligence Force in September 2026.

@@ -1,0 +1,1 @@
+The National Law Review reported on August 4, 2026 that President Trump signed NSPM-12 on June 12, 2026, establishing a new cybersecurity governance framework for National Security Systems. NSPM-19 later extends similar inventory and risk assessment deadlines to federal civilian agencies outside the national security systems scope.

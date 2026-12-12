@@ -1,0 +1,1 @@
+Detailed analysis confirming affected builds 20261026.0 to before 20261028.3, fixed build 20261028.3, no workaround, and not exploited per Microsoft. It provides image digests for verification, exposure and upgrade guidance, and notes the flaw is not in the CISA KEV catalog with EPSS 1.6 percent.

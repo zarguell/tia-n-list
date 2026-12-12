@@ -1,0 +1,1 @@
+Wizz Air confirmed that an unauthorized third party accessed the email addresses linked to customer accounts on December 10, 2026, along with password hash values rather than plaintext passwords. The airline said it acted immediately to stop the incident, notified relevant authorities, and advised customers to change their passwords and watch for phishing.
