@@ -1,0 +1,5 @@
+The websites of three major UK DIY retailers, B&Q, Wickes and Travis Perkins, have suffered outages following claims of a ransomware attack. The Guardian reported on 11 December that the three sites were shut down after what appears to be a coordinated cyber-attack, which is the primary reporting behind the claim of a shared incident rather than three unrelated failures.
+
+The ransomware attribution is still a claim at this stage, not a confirmed finding from the retailers in the material available here. What is established is the simultaneous loss of web presence at three large retailers in the same sector, which is customer visible disruption even before any data theft question is settled. No victim data, leak site posting, or ransom demand is described in the sourced reporting on file.
+
+Watch for direct statements from B&Q, Wickes and Travis Perkins confirming or narrowing a ransomware cause, any leak claim naming the three companies, and how long the outages persist. A coordinated hit on competing retailers would also raise the question of a shared supplier or a common vector, neither of which is established yet.
