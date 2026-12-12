@@ -330,6 +330,27 @@ def strip_provenance(md_text):
     return body.rstrip() + "\n"
 
 
+def strip_summary_echo(md_text, summary):
+    """Drop a leading body paragraph that is just the digest's meta summary.
+
+    2026-11-28 audit Issue 1 / Rec 1: a repair copied the 430-character deck
+    summary into the body's first paragraph, and daily.html prints both
+    (summary as .lead, analysis_html verbatim). Compare the FIRST paragraph
+    only, on collapsed whitespace, so a deliberate later repeat stays and a
+    digest whose opening differs is byte-identical. This is render-time only:
+    the stored .md/.json pair is never rewritten. See
+    engine/test_ssg_digest_summary_echo.py.
+    """
+    if not summary:
+        return md_text
+    def norm(text):
+        return " ".join(text.split())
+    m = re.match(r"\A(.*?)(?:\n[ \t]*\n)+", md_text, re.S)
+    if not m:
+        return md_text
+    return md_text[m.end():] if norm(m.group(1)) == norm(summary) else md_text
+
+
 # Collector relay trailers. The Mastodon and Reddit collectors append their own
 # provenance line to the event body ("via Mastodon https://…", and on Reddit
 # "submitted by /u/… [link] [comments]" followed by "via reddit r/<sub>: …").
@@ -1143,7 +1164,9 @@ def run_prose_gate(cards_by_id, today=None, log=print):
     stage flips to "hard" and files start being quarantined. Since decision
     48c64e91703e that line is change-triggered only (see
     log_specificity_backlog): the backlog is recorded in state.json and an
-    unchanged backlog is silent."""
+    unchanged backlog is silent. Hash shape (2026-11-17 audit Rec 2) uses the
+    same staged WARN count for analyses; its digest arm is hard here — the
+    flagship artifact fails closed."""
     import prose_lint
     # Digest-linked set (2026-11-30 owner decision 813337214ed0): a page a
     # published digest already links must keep a Desk analysis even when the
@@ -1189,6 +1212,19 @@ def run_prose_gate(cards_by_id, today=None, log=print):
         # when the backlog changed (see log_specificity_backlog).
         log_specificity_backlog(backlog, len(probe),
                                 stage=prose_lint.SPECIFICITY_STAGE, log=log)
+    if prose_lint.HASH_STAGE != "hard":
+        # 2026-11-17 audit Rec 2, staged like specificity: count the shipped
+        # analyses with a wrong-shaped hash (analysis/shai-hulud-index-js.md
+        # reproduces a 34-character SHA-256 from its source) so the backlog
+        # is visible before the owner flips PROSE_LINT_HASH_STAGE=hard.
+        hash_backlog = [sid for sid in prose_lint.hash_backlog(ANALYSIS_DIR)
+                        if sid in probe]
+        if hash_backlog:
+            log(f"WARN hash shape (stage={prose_lint.HASH_STAGE}): "
+                f"{len(hash_backlog)} of {len(probe)} shipped analysis "
+                f"file(s) would newly fail (not quarantined): "
+                f"{', '.join(hash_backlog[:20])}"
+                + (" ..." if len(hash_backlog) > 20 else ""))
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     dp = os.path.join(DIGESTS_DIR, today + ".md")
     if not os.path.exists(dp):
@@ -1816,11 +1852,13 @@ def main():
             digest_meta[d] = json.load(open(mp))
     digests_meta = []
     for d in reversed(digest_dates):                      # newest first
-        md_content = strip_provenance(
-            open(os.path.join(DIGESTS_DIR, d + ".md")).read())
+        meta = digest_meta.get(d, {})
+        md_content = strip_summary_echo(
+            strip_provenance(
+                open(os.path.join(DIGESTS_DIR, d + ".md")).read()),
+            meta.get("summary", ""))
         analysis_html = digest_markers_html(
             sanitize(md_to_html(md_content, output_format="html5")))
-        meta = digest_meta.get(d, {})
         write(f"daily/{d}/index.html", render("daily.html", active="daily",
                                               og_url=site_url(f"daily/{d}/"), digest={
             "date": d,
