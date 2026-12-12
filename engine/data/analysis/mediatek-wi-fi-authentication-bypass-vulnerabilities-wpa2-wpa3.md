@@ -1,0 +1,5 @@
+A researcher reported severe flaws in MediaTek's mt_wifi driver, tested on the GL-MT6000 router. The issues include authentication bypass affecting both WPA2 and WPA3, authentication bypass by reusing a stale SAE login, and passive recovery of WPA3 session keys.
+
+The findings were posted to the oss-security mailing list and picked up by a Brazilian tech outlet. No CVE identifiers or patched firmware versions are named in the available reporting, so remediation status remains unclear; affected MediaTek-based access points should be monitored for vendor advisories and firmware updates.
+
+Networks relying on MediaTek Wi-Fi chipsets, particularly those using WPA2/WPA3 mixed modes, face potential unauthorized access and key recovery until fixes ship. The passive key recovery angle is especially concerning for environments where an attacker can observe traffic.

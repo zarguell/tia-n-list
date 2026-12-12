@@ -1,0 +1,5 @@
+GL.iNet released an emergency firmware update after attackers exploited a flaw in its cloud remote management service to install malware on some routers and KVM devices. The company says the hole is now closed, but infected devices may remain compromised.
+
+The reporting comes from two aggregator posts; no CVE identifier or affected model list is given, and the scope of infected devices is unspecified. Owners of GL.iNet routers and KVMs should update firmware immediately and check for indicators of compromise on devices that had cloud management enabled.
+
+Because the attack path ran through cloud management, internet-exposed units with remote access enabled were the at-risk population. Users who disabled cloud management or kept devices off the internet are less likely to have been hit, but verification is still warranted for any unit that was online during the window.
