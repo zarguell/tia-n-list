@@ -479,19 +479,37 @@ def _ioc_values(text):
     return set(ioc.extract_from_text(text))
 
 
-def _actor_tokens(disc):
-    """The title's discriminators that name a known threat actor."""
-    from merge import ACTOR_TOKENS, _actor_norm
-    return _actor_norm(disc) & ACTOR_TOKENS
+def _aliased_discriminators(disc, title=None):
+    """Discriminators plus canonical campaigns NAMED in the RAW title.
+
+    The data-driven alias table (engine/campaign_aliases.json) makes
+    GhostAction and wfx-loot ONE identity at the score's echo floors: a
+    wfx-loot re-tell of a GhostAction story is a re-report, not a new actor.
+    Aliasing must be phrase-aware on the raw title: a token set alone reduces
+    'ghost action' to generic words ('ghost', 'action') and folds unrelated
+    headlines ('Ghost CMS', 'class action', 'GitHub Action RCE') into the
+    campaign (2026-12-11 review of #256).
+    """
+    from merge import campaign_tokens
+    return set(disc or ()) | campaign_tokens(title or "")
+
+
+def _actor_tokens(disc, title=None):
+    """Known actors in a token set, plus campaigns named in the raw title."""
+    from merge import ACTOR_TOKENS, _actor_norm, campaign_tokens
+    out = _actor_norm(disc or ()) & ACTOR_TOKENS
+    if title:
+        out |= campaign_tokens(title)
+    return out
 
 
 def _prior_actor_tokens(prior_events):
-    """Actor tokens named by the story's prior event titles."""
-    from merge import title_discriminators, ACTOR_TOKENS, _actor_norm
+    """Actor/campaign tokens named by the story's prior event titles."""
+    from merge import title_discriminators
     out = set()
     for p in prior_events:
-        out |= (_actor_norm(title_discriminators(p.get("title") or ""))
-                & ACTOR_TOKENS)
+        p_title = p.get("title") or ""
+        out |= _actor_tokens(title_discriminators(p_title), p_title)
     return out
 
 
@@ -533,7 +551,7 @@ def _repost_delta(event, prior_events, disc, index=None):
     re-scanning every prior event on every event (see _StoryIndex)."""
     prior_actor = (index.actor_tokens if index is not None
                    else _prior_actor_tokens(prior_events))
-    if _actor_tokens(disc) - prior_actor:
+    if _actor_tokens(disc, event.get("title") or "") - prior_actor:
         return True
     text = (event.get("title") or "") + " " + (event.get("content_md") or "")
     if index is not None:
@@ -599,16 +617,17 @@ class _StoryIndex:
 
     def add(self, event):
         """Fold one covered event into the index."""
-        from merge import (title_discriminators, ACTOR_TOKENS, _actor_norm)
+        from merge import title_discriminators
         title = event.get("title") or ""
-        for t in title_discriminators(title, ECHO_TOKEN_MIN):
+        for t in _aliased_discriminators(
+                title_discriminators(title, ECHO_TOKEN_MIN), title):
             self.subject_counts[t] = self.subject_counts.get(t, 0) + 1
         self.n += 1
         text = title + " " + (event.get("content_md") or "")
         self.victim_counts |= _victim_counts(text)
         self.ioc_values |= _ioc_values(text)
-        self.actor_tokens |= (_actor_norm(title_discriminators(title))
-                              & ACTOR_TOKENS)
+        self.actor_tokens |= _actor_tokens(
+            title_discriminators(title), title)
         if event.get("kind") != "backfill":
             dt = _parse_dt(event.get("published_at"))
             if dt is not None and (self.founding_at is None
@@ -648,18 +667,23 @@ def _subject_profile(counts, n_prior, story_title):
     floor = max(2, int(math.ceil(n_prior * SUBJECT_SHARE)))
     out = {t for t, c in counts.items() if c >= floor}
     if story_title:
-        out |= title_discriminators(story_title, ECHO_TOKEN_MIN)
+        out |= _aliased_discriminators(
+            title_discriminators(story_title, ECHO_TOKEN_MIN), story_title)
     return out
 
 
 def _covered_subject_tokens(prior_events, story_title):
     """The subject the story's coverage repeats: title discriminators at
     ECHO_TOKEN_MIN carried by at least SUBJECT_SHARE of the covered events,
-    plus the canonical headline's own tokens (see SUBJECT_SHARE)."""
+    plus the canonical headline's own tokens (see SUBJECT_SHARE). Campaign
+    aliases are folded before counting, so one name cannot hide behind the
+    other."""
     from merge import title_discriminators
     counts = {}
     for p in prior_events:
-        for t in title_discriminators(p.get("title") or "", ECHO_TOKEN_MIN):
+        p_title = p.get("title") or ""
+        for t in _aliased_discriminators(
+                title_discriminators(p_title, ECHO_TOKEN_MIN), p_title):
             counts[t] = counts.get(t, 0) + 1
     return _subject_profile(counts, len(prior_events), story_title)
 
@@ -786,7 +810,8 @@ def is_rereport(event, prior_events, *, low_jaccard=0.25, high_jaccard=0.55,
     new_cves = ev_cves - prior_cves
     if ev_cves and new_cves:
         return False              # brings a new CVE: a development, not an echo
-    disc = title_discriminators(event.get("title") or "")
+    ev_title = event.get("title") or ""
+    disc = _aliased_discriminators(title_discriminators(ev_title), ev_title)
     # Zero-delta repost stub leg (2026-10-18 owner decision 6aad368c1a1b — see
     # REPOST_STUB_RE). Placed before the title floors on purpose: the stub is
     # content-free, so it must not earn velocity/pickup/recency by resembling
@@ -818,9 +843,8 @@ def is_rereport(event, prior_events, *, low_jaccard=0.25, high_jaccard=0.55,
         # exploitation confirmation. Attribution or in-the-wild proof
         # emerging days later is a development the dev-clock must not erase;
         # a reworded outlet re-tell with none of the three stays an echo.
-        if _actor_tokens(disc) - _prior_actor_tokens(prior_events):
+        if _actor_tokens(disc, ev_title) - _prior_actor_tokens(prior_events):
             return False          # new actor attribution: a development
-        ev_title = event.get("title") or ""
         if IN_WILD_RE.search(ev_title) and not any(
                 IN_WILD_RE.search(p.get("title") or "")
                 for p in prior_events):
@@ -854,7 +878,9 @@ def is_rereport(event, prior_events, *, low_jaccard=0.25, high_jaccard=0.55,
                 continue
             if young and (ev_dt - p_dt).total_seconds() < min_gap_h * 3600:
                 continue          # same-day burst: legitimate velocity
-        pdisc = title_discriminators(p.get("title") or "")
+        p_title = p.get("title") or ""
+        pdisc = _aliased_discriminators(
+            title_discriminators(p_title), p_title)
         shared = disc & pdisc
         if ev_cves:
             # CVE identity already settles this is the same disclosure; any
@@ -870,7 +896,8 @@ def is_rereport(event, prior_events, *, low_jaccard=0.25, high_jaccard=0.55,
     # Canonical-headline echo leg (old stories only — a first-day pickup
     # that resembles the canonical headline is normal coverage).
     if story_title and ev_dt is not None and not young and not new_cves:
-        std = title_discriminators(story_title)
+        std = _aliased_discriminators(
+            title_discriminators(story_title), story_title)
         if std:
             shared_t = disc & std
             if len(shared_t) >= 2 \

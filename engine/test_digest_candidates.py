@@ -451,6 +451,40 @@ def test_override_budget_excludes_not_coverable_rows():
     fx.close()
 
 
+def test_duplicate_slate_pairs_flags_alias_pair():
+    """The digest brief must show alias-named duplicates on the slate so the
+    agent publishes ONE story (2026-11-16 audit Issue 4 / Rec 7, decision
+    16a609e24bf1). Never merges: that is the hourly's confirmed-merge path."""
+    from datetime import datetime, timezone
+    stories = {
+        "ga": {"id": "ga",
+                "title": "GhostAction Supply Chain Campaign Returns",
+                "events": [{"event_id": "e1"}], "cves": [],
+                "first_seen": "2026-10-07T13:00:00Z",
+                "last_seen": "2026-11-13T12:00:00Z"},
+        "wfx": {"id": "wfx",
+                 "title": "wfx-loot: A CI Secret Stealer Pushed With Stolen GitHub Credentials",
+                 "events": [{"event_id": "e2"}], "cves": [],
+                 "first_seen": "2026-11-13T14:45:42Z",
+                 "last_seen": "2026-11-13T14:45:42Z"},
+        "off-slate": {"id": "off-slate", "title": "GhostAction unrelated",
+                       "events": [{"event_id": "e3"}], "cves": [],
+                       "first_seen": "2026-11-13T15:00:00Z",
+                       "last_seen": "2026-11-13T15:00:00Z"},
+    }
+    rows = [{"slug": sid, "newest_development_at": s["last_seen"]}
+            for sid, s in stories.items()]
+    pairs = dc.duplicate_slate_pairs(
+        rows, stories, {"ga", "wfx"},
+        now=datetime(2026, 11, 16, 12, tzinfo=timezone.utc))
+    assert len(pairs) == 1, pairs
+    assert frozenset((pairs[0]["a"], pairs[0]["b"])) == {"ga", "wfx"}
+    assert pairs[0]["shared_campaigns"] == ["ghostaction"], pairs[0]
+    assert dc.duplicate_slate_pairs(
+        rows, stories, {"ga"},
+        now=datetime(2026, 11, 16, 12, tzinfo=timezone.utc)) == []
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]

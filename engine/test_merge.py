@@ -34,8 +34,8 @@ failures = []
 
 
 def check(name, got, want):
-    ok = (got == want) if (isinstance(want, tuple) or isinstance(got, str)
-                           or isinstance(want, str)) else (abs(got - want) < 1e-9)
+    ok = (got == want) if (isinstance(want, (tuple, list, str))
+                           or isinstance(got, str)) else (abs(got - want) < 1e-9)
     print(f"  {'PASS' if ok else 'FAIL'} {name}: got {got!r} want {want!r}")
     if not ok:
         failures.append(name)
@@ -789,6 +789,49 @@ with tempfile.TemporaryDirectory() as td:
     payload = json.load(open(merge.NEEDS))
     check("no retry_floor key on a clean queue",
           (n, "retry_floor" in payload), (1, False))
+
+# --- entity-confirmed campaign merges move into the hourly (16a609e24bf1)
+with tempfile.TemporaryDirectory() as td:
+    path = os.path.join(td, "confirmed.json")
+    with open(path, "w") as fh:
+        json.dump({"merges": [{
+            "from": "fixture-wfx", "into": "fixture-ga",
+            "campaign": "ghostaction", "reason": "test"}]}, fh)
+    conf_stories = {
+        "fixture-ga": {"id": "fixture-ga",
+                        "title": "GhostAction Supply Chain Campaign Returns",
+                        "events": [{"event_id": "e1"}], "sources": ["a.example"],
+                        "n_sources": 1, "cves": [], "score": 4.2,
+                        "first_seen": "2026-09-25T13:00:00Z",
+                        "last_seen": "2026-10-24T10:00:00Z"},
+        "fixture-wfx": {"id": "fixture-wfx",
+                         "title": "wfx-loot: A CI Secret Stealer Pushed With Stolen GitHub Credentials",
+                         "events": [{"event_id": "e2"}], "sources": ["b.example"],
+                         "n_sources": 1, "cves": [], "score": 2.5,
+                         "first_seen": "2026-10-24T14:45:42Z",
+                         "last_seen": "2026-10-24T14:45:42Z"},
+    }
+    log = []
+    merge.sweep_confirmed_campaign_merges(
+        conf_stories, path=path, stories_dir=td, events={},
+        reddit_posts=[], log=log)
+    check("confirmed campaign row merged in the hourly",
+          [x for x in log if x.startswith("merge ")],
+          ["merge fixture-wfx -> fixture-ga"])
+    check("loser keeps its URL as a zero-score redirect shell",
+          (conf_stories["fixture-wfx"]["merged_into"],
+           conf_stories["fixture-wfx"]["events"],
+           conf_stories["fixture-wfx"]["score"]),
+          ("fixture-ga", [], 0.0))
+    check("canonical keeps its own identity and both events",
+          (conf_stories["fixture-ga"]["id"],
+           len(conf_stories["fixture-ga"]["events"])),
+          ("fixture-ga", 2))
+    second = []
+    merge.sweep_confirmed_campaign_merges(
+        conf_stories, path=path, stories_dir=td, events={},
+        reddit_posts=[], log=second)
+    check("the hourly sweep is idempotent", second, [])
 
 print()
 if failures:
