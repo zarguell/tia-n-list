@@ -231,28 +231,18 @@ def _load_campaign_aliases(path):
 
 
 def campaign_tokens(text, aliases=None):
-    """Canonical campaign tokens NAMED in a title/body (phrase-aware)."""
+    """Canonical campaign tokens NAMED in RAW title/body text (phrase-aware).
+
+    Callers MUST pass raw text: matching single tokens of a discriminator set
+    would fold unrelated headlines ('class action', 'Ghost CMS', 'GitHub
+    Action RCE') into the campaign via the 'action'/'ghost' alias words.
+    """
     aliases = load_campaign_aliases() if aliases is None else aliases
     words = " ".join(re.findall(r"[a-z0-9]+", (text or "").lower()))
     out = set()
     for phrase, canonical in aliases.items():
         pattern = re.escape(phrase).replace("\\ ", r"[\s-]+")
         if re.search(r"(?<![a-z0-9])" + pattern + r"(?![a-z0-9])", words):
-            out.add(canonical)
-    return out
-
-
-def campaign_alias_tokens(discriminators, aliases=None):
-    """Canonical campaign tokens implied by a TITLE-DISCRIMINATOR set.
-
-    score.py only sees token sets at its identity floors; 'wfx-loot' reduces
-    to the 4-char token 'loot', which the alias table maps to 'ghostaction'.
-    """
-    aliases = load_campaign_aliases() if aliases is None else aliases
-    words = set(discriminators or ())
-    out = set()
-    for phrase, canonical in aliases.items():
-        if any(w in words for w in phrase.split()):
             out.add(canonical)
     return out
 

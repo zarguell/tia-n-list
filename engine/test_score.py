@@ -501,9 +501,9 @@ def main():
     ok &= check("wfx-loot discriminators carry no literal ghostaction token",
                 "ghostaction" in wfx_disc, False)
     ok &= check("alias table maps wfx-loot to the canonical actor",
-                score._actor_tokens(wfx_disc), {"ghostaction"})
+                score._actor_tokens(wfx_disc, wfx_title), {"ghostaction"})
     ok &= check("prior GhostAction and new wfx-loot share one actor identity",
-                score._actor_tokens(wfx_disc)
+                score._actor_tokens(wfx_disc, wfx_title)
                 & score._prior_actor_tokens([{"title": ga_title}]),
                 {"ghostaction"})
     old_ev = ev("ga-old", iso(96), ga_title)
@@ -511,6 +511,23 @@ def main():
     ok &= check("an aliased re-tell is a re-report, not a new development",
                 score.is_rereport(new_ev, [old_ev],
                                   story_title=ga_title), True)
+
+    # 2026-12-11 review of #256: aliasing a DISCRIMINATOR SET (rather than the
+    # raw title) mapped the single words 'action'/'ghost'/'loot' to the
+    # campaign, folding unrelated headlines into ghostaction and moving echo
+    # flags on 38 titles. Aliases must match a whole phrase in the raw title.
+    for bad_title in ("class action steals GitHub CI secrets",
+                      "Ghost CMS zero-day exploit patched",
+                      "GitHub Action RCE hits CI runners"):
+        bad_disc = merge.title_discriminators(bad_title)
+        ok &= check(f"no campaign alias for {bad_title!r}",
+                    score._aliased_discriminators(bad_disc, bad_title),
+                    bad_disc)
+    generic_ev = ev("generic-new", iso(2),
+                    "class action steals GitHub CI secrets")
+    ok &= check("a generic 'action' headline is not demoted as an alias echo",
+                score.is_rereport(generic_ev, [old_ev],
+                                  subject_echo=False), False)
 
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1
