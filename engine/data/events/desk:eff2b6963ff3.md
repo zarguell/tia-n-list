@@ -1,0 +1,1 @@
+Zero Hunt's technical write-up explains that Idunno.AntiCsrf deserializes the CSRF token before validating it, so a crafted token yields code execution under w3wp.exe from a single unauthenticated POST. Mandiant rated the flaw CVSS 9.3 and observed active exploitation, and no patch exists for the abandoned library.
