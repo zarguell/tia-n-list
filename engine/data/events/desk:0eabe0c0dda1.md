@@ -1,0 +1,1 @@
+CNBC reported on December 9, 2026 that Principal Financial Group, one of the country's largest 401(k) providers, identified suspicious activity on December 2 and took certain back-end systems offline, then customer-facing systems the next day out of an abundance of caution. Chair, President and CEO Deanna Strable said the company would honor its obligations.

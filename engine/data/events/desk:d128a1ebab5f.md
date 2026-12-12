@@ -1,0 +1,1 @@
+Woolworths chief executive Amanda Bardwell apologised after cyber criminals accessed a database holding about 14 million customer records. The company warned that millions of Australians could be targeted by scammers using stolen contact details. Experts cited in the report said the incident threatened to rank among Australia's largest data breaches.

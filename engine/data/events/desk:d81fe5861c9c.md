@@ -1,0 +1,1 @@
+CBS News reported on December 8, 2026 that Principal Financial Group was grappling with a week-long disruption that locked 401(k) users out of their accounts. Principal first acknowledged the problem, which began December 2, in a social media post two days later, and said it proactively took systems offline to protect customer data.
