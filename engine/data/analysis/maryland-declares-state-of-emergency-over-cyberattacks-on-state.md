@@ -1,0 +1,5 @@
+Maryland has declared a state of emergency over cyberattacks that have impacted unemployment or payment systems, and in some cases both, according to an ABC News wire report on December 12. Separately, NPR reported the same day that unemployment websites in at least 17 US states were targeted over the past week and that the Labor Department's inspector general is investigating.
+
+The Maryland declaration sits inside a wider multi-state pattern rather than a single-state outage. At least 17 states had unemployment websites targeted in the past week, while Maryland's emergency declaration is the clearest government response action reported so far. The two reports available here do not name an attacker, a vulnerability, or any compromise of claimant data.
+
+Watch for the Labor Department inspector general's findings on how the state unemployment sites were targeted and whether the Maryland systems were hit directly or declared an emergency as part of the multi-state campaign. The key unknowns are which systems in Maryland were impacted, whether both unemployment and payment functions were affected there, and whether the 17-state targeting shares one cause.
