@@ -1,0 +1,23 @@
+title: IIS Worker Process Spawning VB Compiler After NemesIIS Exploitation
+id: eb77e3e7-5c6d-43af-aaeb-f552deb2e106
+status: experimental
+description: Detects w3wp.exe spawning the Visual Basic compiler (vbc.exe), a post-exploitation marker Microsoft reported in ASP.NET/IIS servers compromised through CVE-2026-142748 (NemesIIS) and CVE-2026-105519, including intrusions accelerated with the ARTEX agentic offensive framework. Patching alone does not remove access obtained with stolen machine keys.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/
+author: Tia N. List
+date: 2026/12/12
+tags:
+  - attack.t1059
+  - attack.t1190
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith: '\vbc.exe'
+  condition: selection
+falsepositives:
+  - Legitimate ASP.NET build or precompilation activity that explicitly invokes vbc.exe from the IIS worker process
+level: high
