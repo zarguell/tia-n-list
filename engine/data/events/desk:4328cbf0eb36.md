@@ -1,0 +1,1 @@
+GitHub advisory GHSA-4jrm-58g5-fxfv discloses a pre-authentication use-after-free in NEW_CONNECTION_ID processing in Microsoft QUIC. Affected versions are MsQuic below 2.6.5 and below 2.5.14, with patched versions 2.6.5 and 2.5.14. Published December 8, 2026 with Critical severity and CWE-416.

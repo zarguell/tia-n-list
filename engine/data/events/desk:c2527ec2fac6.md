@@ -1,0 +1,1 @@
+The dotnet/runtime advisory GHSA-xgmw-vgg5-rr4v reports unauthenticated remote code execution in the MsQuic receive path during path updates, affecting .NET QUIC on Windows. Published December 8, 2026.

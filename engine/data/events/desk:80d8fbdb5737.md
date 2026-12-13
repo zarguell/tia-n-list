@@ -1,0 +1,1 @@
+Brandefense knowledge-base entry summarizes CVE-2026-135352 as a use-after-free in Microsoft QUIC affecting Windows Server HTTP/3, SMB over QUIC, and .NET apps using QUIC. Published December 11, 2026.

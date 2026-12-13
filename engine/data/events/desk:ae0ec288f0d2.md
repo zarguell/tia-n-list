@@ -1,0 +1,1 @@
+Developers Codex article notes that the .NET advisory is Windows-only and warns Linux deployments using libmsquic or NuGet packages remain exposed unless updated separately. Published December 11, 2026.

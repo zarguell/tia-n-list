@@ -1,0 +1,1 @@
+Ostorlab technical analysis explains the lifetime error in QuicConnRecvFrames where a NEW_CONNECTION_ID frame raises Retire Prior To and compacts the path array, and lists affected Windows, .NET, Visual Studio and NuGet versions. Published December 12, 2026.

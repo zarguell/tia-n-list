@@ -1,0 +1,1 @@
+The CVE record for CVE-2026-135352 was published by the Microsoft CNA on December 8, 2026 and last updated December 11, 2026. It describes a use-after-free in Microsoft QUIC enabling network remote code execution.
