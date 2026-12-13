@@ -1,0 +1,3 @@
+Home Assistant disabled remote access to smart-home instances until users install a critical fix, after Trail of Bits disclosed unpatched vulnerabilities in the orjson library used by the project. The 2026.12.2 release replaces orjson with meteorjson following five critical CVEs, so the remote-access cutoff is a mitigation while users move to the patched build.
+
+Administrators running exposed Home Assistant instances should treat the remote-access shutdown as a signal to update promptly, since the underlying orjson flaws allow code execution or privilege escalation depending on how the library is used. The concrete remediation is upgrading to 2026.12.2 or later, which swaps the vulnerable dependency.
