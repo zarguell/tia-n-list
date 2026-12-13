@@ -1,0 +1,4 @@
+Docker MCP Gateway, when run in container mode, reportedly served every proxied MCP tool without authentication. The issue is tracked as CVE-2026-76092 and is fixed in version 0.43.1, per the report surfaced via reddit r/netsec from ragbleed.com. The available event content is a short summary rather than a full advisory, so version and impact details beyond the title are not confirmed here.
+
+The risk is that any client able to reach a container-mode gateway could invoke the proxied tools without presenting credentials. Operators running Docker MCP Gateway should upgrade to 0.43.1 or later and verify that bearer authentication middleware is enforced in container mode. Watch for an upstream Docker advisory or changelog entry that confirms affected versions and any additional hardening guidance.
+

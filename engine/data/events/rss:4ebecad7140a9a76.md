@@ -1,0 +1,1 @@
+The DGA of Caphaw, also known as Shylock, prefixes its three hardcoded C2 domains with a random label for every request, so each hostname is new while the parent domains stay fixed. Article Link: The DGA of Caphaw / Shylock - Advent of DGAs - Day 13
