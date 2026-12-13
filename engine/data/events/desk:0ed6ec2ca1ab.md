@@ -1,0 +1,1 @@
+The Home Assistant Alerts page instructs users running Home Assistant Core 2026.12.1 or earlier to update to 2026.12.2 or later as soon as possible. It notes version 2026.12.2 replaces orjson, a library affected by critical security vulnerabilities. It references the Home Assistant blog post and the Trail of Bits advisory.

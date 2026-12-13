@@ -1,0 +1,1 @@
+diff published an engineering brief on December 12, 2026 summarizing the Home Assistant 2026.12.2 emergency update after Trail of Bits disclosed orjson vulnerabilities on December 10. It notes Nabu Casa disabled remote access through Home Assistant Link for 2026.12.1 and older. It cites the Home Assistant blog as primary source.

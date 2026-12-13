@@ -1,0 +1,1 @@
+pwn.watch catalogued the orjson flaws with all five CVE identifiers and noted about eight million downloads per day and roughly 3,000 direct and 17,000 indirect dependents. It records Home Assistant, ESPHome and Music Assistant switching to meteorjson. It lists the CVE ids and downstream affected projects.

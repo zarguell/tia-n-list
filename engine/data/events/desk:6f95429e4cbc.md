@@ -1,0 +1,1 @@
+Music Assistant released version 2.10.16 on December 11, 2026 to address the same orjson vulnerabilities. The update swaps orjson for meteorjson. Users are advised to update after updating Home Assistant.
