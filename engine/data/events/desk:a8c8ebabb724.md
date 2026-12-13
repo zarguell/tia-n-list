@@ -1,0 +1,1 @@
+The Canadian Centre for Cyber Security reported that Oracle released a security alert advisory on October 4, 2025 addressing a critical Oracle E-Business Suite vulnerability allowing unauthenticated remote code execution. The flaw is in the Oracle Concurrent Processing BI Publisher Integration component and carries a CVSS severity rating of 9.8 out of 10.
