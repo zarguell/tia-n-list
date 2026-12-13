@@ -1,0 +1,3 @@
+A China-nexus espionage group tracked by Volexity as StormBamboo (formerly StormCloud), overlapping clusters known as Bronze Highland, is running spear-phishing against Tibetan organizations using lures tied to the August 2026 Nepal-Tibet floods. The campaigns aim to deliver the Sliver implant, and reporting describes more than 200 targeted entities.
+
+Sliver is an open-source adversary-simulation framework increasingly repurposed as a real implant, so successful delivery signals intent to establish persistent access. Watch for Volexity's indicators and any follow-on intrusions at Tibetan and exile-community organizations; no CVEs or vendor patches are mentioned in the available coverage.
