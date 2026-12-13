@@ -1,0 +1,3 @@
+Affected customers have been contacted directly, and the hosted Terraform service remains suspended while the company investigates and strengthens its security. HashiCorp previously reported finding no evidence that its published software releases had been compromised. Infrastructure management platforms can have access to highly privileged credentials and sensitive configuration information. Important distinction: Confirmed customer impact does not establish that HashiCorp's software-signing keys were stolen or that malicious Vault binaries were distributed.
+
+via reddit r/cybersecurity: HashiCorp confirms customers affected by Terraform breach

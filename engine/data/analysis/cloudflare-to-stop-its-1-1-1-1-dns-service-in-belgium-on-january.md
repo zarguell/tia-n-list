@@ -1,0 +1,3 @@
+Cloudflare will withdraw its 1.1.1.1 public DNS resolver from Belgium on January 2, 2027, following a Brussels Commercial Court order obtained by rights holders DAZN and The 12th Player. The order requires blocking access to copyright-infringing websites and carries penalties of up to 100,000 euros per day for noncompliance.
+
+The order was first issued in March 2025 and Cloudflare was notified in April 2025. The company challenged it for over a year with expert evidence but is now complying in Belgium, while it has won similar cases in Germany, France, and Portugal. Belgian users relying on 1.1.1.1 will need to switch resolvers or accept DNS-based blocking of targeted domains.
