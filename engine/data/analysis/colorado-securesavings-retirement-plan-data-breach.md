@@ -1,0 +1,3 @@
+The Colorado Department of the Treasury confirmed a data breach at the Colorado SecureSavings retirement plan, exposed through a third-party vendor. The plan's participant data was accessed via the vendor's systems rather than the state's own infrastructure, and the department is notifying affected individuals. Public detail remains limited: the scope of exposed records, the specific vendor involved, and whether retirement account funds or Social Security numbers were compromised have not been fully disclosed.
+
+Watch for the Treasury's formal breach notification, the affected participant count, the vendor's identity, and whether the incident leads to changes in how the state oversees retirement-plan service providers.
