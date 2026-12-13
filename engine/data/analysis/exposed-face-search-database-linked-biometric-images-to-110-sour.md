@@ -1,0 +1,3 @@
+A face-search engine's database exposed roughly 115 million facial biometric records, with images linked to about 110 sources including Instagram and Facebook, according to CyberNews. The exposure puts a large corpus of biometric identifiers within reach of anyone who found the open database, and unlike passwords these identifiers cannot be rotated once leaked.
+
+Operators and users of such search services should treat biometric data as high-risk and verify whether their images were indexed. Organizations relying on facial recognition should review vendor storage and access controls, and regulators may scrutinize how the dataset was collected and retained. Affected individuals should watch for identity misuse that biometric compromise can enable.
