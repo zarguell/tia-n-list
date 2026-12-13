@@ -1,0 +1,1 @@
+The CVE record published by VulDB as CNA assigns CVE-2026-150458 to a stack-based buffer overflow in BlackVue K970X Plus 1.003, with CVSS 4.0 base score 10.0 and public proof-of-concept availability. The description states the vendor was contacted early about the disclosure but did not respond. References include the VulDB entry and the researcher's GitHub advisory.

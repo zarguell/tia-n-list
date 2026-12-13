@@ -1,0 +1,1 @@
+An early news briefing on CVE-2026-150458 reports a critical stack-based buffer overflow in BlackVue K970X Plus firmware 1.003 with a public proof of concept and no vendor response. It recommends network isolation until a firmware update is available. The flaw is rated 10.0 on CVSS 4.0.
