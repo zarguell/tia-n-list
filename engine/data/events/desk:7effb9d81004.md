@@ -1,0 +1,1 @@
+SMTPedia reported that Microsoft advisory ADV260002 confirms attacker tenants spoofed other domains through Exchange Online inbound connectors, and the resulting mail passed SPF and DMARC. The coverage summarizes the advisory and the recommended mitigations such as DKIM signing and DMARC enforcement.

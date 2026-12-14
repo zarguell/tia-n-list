@@ -1,0 +1,1 @@
+Microsoft says attackers used their own Microsoft 365 tenants to send mail that claimed to come from other organizations' domains. The abuse concerns how Enhanced Filtering for Connectors evaluates mail arriving through certain inbound connector configurations before it is relayed.
