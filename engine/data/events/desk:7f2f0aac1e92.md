@@ -1,0 +1,1 @@
+Dropbear 2026.95 was published on GitHub on 9 December 2026. The release fixes a network-visible timing variation in ECDSA signing that could expose private keys, tracked as CVE-2026-146431. The majority of the fix is in libtomcrypt, so builds using a system libtomcrypt also need that library patched.

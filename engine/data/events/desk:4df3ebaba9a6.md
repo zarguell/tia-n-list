@@ -1,0 +1,1 @@
+Dropbear commit 851c0bd on 9 December 2026 avoids timing leakage in ltc_ecc_mulmod_timing by not skipping upper limbs that are all zero. A companion commit applies randomisation to ECDSA signing in buf_put_ecdsa_sign. The commit message notes the timing difference is around 200 microseconds on a modern desktop CPU.

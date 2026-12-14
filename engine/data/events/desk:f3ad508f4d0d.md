@@ -1,0 +1,1 @@
+A libtomcrypt issue titled Timing leakage in ltc_ecc_mulmod_timing was opened on 11 December 2026. It links the flaw to Dropbear 2026.95 and CVE-2026-146431 and quotes the timing analysis, including required signature counts and a reference to the Return of the Hidden Number Problem. The issue was closed the same day after the upstream fix merged.

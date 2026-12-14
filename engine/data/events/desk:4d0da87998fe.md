@@ -1,0 +1,1 @@
+Harry Sintonen announced Dropbear 2026.95 on oss-security on 11 December 2026. The post lists the ECDSA timing fix and reports required signature counts for P-256, P-384, and P-521 on 32-bit and 64-bit systems. It credits Lukas Gerlach for the report and notes that non-bundled libtomcrypt builds need a patched system library.
