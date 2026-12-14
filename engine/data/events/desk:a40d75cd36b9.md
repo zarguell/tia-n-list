@@ -1,0 +1,1 @@
+CVE-2026-151108 is a privilege-assignment flaw in MSI Gaming App 6.2.0.98's WinRing0 kernel driver (WinRing0x64.sys), rated 8.8 High under CVSS 3.1. The attack must be initiated from a local position and the vendor was contacted early about the disclosure but did not respond. The CVE record was published 2026-12-14 12:17:46 UTC with VulDB as assigner.
