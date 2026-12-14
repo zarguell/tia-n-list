@@ -1,0 +1,1 @@
+BleepingComputer reported that the Akira ransomware operation, launched in March 2023, had already claimed attacks on sixteen companies across education, finance, real estate, manufacturing, and consulting. The group steals data before encrypting victim systems and threatens to sell or publish it if no agreement is reached.
