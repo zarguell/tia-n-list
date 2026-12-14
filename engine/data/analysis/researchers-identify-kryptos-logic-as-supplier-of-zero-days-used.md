@@ -1,0 +1,3 @@
+Amnesty International's Security Lab and the investigative newsroom Lighthouse Reports report that U.S. security company Kryptos Logic supplied the zero-day exploits Intellexa's Predator spyware used to break into phones from at least 2021 to 2024. Kryptos Logic confirms it worked with Intellexa and says it stopped after learning of U.S. Treasury sanctions on Intellexa.
+
+The disclosure adds a named supplier to the Predator supply chain, linking a U.S. firm to the zero-days behind years of mercenary spyware intrusions. Watch for any follow-up naming the specific vulnerabilities, affected platforms, or legal consequences for the supplier, and for whether additional intermediaries are identified.
