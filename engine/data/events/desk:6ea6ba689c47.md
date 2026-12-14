@@ -1,0 +1,1 @@
+At least one state, Maryland, confirmed that its unemployment system outage was due to a cybersecurity incident. At least seven state unemployment systems remained offline after cyberattacks leveraged by AI. Maryland, Missouri, and New Jersey were among the affected states.

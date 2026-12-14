@@ -1,0 +1,1 @@
+President Donald Trump signed a memorandum on Friday to strengthen U.S. cybersecurity. The memo aims to increase the use of AI in cyber defenses. It obliges companies to share more information about hacking incidents, according to senior administration officials.

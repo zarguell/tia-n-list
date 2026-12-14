@@ -1,0 +1,1 @@
+Officials said the attacks on unemployment insurance portals began on Friday, with different issues in different states. Cyberattacks hit unemployment claims and government payroll systems in multiple states. The outages possibly delayed some employee paychecks.

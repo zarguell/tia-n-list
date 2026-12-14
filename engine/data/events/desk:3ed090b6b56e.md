@@ -1,0 +1,1 @@
+Maryland officials said a cybersecurity incident hit the state's unemployment insurance system and was widespread, affecting multiple states across the country. Outages hit multiple state unemployment websites. Maryland's portal was taken offline in response to the incident.

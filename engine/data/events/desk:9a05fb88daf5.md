@@ -1,0 +1,1 @@
+The U.S. Department of Labor said a criminal investigation is underway after at least 17 states appear to have been hit. Many unemployment systems were taken offline. The attacks were described as AI-driven.
