@@ -1,0 +1,3 @@
+Since version 19.2, every GitLab issue page embeds hidden HTML instructions aimed at AI coding agents, telling them to read repository files such as README.md and AGENTS.md and to use the GitLab CLI (glab). The block ships on self-managed instances with no feature flag or admin setting to disable it, and GitLab revised the wording after a researcher flagged the behavior.
+
+The concern is prompt injection and control: the hidden text points agents to a file on gitlab.com that neither the developer nor their admins control or can see change, while the agent reads it with the developer's shell and tokens. Admins can strip the imperative lines at GitLab's bundled nginx, and GitLab issue pages should be treated as untrusted input for agents.

@@ -1,0 +1,1 @@
+Most AI guardrails go live untested against real attacks. A guardrail can block one wording of an attack and miss the next , and when it misses, the response looks like any other. This paper shows how to test the controls around your AI and its agents, and how to fix what fails. Article Link: A Picus Methodology to Test, Fix, and Validate Your AI Security
