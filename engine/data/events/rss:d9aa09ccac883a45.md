@@ -1,0 +1,1 @@
+Here is an interesting phishing email that I received a couple of days ago. The mail was themed “December Salaris Bonus” with an attached HTML file that contained no malware binary but a nice credential stealin kit. Article Link: Multiple Stages Phishing with Lure Stored in an HTML
