@@ -1,0 +1,1 @@
+via reddit r/cybersecurity: AI agent cracks HDMI video encryption with private keys pulled from monitor firmwares, intercepts and records 4K Netflix video — keys decrypt HDCP 2.x protected HDMI video; revoking them could cut off owners of up to 303 models

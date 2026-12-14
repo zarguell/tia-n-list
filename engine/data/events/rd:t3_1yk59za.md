@@ -1,0 +1,3 @@
+Reach out if by chance you've been affected by this one. We've had a couple of foreign companies reach out with malware that, although didn't match the keys/decryptors we have, we had reversed the pertinent FileEncryptor20 malware family, verified the same build, and ascertained a potential recovery path we passed along. This intel is just a side-effect of what we do but if we could help one team work 1 less day or even get their files decrypted, it would mean a lot to us. Blog with IoCs.
+
+via reddit r/cybersecurity: NemesIIS, Deception, &b Counter-Recon: C2 Access, Ransomware Keys, IOCs and More
