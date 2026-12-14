@@ -1,0 +1,3 @@
+Deloitte LLP was hacked in September and the attackers gained access to the company, according to Bloomberg reporting surfaced in this feed. The incident concerns US payroll data, placing employee personal and compensation information at risk.
+
+The full scope of exposed records and affected individuals is not yet established in the available reporting. Watch for Deloitte's formal disclosure, any regulatory filings, and guidance to affected employees on credit monitoring and credential rotation. Until then, treat payroll-related phishing and identity-theft attempts as elevated.

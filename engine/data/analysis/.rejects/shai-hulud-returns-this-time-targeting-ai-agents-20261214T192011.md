@@ -1,0 +1,3 @@
+A variant of the Shai-Hulud supply chain worm has surfaced that targets AI coding agent configuration files, with more than 400 repositories across 50 GitHub accounts affected so far. The campaign extends the earlier Shai-Hulud activity, which targeted developer credentials, into AI agent tooling.
+
+The new variant focuses on AI agent configuration rather than traditional developer secrets, widening the supply chain attack surface to automated coding workflows. Defenders should audit repository configurations and agent setup files for unauthorized changes, and treat any exposure of agent credentials as a compromise requiring rotation.
