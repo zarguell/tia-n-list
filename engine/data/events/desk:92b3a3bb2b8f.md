@@ -1,0 +1,1 @@
+The Verge covered Tracebit's finding that video games could distract AI agents tasked with attacking a system, slowing them and reducing objectives. It describes the mock AWS environment, the six retro games, and the canary credential that produced a detection when used. The piece frames the result as a deception opportunity rather than a fix for underlying vulnerabilities.
