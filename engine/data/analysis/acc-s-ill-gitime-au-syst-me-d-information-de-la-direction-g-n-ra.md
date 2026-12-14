@@ -1,0 +1,5 @@
+France's Ministry of Economy and Finance disclosed unauthorized access to the information system of the Direction générale du Trésor, the DG Trésor, through its official press service. The disclosure is the sole available detail: no actor, intrusion vector, data scope, or timeline beyond the December 2026 publication date has been released.
+
+The DG Tresor manages France's public debt, cash management, and financial policy, so any confirmed compromise of its information systems is a high-consequence event for sovereign financial operations even before impact is quantified. Until the ministry releases a follow-up, the appropriate read is that an intrusion occurred and is under investigation, not that a specific dataset was exfiltrated or a specific group is responsible.
+
+Watch for a fuller technical bulletin from the ministry or from ANSSI, France's national cybersecurity agency, which would establish scope, affected systems, and any attribution. Absent that, treat early third-party reporting and social posts as unverified amplification of the original press release.

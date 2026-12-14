@@ -1,0 +1,5 @@
+India will require WhatsApp, Telegram, and other covered messaging services to bind user accounts to the SIM associated with the registered mobile number, with providers required to implement the rule by December 31, 2026 and enforcement starting January 1, 2027. New accounts will need SIM binding at registration, while existing accounts will undergo automated checks where possible. The stated aim is to prevent cybercrime by making account creation and takeover harder without the physical SIM.
+
+The measure raises operational questions for multi-device and web clients, business accounts, and users who travel or roam, none of which are addressed in the available coverage. The December 31, 2026 implementation deadline gives providers a short runway to redesign registration and session-management flows.
+
+Watch whether the binding requirement survives legal challenge and how messaging platforms implement automated checks for existing accounts, since that determines whether the rule reduces fraud or mainly shifts it to SIM-swap and number-recycling attacks.
