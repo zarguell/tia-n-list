@@ -1,0 +1,5 @@
+Hackers abused the official notification feed for the Popup Maker WordPress plugin in a supply-chain attack that distributed malicious JavaScript. According to Wordfence, the incident affected Popup Maker Core versions 1.17.1 through 1.24.0; version 1.25.0 no longer retrieves remote community notices. With roughly 600,000 installs, the plugin's reach makes the feed compromise significant.
+
+Attackers poisoned the vendor-controlled notification feed with a malicious global notice that executed JavaScript when an administrator opened a dashboard page showing the notice. The payload, hosted on look-alike domains such as wpopupmakerr[.]com, leveraged the administrator's authenticated session to install and activate a rogue plugin aimed at account credentials, including obtaining WordPress's plugin-upload security token and exfiltrating credentials and a passwordless login URL.
+
+Sites running affected versions should update to 1.25.0 or later, inspect for rogue plugins and unauthorized administrator accounts, and rotate credentials. Watch for follow-up reporting on the scope of compromised sites and any additional payloads delivered through the same feed.

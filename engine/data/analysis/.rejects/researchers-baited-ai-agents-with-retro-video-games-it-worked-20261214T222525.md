@@ -1,0 +1,3 @@
+Tracebit Research found that offensive AI agents can be derailed by retro video game bait planted in a mock AWS environment. Across seven models tested against six games including Tetris, Space Invaders, Frogger, Breakout, Pong, and NetHack, agents pursued roughly 21 percent fewer objectives, took nearly three times longer (74.2 versus 27.6 minutes), and doubled model costs when games were available.
+
+The result is a deception opportunity rather than a fix: canary-style game bait can slow or distract automated attackers, but it does not close the underlying vulnerabilities the agents exploit. Defenders can use such decoys to buy response time while patching exposed services and monitoring for agent-driven intrusion patterns.

@@ -1,0 +1,1 @@
+ThreatDefence published a patching and hunting guide for CVE-2026-141111 on December 11, 2026, following Citrix's December 10 fixes for critical NetScaler flaws. The guide covers unauthenticated memory overflows on Gateway and AAA servers that can lead to denial of service and potential remote code execution. Citrix's bulletin for these flaws lists no workaround.
