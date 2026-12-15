@@ -1,0 +1,5 @@
+Spanish payment processor Redsys disclosed that attackers breached part of its e-commerce payment gateway, reportedly exposing data for around 500,000 payment cards. A follow-up report places the incident during the Cyber Monday period and says Redsys confirmed on X that it had detected and neutralized an incident affecting a small part of the gateway.
+
+Redsys is owned by Spanish financial institutions, so card data taken through a payment gateway carries direct fraud risk for the banks that issue those cards and for merchants that rely on the platform. The important open question is scope: reports say around 500,000 bank cards, but the disclosed material so far does not specify which card fields were taken or whether data was exfiltrated before containment.
+
+Watch for Redsys to confirm the exact window of access, the number of cards actually exposed, and whether issuers have started reissuing or monitoring affected cards. Any statement on whether the intrusion involved a third-party component or a Redsys system directly will shape how other payment processors assess their own exposure.
