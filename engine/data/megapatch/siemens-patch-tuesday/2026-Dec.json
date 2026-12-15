@@ -20,7 +20,7 @@
   "current_release": "2026-12-15T07:00:00.000000Z"
  },
  "collected_at": "2026-12-15T17:10:03Z",
- "updated_at": "2026-12-15T17:10:03Z",
+ "updated_at": "2026-12-15T17:22:07Z",
  "next": {
   "release": "2027-Jan",
   "date": "2027-01-12",
@@ -2457,7 +2457,111 @@
   }
  ],
  "analysis": {
-  "source": "pending"
+  "headline": "Siemens patch load centers on reachable industrial surfaces, not known exploitation",
+  "summary": [
+   "Siemens December 2026 is broad but carries no confirmed-exploitation signal: the 32 scoped CVEs match the vendor's stated 32 patches, and KEV, exploited, disclosed and forensic counts are all zero. The concentration is product-surface breadth: Polarion, COMOS, WIBU CodeMeter Runtime and SIMATIC S7 PLCs Web Server account for 20 of the scoped items. No KB mapping and no vendor notable items were supplied, so triage has to rest on exposure and function rather than patch metadata.",
+   "The actionable split is inherited upstream code versus Siemens product-local surfaces. The two covered CVEs are Linux kernel and Java/GraalVM defects mapped into SENTRON and Mendix; the rest cluster around web request parsing, licensing servers, path traversal and crafted-file handling. Patch reachable services and server roles first; availability-only PLC issues still belong high on the queue because they sit on control paths."
+  ],
+  "themes": [
+   {
+    "title": "Media follows upstream reuse",
+    "detail": "The two newsroom items are inherited code paths rather than Siemens-specific logic. They take the top triage slots and carry the strongest EPSS signal, but the release still has no KEV, exploited or disclosed flags; coverage is not evidence of in-the-wild use.",
+    "cves": [
+     "CVE-2026-98432",
+     "CVE-2026-114938"
+    ]
+   },
+   {
+    "title": "Industrial web and protocol surfaces dominate the network-facing risk",
+    "detail": "The PLC and SCALANCE items are boundary-validation failures around HTTP parsing, session state, file browsing and industrial protocol inputs. Outcomes skew toward file access, request smuggling and device denial of service rather than one uniform code-execution story.",
+    "cves": [
+     "CVE-2026-133110",
+     "CVE-2026-64978",
+     "CVE-2026-135681",
+     "CVE-2026-64979",
+     "CVE-2026-136204",
+     "CVE-2026-136162",
+     "CVE-2026-136161",
+     "CVE-2026-101197",
+     "CVE-2026-101198"
+    ]
+   },
+   {
+    "title": "CodeMeter changes threat model in server mode",
+    "detail": "WIBU issues are not equal: command handling, format logging and session authentication matter most when CodeMeter is reachable as a server. Desktop-only installs are a lower-priority rollout than exposed license servers.",
+    "cves": [
+     "CVE-2026-81573",
+     "CVE-2026-81574",
+     "CVE-2026-81575",
+     "CVE-2026-81576",
+     "CVE-2026-81572"
+    ]
+   },
+   {
+    "title": "Server-side path and request-validation failures",
+    "detail": "SICAM and Polarion share server-side path or request-validation mistakes. Low-privileged authenticated paths can become arbitrary reads, file placement or code execution; the unauthenticated Polarion issue is availability-only by comparison.",
+    "cves": [
+     "CVE-2026-121879",
+     "CVE-2026-103862",
+     "CVE-2026-33860",
+     "CVE-2026-103861",
+     "CVE-2026-33859"
+    ]
+   },
+   {
+    "title": "Client parsing and mobile identity are second-order but concrete",
+    "detail": "COMOS is largely a PDFium/Chrome rollup, and Tecnomatix needs a crafted model file. Building X is different: fixed OAuth state and token logging weaken request binding and expose credentials from device logs. All depend on endpoint hygiene rather than server reachability.",
+    "cves": [
+     "CVE-2026-2648",
+     "CVE-2026-6305",
+     "CVE-2026-6306",
+     "CVE-2026-4455",
+     "CVE-2026-6361",
+     "CVE-2026-121005",
+     "CVE-2026-121004",
+     "CVE-2026-101194",
+     "CVE-2026-101199"
+    ]
+   }
+  ],
+  "data_vs_prose": "Headlines cover only the two upstream-reuse items, Linux in SENTRON and Java in Mendix, and miss the denser clusters in PLC web servers, CodeMeter, Polarion and COMOS. The scored data, in turn, hides why those two got coverage: they are cross-vendor upstream paths. Threat signals keep that in check: 8 CVEs sit in the supplied EPSS >=0.50 band, while KEV, exploited, disclosed and forensic counts remain zero.",
+  "watchlist": [
+   {
+    "cve": "CVE-2026-98432",
+    "why": "Top triage score, Critical 9.8, automatable and upstream Linux; prioritize by exposure, not as known exploited."
+   },
+   {
+    "cve": "CVE-2026-114938",
+    "why": "EPSS 0.99 and Java2Shell coverage; Java/GraalVM compiler issue in Mendix with no KEV or exploited flag."
+   },
+   {
+    "cve": "CVE-2026-121879",
+    "why": "Only other Critical: path traversal to local overwrite and code execution in a configurator, with automatable flag."
+   },
+   {
+    "cve": "CVE-2026-103862",
+    "why": "Low-privileged authenticated path traversal to web-accessible code execution in Polarion; EPSS 0.64."
+   },
+   {
+    "cve": "CVE-2026-81573",
+    "why": "CodeMeter server mode removes network-origin limits on config commands; automatable, so exposure decides urgency."
+   },
+   {
+    "cve": "CVE-2026-133110",
+    "why": "PLC web filebrowser crosses its intended boundary with file permissions; risk is SIMATIC Memory Card content, not just UI."
+   },
+   {
+    "cve": "CVE-2026-136162",
+    "why": "BRCV parser denial of service on S7-1500; automatable and a control-path availability risk even without code execution."
+   },
+   {
+    "cve": "CVE-2026-64978",
+    "why": "Content-Length parsing differential can smuggle requests behind a proxy; easy to miss with direct-to-device testing only."
+   }
+  ],
+  "patch_note": "Patch by family in this order: SIMATIC S7 PLCs Web Server, S7-1500 and SCALANCE for reachable web/PUT-GET/BRCV/adjacent-network surfaces; WIBU CodeMeter Runtime wherever server mode is enabled; SICAM FCM Configurator and Polarion for path-traversal and SSRF-to-RCE paths; SENTRON and Private Mendix for the two upstream items (kernel and Java); then COMOS/PDFium and Tecnomatix on workstations that open third-party files, and Building X app builds for OAuth state and token logging. No KB IDs were supplied, so map by product version and exposure.",
+  "source": "agent",
+  "kev_snapshot": []
  },
  "backfilled": false,
  "tracking": {
