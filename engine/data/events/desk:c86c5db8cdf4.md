@@ -1,0 +1,1 @@
+Google patched nine Chrome flaws including actively exploited CVE-2026-125350, a high-severity use-after-free in the XML component affecting Chrome prior to 157.0.8103.50. Google acknowledged an in-the-wild exploit exists but disclosed no details on targets or attackers.

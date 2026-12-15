@@ -1,0 +1,1 @@
+Google released Chrome Stable 157.0.8103.50 for Windows, Mac and Linux on November 9, 2026, fixing CVE-2026-125350, a use-after-free in XML, among other security fixes. Google stated it was aware of in-the-wild exploitation of CVE-2026-125350.
