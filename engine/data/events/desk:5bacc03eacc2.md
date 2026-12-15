@@ -1,0 +1,1 @@
+GovCERT.HK published Security Alert A26-12-26 on 11 December 2026 covering multiple vulnerabilities in Fortinet products. The alert references Fortinet advisory FG-IR-26-280 and CVE-2026-142383 alongside other Fortinet advisories in the same disclosure batch. The listed products include FortiWeb, FortiManager, FortiOS and FortiAnalyzer.
