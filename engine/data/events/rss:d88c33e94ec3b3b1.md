@@ -1,1 +1,1 @@
-구글 크롬(Google Chrome)을 사용하다 보면 일반 설정 메뉴에서는 찾아볼 수 없는 기능들이 있습니다.즉 새로운 기능을 정식으로 적용하기 전에 개발자나 일반 사용자들이 미리 사용해 볼 수 있도록 Chrome .. Article Link: 구글 크롬 브라우저 실험실 기능 활성화 및 초기화 방법
+When using Google Chrome, there are features that cannot be found in the regular settings menu. These are features that developers or general users can try out in advance before they are officially rolled out in Chrome.. Article Link: How to enable and reset Google Chrome browser lab features https://malware.news/t/topic/128266#post_1

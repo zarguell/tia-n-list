@@ -1,0 +1,3 @@
+Hi everyone, I recently came across [EasySIEM](https://easysiem.com/) , a self-hosted SIEM built on OpenSearch and SigmaHQ with Go agents. Since it seems like a very recent project (late 2026) and its binaries are closed-source, I’m hesitant to install it without community feedback. Also, Malwarebytes Browser Guard currently flags the domain, which might just be due to low reputation/new executables, or something else. Has anyone audited, tested, or analyzed it in a sandbox yet? Is it safe to run in a homelab, or would you stick to Wazuh? Thanks!
+
+via reddit r/cybersecurity: Anyone tried EasySIEM (easysiem.com)? Looking for security feedback
