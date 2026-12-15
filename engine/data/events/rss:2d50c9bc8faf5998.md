@@ -1,0 +1,1 @@
+Automated AI red teaming is the practice of attacking your own LLM applications and AI agents with a library of adversarial inputs and an attacker model that rewrites attempts when they fail. It runs on a schedule or after every change, without a person writing each prompt by hand. Article Link: Automated AI Red Teaming: How to Test LLM Apps and Agents Continuously
