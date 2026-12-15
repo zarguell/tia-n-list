@@ -1,0 +1,1 @@
+Redsys reported on X that through its monitoring and security mechanisms it identified and neutralized on 30 November an incident circumscribed to a reduced part of its e-commerce gateway. The company said the incident protocols were activated. The post is Redsys own public confirmation of the 30 November neutralization date.
