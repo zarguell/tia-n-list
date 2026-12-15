@@ -1,0 +1,3 @@
+I use Malwarebytes for IT security and have used Dropbox for years. Today a Malwarebytes newsletter turned up. Now I’m questioning my use of Dropbox. Does anyone here share this opinion and if yes, what is better? [Sync.com](http://Sync.com) is recommended. This is from the newsletter: *In finding a proper cloud storage platform, Parker recognized that some of the major players, such as Box and Dropbox, did not provide meaningful encryption for users’ data that would prevent the companies from scanning and gleaning information from user files.*
+
+via reddit r/netsec: Cloud storage platforms security
