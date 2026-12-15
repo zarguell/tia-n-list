@@ -1,0 +1,1 @@
+Apple today released another update across its entire OS ecosystem. This update fixes 331 different vulnerabilities. None of the vulnerabilities are labeled as already exploited. Article Link: Apple Patches December 2026 - SANS Internet Storm Center

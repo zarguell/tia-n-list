@@ -1,0 +1,3 @@
+I tested and wrote this technical analysis of how AWS IAM role manager works because I couldn’t find any already written ones that satisfied my curiosity. TL;DR: * It’s on by default for new accounts * Various resources (e.g. Lambda functions, Elastic Beanstalk instances, CloudFormation stacks) automatically get PowerUserAccess permissions or more * Using IAM access analyzer for down-sizing the permissions after the fact does not work well * This creates excessive permissions, is bad for security, and should not be used in production or sensitive environments
+
+via reddit r/netsec: AWS IAM Role Manager: An Anti-Least-Privilege Machine
