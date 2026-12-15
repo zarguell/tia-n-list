@@ -93,8 +93,27 @@ DIGESTS_DIR = os.path.join(DATA, "digests")
 KEV_DATA_DIR = os.path.normpath(os.path.join(ENGINE, "..", "kevrichment", "data"))
 OUT_JSON = os.path.join(DATA, "digest-candidates.json")
 
-from score import is_rereport  # noqa: E402  (feed re-report dev-clock rule)
+from score import is_rereport, NOVELTY_TTP_RE  # noqa: E402  (feed re-report dev-clock rule + existing vector vocabulary)
 from store import provenance_verified  # noqa: E402  (verified stamp predicate)
+# The entity gate reuses prose_lint's specificity TOKENIZERS, not a second
+# rule engine: its CVE matcher, designation matcher and domain filter.
+from prose_lint import ATTACK_RE, CVE_RE, DOMAIN_RE, _designations  # noqa: E402
+
+# Promote-pool entity gate (2026-11-20 audit Rec 3, decision 98c133f7c89e).
+# STAGED like prose_lint's specificity gate: stage=warn (the default) logs
+# what would be rejected and keeps every candidate; flip to hard only after
+# a week of warn logs matches the digest's hand rejects.
+PROMOTE_ENTITY_STAGE_ENV = "TIA_PROMOTE_ENTITY_STAGE"
+# A named victim/organisation is an acronym-bounded proper name with an
+# organisation suffix ("SBC Medical Group"), not a generic description
+# ("an African stock exchange"). Deliberately narrow in warn stage.
+PROMOTE_ORG_RE = re.compile(
+    r"\b(?:[A-Z]{2,6}(?:\s+[A-Z][A-Za-z0-9&.'-]*){0,3})\s+"
+    r"(?:Group|Holdings|Incorporated|Inc\.?|Corp(?:oration)?|Company|"
+    r"Companies|Bank|University|Agency|Clinic|Clinics|Hospital|Institute|"
+    r"Laboratories|Systems)\b")
+PROMOTE_ENTITY_HINT = ("no new CVE, named victim/organisation, actor/malware "
+                       "or explicit attack vector in the newest event text")
 
 ANALYSIS_GATE = 3.3  # merge.py's analysis-queue threshold on the 0-10 scale (was 2.0); the digest's coverage bar
 COVERAGE_WINDOW = 3  # a story covered within the last N digests counts as covered
@@ -515,7 +534,73 @@ def build_bench(rows, slate, stories, events, demote_streaks=None):
     return out[:BENCH_MAX]
 
 
-def build_promote_pool(rows, slate, demote_streaks=None):
+def promote_entity_stage():
+    """Current rollout stage, read at CALL time so a run can flip it without
+    reimporting the module (same pattern as prose_lint.SPECIFICITY_STAGE)."""
+    return (os.environ.get(PROMOTE_ENTITY_STAGE_ENV) or "warn").strip().lower()
+
+
+def _promote_event_text(event):
+    """The candidate's OWN event text — lede-bounded like the score's CVE
+    identity check, so a roundup footer cannot manufacture an entity."""
+    return ((event.get("title") or "") + " "
+            + (event.get("content_md") or "")[:600])
+
+
+def _promote_source_tokens(event):
+    """A citation host is not a named entity (the GBHackers/ASEC bylines in
+    the 11-20 promote pool otherwise clear the gate on their own source)."""
+    out = set()
+    for raw in (event.get("source") or "", event.get("url") or ""):
+        host = raw.strip().lower()
+        if "//" in host:
+            host = host.split("//", 1)[1]
+        host = host.split("/", 1)[0].split(":", 1)[0]
+        if host.startswith("www."):
+            host = host[4:]
+        if host:
+            out.add(host.split(".", 1)[0])
+    return out
+
+
+def promote_entity_hits(newest, prior_events):
+    """[] when the newest event adds a grounded entity the digest can act on.
+
+    2026-11-20 audit Rec 3 / decision 98c133f7c89e: the promote pool handed
+    the digest eight items it rejected for naming no victim, CVE, actor or
+    vector. Entity means something NEW in the candidate's own event text —
+    an acronym + organisation name, a CVE id, a prose_lint designation
+    (named actor/malware) or an existing ATT&CK/TTP vector token. Tokens
+    already carried by earlier events do not count: that is a restatement,
+    the exact class the digest was rejecting by hand.
+    """
+    text = _promote_event_text(newest)
+    prior = " ".join(_promote_event_text(e) for e in prior_events)
+    blocked = _promote_source_tokens(newest)
+    for e in prior_events:
+        blocked |= _promote_source_tokens(e)
+
+    def designations(value):
+        return {d.lower() for d in _designations(value)
+                if "." not in d and d.lower() not in blocked}
+
+    def orgs(value):
+        return {m.group(0).lower() for m in PROMOTE_ORG_RE.finditer(value)}
+
+    def vectors(value):
+        return ({m.group(0).lower() for m in ATTACK_RE.finditer(value)}
+                | {m.group(0).lower() for m in NOVELTY_TTP_RE.finditer(value)})
+
+    grounded = (
+        set(CVE_RE.findall(text)) - set(CVE_RE.findall(prior))
+        or designations(text) - designations(prior)
+        or orgs(text) - orgs(prior)
+        or vectors(text) - vectors(prior))
+    return [] if grounded else [PROMOTE_ENTITY_HINT]
+
+
+def build_promote_pool(rows, slate, demote_streaks=None, stories=None,
+                       events=None, stage=None, log=print):
     """Affirmative promote pool: the under-ranked half of the slate.
 
     2026-10-31 audit Issue 1: 18 consecutive digests had zero promotes or
@@ -526,16 +611,40 @@ def build_promote_pool(rows, slate, demote_streaks=None):
     have no recent demote streak. If one matters, the agent should include it
     and log a promote override; if it does not, the demote is at least made
     against an affirmative candidate rather than an invisible one.
+
+    The entity gate (2026-11-20 Rec 3) uses the newest event's OWN text. In
+    stage="warn" (default) an entity-free candidate stays in the pool and is
+    reported, so a week of briefs can be compared with the digest's hand
+    rejects before stage="hard" starts dropping them. stories/events absent
+    means no evidence available: fail open, never gate on nothing.
     """
     streaks = demote_streaks or {}
-    out = [r for r in rows
-           if r["slug"] in slate
-           and r["score"] < ANALYSIS_GATE
-           and r["new_events_since"] > 0
-           and r["n_events"]
-           and streaks.get(r["slug"], 0) < 2]
-    out.sort(key=lambda r: (-r["new_events_since"], -r["score"]))
-    return out[:PROMOTE_POOL_MAX]
+    st = stage or promote_entity_stage()
+    eligible = []
+    for r in rows:
+        if not (r["slug"] in slate
+                and r["score"] < ANALYSIS_GATE
+                and r["new_events_since"] > 0
+                and r["n_events"]
+                and streaks.get(r["slug"], 0) < 2):
+            continue
+        if stories is not None and events is not None:
+            s = stories.get(r["slug"]) or {}
+            refs = sorted(
+                (ref.get("event_id") for ref in s.get("events", [])
+                 if ref.get("event_id") in events),
+                key=lambda eid: events[eid].get("published_at") or "")
+            if refs:
+                hits = promote_entity_hits(
+                    events[refs[-1]], [events[eid] for eid in refs[:-1]])
+                if hits:
+                    if st == "hard":
+                        continue
+                    log(f"WARN promote-pool entity (kept, stage={st}): "
+                        f"{r['slug']}: {'; '.join(hits)}")
+        eligible.append(r)
+    eligible.sort(key=lambda r: (-r["new_events_since"], -r["score"]))
+    return eligible[:PROMOTE_POOL_MAX]
 
 
 def main():
@@ -582,7 +691,8 @@ def main():
     slate = ({r["slug"] for r in evolved} | {r["slug"] for r in uncovered} | yesterday)
     streaks = load_demote_streaks()
     bench = build_bench(rows, slate, stories, events, demote_streaks=streaks)
-    promote_pool = build_promote_pool(rows, slate, demote_streaks=streaks)
+    promote_pool = build_promote_pool(
+        rows, slate, demote_streaks=streaks, stories=stories, events=events)
     budget = override_budget(rows, slate)
 
     def flag(r):
