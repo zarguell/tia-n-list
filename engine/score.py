@@ -46,6 +46,16 @@ a title that its own event headlines never echo is a collection, not an
 incident — breadth/velocity stop paying (`incoherent` +
 `incoherent_penalty` in the breakdown), so a broad event sink cannot stay
 hot on the size of its pile.
+
+Cross-digest repeat demotion (2026-11-19 audit Rec 3, decision
+0ecd4d1a7dc8): the legs above all judge a story from its own events. They
+cannot see that the digest has already demoted the SAME story on >=2
+consecutive days while its newest coverage adds no new CVE, actor, victim
+or IOC (444 of 1,444 overrides are that judgment class). The digest's
+override history is the missing signal: `digest_candidates.load_demote_streaks`
+is reused verbatim (no second rule engine) and a bounded cut is applied,
+with `demote_streak` / `repeat_demote` / `repeat_demote_penalty` in the
+breakdown so the digest can still explain the rank.
 """
 import glob
 import json
@@ -187,6 +197,20 @@ VELOCITY_WINDOW_H = 48      # the velocity factor's window == the recent
                             # window the demotion trigger draws from
 ZERO_DELTA_FACTOR = 0.5     # keep half the (already decayed) score
 
+# ── cross-digest repeat-demote penalty (2026-11-19 audit Rec 3, decision
+# 0ecd4d1a7dc8). Re-scoring the 39-decision logs of 2026-11-17..20 (4/6/8/9
+# stories demoted on two or more consecutive digests) fires this term on
+# 3/5/7/7 of that day's demotes and on ZERO stories published or promoted the
+# next day, so the override history is a real signal, not noise.
+# It is a WEAKER judgment than the engine's own zero-delta verdict: the fact
+# set is the digest agent's, so the cut is bounded at 25% instead of another
+# halving. Any new CVE / named actor / victim count / IOC in the 48h window
+# disarms it (the same fact engine `_repost_delta` uses, now tracked by
+# _StoryIndex), exactly as those facts disarm the per-event legs above.
+REPEAT_DEMOTE_MIN_STREAK = 2
+REPEAT_DEMOTE_FACTOR = 0.75   # keep >= 75% of the post-factor score
+_REPEAT_DEMOTE_STREAK_CACHE = {}
+
 # ── covered-advisory subject echo (2026-10-25 audit Issue 2 + Rec 2, decision
 # 18586e7f4b21). The zero-delta leg above still only fired on 48h of COMPLETE
 # silence: a story whose newest events merely restate an advisory it already
@@ -324,6 +348,28 @@ def backfill_score_breakdown(story):
         if k not in sb:
             sb[k] = SB_DEFAULTS[k]
     return story
+
+
+def _demote_streaks(digests_dir=None):
+    """slug -> consecutive-demote streak, from the digest override history.
+
+    Thin cached adapter around digest_candidates.load_demote_streaks (the ONE
+    streak rule engine, shared with the bench/promote pool). Lazy import:
+    digest_candidates imports score at module load, and a scores run touches
+    thousands of stories, so loading 230 digest JSONs per story is out of the
+    question. Cache key follows the newest digest file's name + mtime, so a
+    newly published digest invalidates it in a long-lived process.
+    """
+    from digest_candidates import DIGESTS_DIR, load_demote_streaks
+    digests_dir = digests_dir or DIGESTS_DIR
+    files = glob.glob(os.path.join(digests_dir, "*.json"))
+    newest = max(files, key=lambda f: (os.path.basename(f),
+                                       os.path.getmtime(f)), default=None)
+    key = (digests_dir, newest, os.path.getmtime(newest) if newest else 0)
+    if key not in _REPEAT_DEMOTE_STREAK_CACHE:
+        _REPEAT_DEMOTE_STREAK_CACHE.clear()
+        _REPEAT_DEMOTE_STREAK_CACHE[key] = load_demote_streaks(digests_dir)
+    return _REPEAT_DEMOTE_STREAK_CACHE[key]
 
 
 def update_peak(story, sc):
@@ -604,19 +650,26 @@ class _StoryIndex:
     index down. Direct callers of is_rereport/_echo_is_zero_delta may omit it;
     the legs then compute from `prior_events` and return identical answers.
     """
-    __slots__ = ("n", "subject_counts", "founding_at", "actor_tokens",
-                 "victim_counts", "ioc_values")
+    __slots__ = ("n", "subject_counts", "founding_at", "cves",
+                 "actor_tokens", "victim_counts", "ioc_values")
 
     def __init__(self):
         self.n = 0                  # covered events seen
         self.subject_counts = {}    # token -> titles carrying it
         self.founding_at = None     # oldest non-backfill published_at
+        self.cves = set()           # named CVEs, for the cross-digest leg
         self.actor_tokens = set()
         self.victim_counts = set()
         self.ioc_values = set()
 
     def add(self, event):
-        """Fold one covered event into the index."""
+        """Fold one covered event into the index.
+
+        Returns the CVE / actor / victim-count / IOC facts it ADDED over the
+        material already carried, so hot_score can tell a fresh development
+        from a restatement without re-scanning all prior events. Same fact
+        engine as `_repost_delta` (the citation host is never an observable).
+        """
         from merge import title_discriminators
         title = event.get("title") or ""
         for t in _aliased_discriminators(
@@ -624,16 +677,23 @@ class _StoryIndex:
             self.subject_counts[t] = self.subject_counts.get(t, 0) + 1
         self.n += 1
         text = title + " " + (event.get("content_md") or "")
-        self.victim_counts |= _victim_counts(text)
-        self.ioc_values |= _ioc_values(text)
-        self.actor_tokens |= _actor_tokens(
-            title_discriminators(title), title)
+        ev_cves = _named_cves(event)
+        ev_actors = _actor_tokens(title_discriminators(title), title)
+        ev_victims = _victim_counts(text)
+        ev_iocs = _ioc_values(text)
+        added = (ev_cves - self.cves, ev_actors - self.actor_tokens,
+                 ev_victims - self.victim_counts,
+                 ev_iocs - self.ioc_values - _source_domains(event))
+        self.cves |= ev_cves
+        self.victim_counts |= ev_victims
+        self.ioc_values |= ev_iocs
+        self.actor_tokens |= ev_actors
         if event.get("kind") != "backfill":
             dt = _parse_dt(event.get("published_at"))
             if dt is not None and (self.founding_at is None
                                    or dt < self.founding_at):
                 self.founding_at = dt
-        return self
+        return added
 
     def young(self, ev_dt, min_gap_h):
         """The first-day burst rule over the accumulated founding date."""
@@ -906,9 +966,13 @@ def is_rereport(event, prior_events, *, low_jaccard=0.25, high_jaccard=0.55,
     return False
 
 
-def hot_score(story, events, reddit_posts, now=None):
+def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
     """Compute the CVSS-inspired hot score for a story. Returns a dict with the
-    final score and every factor, for transparent display."""
+    final score and every factor, for transparent display.
+
+    `demote_streaks` defaults to the digest override history via
+    _demote_streaks; tests and one-off rescoring passes may inject it.
+    """
     if now is None:
         now = datetime.now(timezone.utc)
     parse = lambda iso: datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(timezone.utc)
@@ -971,6 +1035,7 @@ def hot_score(story, events, reddit_posts, now=None):
     dev_dts, n_rereports, n48 = [], 0, 0
     zd48 = False       # a zero-delta outlet echo inside the window
     zd_only = True     # every in-window re-report so far carried no delta
+    new_facts_48 = False  # a new CVE / actor / victim / IOC inside the window
     prior = []
     # Every per-event leg reads the story's covered material (founding date,
     # actor/victim/IOC baseline, covered-subject profile). Accumulated once
@@ -980,10 +1045,10 @@ def hot_score(story, events, reddit_posts, now=None):
     for ref in refs:
         e = events[ref["event_id"]]
         dt = parse(e["published_at"])
+        in48 = (now - dt).total_seconds() < VELOCITY_WINDOW_H * 3600
         if is_rereport(e, prior, story_title=story.get("title"),
                        story_index=index):
             n_rereports += 1
-            in48 = (now - dt).total_seconds() < VELOCITY_WINDOW_H * 3600
             if in48:
                 if REPOST_STUB_RE.match(e.get("id") or e.get("event_id") or ""):
                     pass    # stubs are neutral: pinned to neither gain nor
@@ -996,10 +1061,14 @@ def hot_score(story, events, reddit_posts, now=None):
                                       # delta: leave the story alone
         else:
             dev_dts.append(dt)
-            if (now - dt).total_seconds() < VELOCITY_WINDOW_H * 3600:
+            if in48:
                 n48 += 1
         prior.append(e)
-        index.add(e)
+        # AFTER the per-event legs: they subtract against the material the
+        # story carried BEFORE this event (see _StoryIndex).
+        added = index.add(e)
+        if in48 and any(added):
+            new_facts_48 = True   # the digest's repeat-demote verdict is spent
     velocity = min(2.0, 0.5 * n48)
 
     # incoherence (2026-10-23 audit Issue 1 + Rec 2, owner decision
@@ -1092,6 +1161,16 @@ def hot_score(story, events, reddit_posts, now=None):
     if leak_claim:
         leak_claim_penalty = round(score * (1.0 - LEAK_CLAIM_FACTOR), 2)
         score = round(score * LEAK_CLAIM_FACTOR, 1)
+    # Cross-digest repeat demotion (2026-11-19 audit Rec 3, decision
+    # 0ecd4d1a7dc8). Apply last so the displayed penalty is the real cut.
+    streaks = _demote_streaks() if demote_streaks is None else demote_streaks
+    demote_streak = int(streaks.get(story.get("id") or story.get("slug"), 0) or 0)
+    repeat_demote = (demote_streak >= REPEAT_DEMOTE_MIN_STREAK
+                     and not new_facts_48)
+    repeat_demote_penalty = 0.0
+    if repeat_demote:
+        repeat_demote_penalty = round(score * (1.0 - REPEAT_DEMOTE_FACTOR), 2)
+        score = round(score * REPEAT_DEMOTE_FACTOR, 1)
     return {
         "score": score,
         "base": round(base, 2),
@@ -1108,6 +1187,9 @@ def hot_score(story, events, reddit_posts, now=None):
         "incoherent_penalty": incoherent_penalty,
         "leak_claim": leak_claim,
         "leak_claim_penalty": leak_claim_penalty,
+        "demote_streak": demote_streak,
+        "repeat_demote": repeat_demote,
+        "repeat_demote_penalty": repeat_demote_penalty,
         "novelty": round(novelty, 2),
         "reddit": round(reddit, 2),
         "kev": kev,
