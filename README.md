@@ -94,11 +94,13 @@ YARA, prose.
 
 ## Pipeline
 
-The jobs that feed this repo live in the `cronman` repo (see its README and
-`AGENTS.md`): hourly ingest → merge → triage → analysis → publish, a KEV
-catalog watch, daily KEV enrichment and EPSS refresh, a five-minute megapatch
-watcher during vendor disclosure windows, the morning digest, plus audit and
-autodiag passes. Every job commits data here; CI does the rendering.
+The schedule that drives this repo is [cronman](https://github.com/zarguell/cronman-core),
+a small scheduled-job framework built around deterministic cron jobs with
+bounded agent steps where judgment is needed. The framework core is public;
+the site-specific job definitions, prompts, and configuration stay private.
+The pipeline runs hourly ingest → merge → triage → analysis → publish, a KEV
+catalog watch, daily KEV enrichment and EPSS refresh, plus supporting digest
+and maintenance jobs. Every job commits data here; CI does the rendering.
 
 ## Tests
 
