@@ -1,0 +1,1 @@
+A trojanised school attendance app hides a DarkWatchman JScript backdoor five layers deep. Its CRC-32 DGA uses an oversized polynomial that JScript truncates, so every generated label starts with an ‘f’. Article Link: The DGA of DarkWatchman - Advent of DGAs - Day 15
