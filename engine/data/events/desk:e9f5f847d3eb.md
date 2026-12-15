@@ -1,0 +1,1 @@
+BleepingComputer reported that Ubiquiti UniFi OS flaws allow unauthenticated root access, summarizing Bishop Fox's analysis of CVE-2026-34908, CVE-2026-34909 and CVE-2026-34910. The article notes the chain was validated on UniFi OS Server 5.0.6 and patched in 5.0.8. Published 2026-06-08.

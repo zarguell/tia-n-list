@@ -1,0 +1,1 @@
+CVE-2025-67038 covers an OS command injection in Lantronix EDS5000 firmware 2.1.0.0R3, where the HTTP RPC module concatenates the supplied username into a shell command without sanitization. The record was published on 2026-03-11. Patched firmware is 2.2.0.0R1.
