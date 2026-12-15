@@ -1,0 +1,3 @@
+Huntress traced an Aurora ransomware attack on a legal-sector organization back to VPN access, according to the Huntress write-up carried by SecQuill. That makes the VPN the reported initial access point for the intrusion that ended in encryption, rather than a phishing lure or an exploited edge vulnerability named in the material.
+
+The material read is thin: a single Huntress trace, no victim name, dates, vulnerability or encryption details in what was available here. Treat the VPN entry point as Huntress's assessment of this one incident. What to watch is whether Huntress or others publish the access method in more detail, since legal-sector VPN exposure is a pattern other firms can check against their own remote access logs now.

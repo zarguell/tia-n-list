@@ -1,0 +1,1 @@
+Improper Neutralization of Special Elements in Data Query Logic vulnerability (CVE-2026-127144) has been found in djangorestframework-datatables software. Article Link: Vulnerability in djangorestframework-datatables software | CERT Polska
