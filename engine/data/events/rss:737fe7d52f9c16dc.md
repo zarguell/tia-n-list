@@ -1,0 +1,1 @@
+New Threat Hunter whitepaper provides insights into a new wave of intrusions in which attackers used AI to work faster and smarter. While the tools and techniques are familiar, the speed is not. Article Link: https://www.security.com/threat-intelligence/ai-assisted-attacks-machine-speed
