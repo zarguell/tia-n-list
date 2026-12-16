@@ -1,0 +1,37 @@
+title: Hostile Harbor Attacker TOTP Authenticator Enrollment in Microsoft 365
+id: 19a2d698-559e-4ffa-b5ff-d2dcb46abd9d
+status: experimental
+description: >
+    Detects Microsoft 365 audit events where the attacker-controlled TOTP
+    authenticator named NO_DEVICE is registered on a victim account, the
+    persistence step Huntress observed within 18 seconds of the first sign-in
+    in the Hostile Harbor adversary-in-the-middle phishing campaign. A password
+    reset alone does not remove this authenticator, so enrollment should be
+    correlated with the preceding sign-in and revoked explicitly.
+references:
+    - https://www.huntress.com/blog/hostile-harbor-phishing-kit
+    - https://www.bleepingcomputer.com/news/security/hostile-harbor-phishing-kit-hijacks-microsoft-365-accounts-in-seconds/
+    - https://pushsecurity.com/threat-intelligence/redlogin
+author: Tia N. List
+date: 2026-12-16
+tags:
+    - attack.t1566
+    - attack.t1557
+    - attack.t1098
+    - attack.t1185
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection_method:
+        AuthenticationMethod|contains: 'NO_DEVICE'
+    selection_enrollment:
+        Operation|contains:
+            - 'authentication method'
+            - 'Security info'
+            - 'StrongAuthentication'
+    condition: selection_method and selection_enrollment
+falsepositives:
+    - Administrators deliberately naming a shared TOTP device NO_DEVICE
+    - Authorized security-testing or break-glass enrollment in a lab tenant
+level: high

@@ -1,0 +1,40 @@
+title: RandReaper UEFI Wiper Dropper and EFI Payload Paths
+id: d0209ffc-f260-4931-9af0-cb5b680a5025
+status: experimental
+description: >
+    Detects the on-disk artifacts ESET reported for RandReaper, a Rust UEFI/BIOS
+    wiper used by the Rusty Boots cluster against an Israeli defense-linked
+    manufacturer in March 2026: the Outlook_Installer.exe dropper, uefi_eraser.efi
+    staged under Desktop, test or Temp directories, and replacement of the EFI
+    System Boot and Microsoft Boot loaders. The sample was unsigned and no
+    Secure Boot bypass was observed, so corroborate with boot-chain telemetry.
+references:
+    - https://thehackernews.com/2026/12/new-randreaper-uefi-wiper-targets.html
+    - https://www.eset.com/blog/en/research/eset-apt-activity-report-q4-2025-q1-2026/
+author: Tia N. List
+date: 2026-12-16
+tags:
+    - attack.t1542
+    - attack.t1499
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_dropper:
+        TargetFilename|endswith: '\Outlook_Installer.exe'
+    selection_wiper:
+        TargetFilename|endswith: '\uefi_eraser.efi'
+    selection_staging_dirs:
+        TargetFilename|contains:
+            - '\Desktop\'
+            - '\test\'
+            - '\Temp\'
+    selection_efi_boot:
+        TargetFilename|endswith:
+            - '\EFI\Boot\bootx64.efi'
+            - '\EFI\Microsoft\Boot\bootmgfw.efi'
+    condition: selection_dropper or (selection_wiper and selection_staging_dirs) or selection_efi_boot
+falsepositives:
+    - Legitimate firmware or bootloader updates writing bootx64.efi or bootmgfw.efi
+    - Red-team reproduction of the published ESET artifacts
+level: high
