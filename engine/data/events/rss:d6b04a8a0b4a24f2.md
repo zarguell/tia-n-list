@@ -1,0 +1,1 @@
+It is December 16 (UTC). In eight days, many of the people who normally make the hard calls will be somewhere else. Family dinners. Airports. Phones on silent in a coat pocket. Article Link: Who Can Pull the Plug on December 24? - SANS ISC
