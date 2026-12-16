@@ -1,0 +1,1 @@
+The CVE record for CVE-2026-102440 was published on December 15, 2026 by Bosch as CNA, describing an out-of-bounds write in the Matter bridge service of BSHC2 firmware versions 10.21 before 10.37.6721-6215. The record lists CVSS 3.1 score 9.9 and references the Bosch advisory as the vendor advisory. CISA ADP SSVC assessment recorded exploitation as none.
