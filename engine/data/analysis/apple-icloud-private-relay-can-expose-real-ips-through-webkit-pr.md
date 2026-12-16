@@ -1,0 +1,3 @@
+Apple's iOS 27.3 release reintroduced an iCloud Private Relay IP address leak that had been patched before, this time through a WebTransport flaw. The update shipped with security fixes and new Safari features, but the regression lets a website learn a user's real IP despite Private Relay being enabled, defeating the feature's core privacy guarantee.
+
+Users who rely on Private Relay for IP masking should treat the protection as unreliable on iOS 27.3 until Apple issues a fix. Privacy-conscious users can disable WebTransport in Safari where possible, avoid sensitive browsing on affected devices, and watch for an iOS 27.3.x patch that closes the regression.

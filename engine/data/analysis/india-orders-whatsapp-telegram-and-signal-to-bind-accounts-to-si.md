@@ -1,0 +1,4 @@
+India's Department of Telecommunications ordered WhatsApp, Telegram, Signal, and other messaging apps to bind each account to the SIM card in the user's device from January 2027, requiring the registered SIM to remain in the device. The rule targets SIM-based identity for messaging accounts and is framed as a fraud and impersonation control, but it also raises privacy and surveillance concerns for users who rely on number-independent or multi-device messaging.
+
+The practical impact depends on enforcement and on how apps implement SIM checks across devices and roaming. Privacy-focused users and travelers may face account lockouts, while critics argue the measure does little against determined fraudsters who can obtain local SIMs. Watch for legal challenges and clarifications on multi-device and web clients before the deadline.
+

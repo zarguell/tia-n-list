@@ -1,0 +1,4 @@
+An attacker hijacked the GitHub accounts of two Redis engineers and pushed secret-dumping workflows into nine Redis repositories, including RediSearch, RedisJSON, and RedisTimeSeries, targeting the credentials used to build, test, and publish Redis software. Two of those workflows reached for the part of Redis's build system that holds the key used to sign its Linux software packages. Whether any secret was actually obtained remains unresolved, and no tampered software release has been confirmed.
+
+The exposure is in the release pipeline for components shipped in Redis 8 and Redis Stack, not in shipped code, but a compromised signing key would let an attacker forge trusted packages. Redis users should verify package signatures, pin to known-good releases, and watch for advisories about rotated signing keys before trusting updates.
+
