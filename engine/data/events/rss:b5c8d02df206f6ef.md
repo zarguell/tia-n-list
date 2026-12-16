@@ -1,0 +1,1 @@
+CvMega, a .NET RAT, looks like it uses a DGA. Each attempt to reach its C2 pairs a random label with a dynamic-DNS suffix, but every one of the 250 hostnames it can produce is hardcoded in the binary. Article Link: The DGA of CvMega - Advent of DGAs - Day 16

@@ -1,0 +1,5 @@
+Allstate Corporation told the SEC that service disruptions beginning November 18, 2026 were caused by what it believes were artificial intelligence-driven cyberattacks. The insurer took applications and systems offline after detecting suspicious activity, disrupting customer service, agent support, and new business sales, while activating incident response and engaging external forensic experts. Allstate notified law enforcement and regulators and is still investigating the scope of the incident.
+
+A Mastodon post repeating the SEC narrative notes the November 18 start date matches the timing of a similar incident at MetLife, suggesting a possible common campaign against insurers. Allstate has not confirmed data theft or named a threat actor, and the "AI-driven" attribution reflects the company's own assessment rather than an independent finding.
+
+Defenders and policyholders should watch for further SEC filings or law-enforcement updates that clarify what data, if any, was accessed and whether the MetLife and Allstate events are linked. Until then the incident remains an unattributed intrusion with service impact rather than a confirmed breach.

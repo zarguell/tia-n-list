@@ -1,0 +1,5 @@
+Bitdefender has detailed Pendlock, a Rust-written Windows remote access trojan built in two parts. The first stage is a roughly 200 KB stager that fingerprints the machine, and the implant only proceeds on hosts the operator has approved, so an unapproved machine never receives the full payload. Two intrusions are known so far, one in the United Kingdom and one in Italy.
+
+The design targets analysis costs rather than a single vulnerability. Per-download encryption means each delivered copy differs, which defeats hash-based detection, and the approval gate is meant to keep sandboxes from ever seeing the second stage. Defenders should treat Pendlock as a behavior problem: look for the stager's fingerprinting and its communication with the operator, not for a fixed file signature.
+
+Attribution is to Bitdefender's research, reported by GBHackers and relayed by en.hacks.gr. No CVE is attached to the campaign, and neither report carries IOCs, so detection currently rests on behavioral rules and on network monitoring of the stager's traffic. Watch for the full technical report and for intrusions beyond the two disclosed.
