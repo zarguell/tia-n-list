@@ -1,0 +1,1 @@
+Brandefense published this post on 2026-12-14T00:56:02Z. It explains that the flaw affects structured JSON metadata reads and tag-copy workflows in ExifTool 13.20 to 13.67, recommends upgrading to 13.68, and notes that the CPANSec record does not state that every ordinary image read reaches the affected path.

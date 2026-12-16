@@ -1,0 +1,1 @@
+The CPAN Security Group posted CVE-2026-151084 to oss-security on 2026-12-13T23:04:29Z. The message states that an attacker who supplies an image or JSON file can run arbitrary Perl code as the user who copies its tags or reads it with the Struct option, and recommends upgrading to Image-ExifTool 13.68 or later.

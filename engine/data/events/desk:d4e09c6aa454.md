@@ -1,0 +1,1 @@
+Corgea published research on 2026-12-15 covering CVE-2026-151084. It states that ExifTool 13.20 to 13.67 evals Perl from JSON in EXIF tag 0x9999 when copying tags, that ExifTool 13.68 released on 2026-12-10 fixes it, and that GitLab released patched versions 19.4.13, 19.5.11 and 19.6.4 on 2026-12-15.
