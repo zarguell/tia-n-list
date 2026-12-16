@@ -494,5 +494,123 @@ def main():
     print(f"\n{len(tests)} checks passed")
 
 
+def test_promote_pool_entity_gate_stage_warn():
+    """2026-11-20 audit Rec 3 / decision 98c133f7c89e: the pool handed the
+    digest eight items it rejected for naming no victim/CVE/actor/vector.
+    Pin those eight (text from that day's digest/story store) as entity-free
+    and the SBC Medical 8-K promote as the grounded one. The gate ships in
+    stage=warn: it logs the eight but keeps the pool unchanged; stage=hard
+    keeps only the grounded candidate."""
+    def ev(eid, text, source):
+        return {"id": eid, "published_at": "2026-11-20T12:00:00Z",
+                "title": text[:100], "content_md": text, "source": source,
+                "url": f"https://{source}/{eid}"}
+
+    # (slug, older event text, newest event text, source)
+    fixtures = [
+        ("device-code-phishing-resurges-in-november-through-fake-sharepoin",
+         "A real GitHub approval page can still grant access to an unintended "
+         "client. # OAuth # MicrosoftSecurityResearch via techiesjournal.com",
+         "Hackers Use Legitimate Microsoft Login Pages to Steal OAuth Tokens "
+         "and Hijack Microsoft 365 Accounts. OAuth tokens to the attacker. "
+         "via GBHackers", "gbhackers.com"),
+        ("fbi-posed-as-ransomware-gang-and-fake-victim-in-sting-against-da",
+         "To Catch a Ransomware Scammer, FBI Posed as Both Victim and Attacker "
+         "via 404media.co",
+         "FBI impersonated a ransomware gang and a company that appeared to "
+         "be infected. No target, charge or victim named.", "404media.co"),
+        ("java2shell",
+         "OpenJDK fixed CVE-2026-114938 (Java4Shell) on 17 Nov. A malformed "
+         "Base64 string can make the x86-64 decoder write past the end.",
+         "New. Palo Alto says a 9.2 is moderate-severity. CVE-2026-114938 "
+         "Portfolio Status: Impact of Java Vulnerabilities. Probing tallies "
+         "only, no successful intrusions.", "security.paloaltonetworks.com"),
+        ("major-african-stock-exchange-targeted-in-ai-assisted-attack",
+         'A 41-module PowerShell toolkit tested credentials and API keys '
+         "against the exchange's investment systems.",
+         "AI-Assisted Hackers Deploy 41 PowerShell Scripts to Steal "
+         "Credentials From African Stock Exchange. Victim and operator "
+         "unnamed, no confirmed breach.", "security.com"),
+        ("north-korea-linked-hackers-hide-overlord-rat-server-addresses-in",
+         "Security researchers identified a new malware campaign by group "
+         "UAT-12643 deploying the Overlord remote access trojan.",
+         "Cisco Talos warns malware is hiding its control server addresses "
+         "on public blockchains. The already-covered dead-drop, no new "
+         "victims or indicators.",
+         "cisco.com"),
+        ("spying-on-governments-with-zero-lines-of-malware-a-custom-softet",
+         "Spying on Governments with Zero Lines of Malware: A Custom "
+         "SoftEther Bridge in Webworm's Toolkit.",
+         "Rapid7: Spying on Governments with Zero Lines of Malware: A Custom "
+         "SoftEther Bridge. Single-vendor custom-build note, no victim set "
+         "or CVE.", "rapid7.com"),
+        ("usda-grapples-with-security-breach-as-it-staff-take-multiple-sys",
+         "A cybersecurity incident disrupted USDA payment tools and staff "
+         "access to loan and aid information.",
+         "USDA suffers outage after reported cybersecurity incident. No "
+         "attacker, vector or exfiltration confirmation.", "syracuse.com"),
+        ("august-2026-infostealer-trend-report",
+         "October 2026 Infostealer Trend Report. Distribution channels and "
+         "detections summarised by ASEC.",
+         "October 2026 Infostealer Trend Report - ASEC. Vendor trend rollup "
+         "with no single attributed campaign or IOC set.",
+         "malware.news"),
+    ]
+    sbc = "hackers-steal-data-of-1-6-million-sbc-medical-group-customers"
+    stories, events, rows = {}, {}, []
+    for slug, old_text, new_text, source in fixtures:
+        old = ev("old-" + slug[:12], old_text, "archive.example.com")
+        new = ev("new-" + slug[:12], new_text, source)
+        events[old["id"]], events[new["id"]] = old, new
+        stories[slug] = {"id": slug, "events": [
+            {"event_id": old["id"]}, {"event_id": new["id"]}]}
+        rows.append({"slug": slug, "score": 2.0, "new_events_since": 1,
+                     "n_events": 2})
+    old_sbc = ev("old-sbc", "SBC Medical Group Holdings Inc 8-K exhibit 99.1",
+                 "sec.gov")
+    new_sbc = ev(
+        "new-sbc",
+        "SBC Medical Group Data Breach Impacts Over 2 Million. California-based "
+        "SBC Medical Group Holdings Incorporated (NASDAQ: SBC) has disclosed "
+        "a data breach impacting over 2 million individuals.",
+        "bleepingcomputer.com")
+    events[old_sbc["id"]], events[new_sbc["id"]] = old_sbc, new_sbc
+    stories[sbc] = {"id": sbc, "events": [
+        {"event_id": old_sbc["id"]}, {"event_id": new_sbc["id"]}]}
+    rows.append({"slug": sbc, "score": 2.5, "new_events_since": 2,
+                 "n_events": 2})
+    slate = {r["slug"] for r in rows}
+
+    for slug, _old, _new, _source in fixtures:
+        old, new = stories[slug]["events"]
+        hits = dc.promote_entity_hits(
+            events[new["event_id"]], [events[old["event_id"]]])
+        assert hits, f"{slug} must be an entity-free fixture: {hits}"
+    old, new = stories[sbc]["events"]
+    assert dc.promote_entity_hits(
+        events[new["event_id"]], [events[old["event_id"]]]) == [], \
+        "the SBC Medical 8-K promote must clear the gate"
+
+    warnings = []
+    # The real brief caps the pool at 8; lift the cap for this fixture so the
+    # stage contract (warn keeps, hard drops) is measured without the cap.
+    cap = dc.PROMOTE_POOL_MAX
+    dc.PROMOTE_POOL_MAX = len(rows)
+    try:
+        pool_warn = dc.build_promote_pool(
+            rows, slate, stories=stories, events=events, stage="warn",
+            log=warnings.append)
+    finally:
+        dc.PROMOTE_POOL_MAX = cap
+    assert {r["slug"] for r in pool_warn} == slate, \
+        "stage=warn keeps every candidate and only logs the rejects"
+    assert len(warnings) == len(fixtures), warnings
+    assert all("stage=warn" in w for w in warnings)
+
+    pool_hard = dc.build_promote_pool(
+        rows, slate, stories=stories, events=events, stage="hard")
+    assert [r["slug"] for r in pool_hard] == [sbc], pool_hard
+
+
 if __name__ == "__main__":
     main()
