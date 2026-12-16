@@ -1,0 +1,1 @@
+VulnCheck published an advisory dated 2026-12-14 rating the flaw high severity and attributing CWE-918 server-side request forgery, affecting Nagios XI versions before 2026R2.1. It references CVE-2026-150218 and the Nagios 2026R2.1 release.

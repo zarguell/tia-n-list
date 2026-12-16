@@ -1,0 +1,1 @@
+Rapid7's vulnerability database entry for CVE-2026-150218, published 2026-12-14, describes unauthenticated attackers sending crafted GET requests to make the Nagios server issue requests to internal hosts and using php://filter chains as an error-based oracle to read portions of arbitrary local files.

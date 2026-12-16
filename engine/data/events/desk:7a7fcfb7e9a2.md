@@ -1,0 +1,1 @@
+NVD published the CVE-2026-150218 entry on 2026-12-14 with CVSS 3.1 8.6 and CVSS 4.0 8.7, describing unauthenticated server-side request forgery in the Nagios XI legacy dashlet wrapper. All Nagios XI versions before 2026R2.1 are affected.
