@@ -1,0 +1,3 @@
+Allstate disclosed in a Tuesday SEC filing that suspected AI-driven cyberattacks caused the November outage that took its apps offline. A later report on the same disclosure says Allstate pulled systems offline after the suspected AI-driven attacks, disrupting service rather than continuing to operate affected systems.
+
+The reports available so far do not name a vulnerability, an actor or any data exposure, and they describe the AI-driven attribution as suspected. Watch for the filing text and company updates to state when activity started, which systems were taken offline, and whether customer or employee data was accessed.
