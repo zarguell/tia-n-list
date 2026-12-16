@@ -1,0 +1,1 @@
+Published on 13 December 2026, this article reports Cisco PSIRT's notice that security advisories for Secure Firewall ASA and FTD Software will be published on 16 December 2026. It notes the advisories cover vulnerabilities in ASA and FTD firewall software and that Cisco recommends customers upgrade to the fixed software listed in them.

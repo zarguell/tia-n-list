@@ -1,0 +1,1 @@
+BBC News reported that police considered the hackers behind the NHS Dumfries and Galloway breach unlikely to be convicted. The article described the theft of millions of pieces of data, mostly small files such as x-rays, test results and correspondence. It was published on 31 July 2024.

@@ -1,0 +1,1 @@
+The Register reported that INC Ransom claimed responsibility for the attack on NHS Scotland and posted sensitive documents on its leak site, amid the gang's claim to have stolen 3 TB of data. The article was published on 28 March 2024, putting the extortion group's claim on the public record weeks after the board disclosed the intrusion.

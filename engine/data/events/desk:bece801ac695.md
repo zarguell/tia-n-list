@@ -1,0 +1,1 @@
+The Information Commission's enforcement page records a £102,900 monetary penalty against Dumfries and Galloway NHS Board over the 2024 ransomware attack. The page is dated 11 December 2026, five days before the fine was reported publicly, and links the board's monetary penalty notice PDF. It is the primary regulatory document behind the news coverage.

@@ -1,0 +1,1 @@
+BBC News reported that the NCSC and several other organisations were responding to the INC Ransom attack on NHS Dumfries and Galloway after stolen data was published. A cyber expert quoted in the article urged the public not to panic over the leak. The page metadata dates publication to 8 May 2024.
