@@ -1,0 +1,3 @@
+ARTEX is an AI penetration-testing tool that attackers have been misusing, per a Bitsight analysis. The write-up covers what activity to monitor and how to reduce exposure across systems and suppliers. A separate community post notes a small Python script can make an ARTEX instance shut itself down.
+
+Treat any ARTEX deployment as an attack surface rather than a trusted internal tool: review where it is reachable, what credentials and network position it holds, and whether its outputs or channels can be hijacked. Watch for the community shutdown technique being turned into a denial-of-service or sabotage vector against legitimate ARTEX deployments, and confirm that monitoring covers both misuse of the tool and attempts to disable it.
