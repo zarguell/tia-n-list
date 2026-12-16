@@ -490,6 +490,62 @@ def main():
     ok &= check("a story covering no advisory is not demoted by the subject leg",
                 r_nb["zero_delta"], False)
 
+    # --- A8: cross-digest repeat demotion (2026-11-19 audit Rec 3,
+    # decision 0ecd4d1a7dc8). The per-event legs cannot see that the digest
+    # already demoted the same story on consecutive days: the 39-decision
+    # logs of 11-17..20 carry 4/6/8/9 such stories and NONE was published or
+    # promoted the next day. Pin one of them (operation-shadowcloud, streak
+    # 2 on 11-19/11-20) with a bounded 25% cut and its own breakdown keys.
+    def _streak_ev(eid, hours_before, title, cves=()):
+        e = ev(eid, iso(hours_before), title)
+        e["cves"] = list(cves)
+        return e
+
+    streak_slug = "operation-shadowcloud-cloud-service-based-backdoors-targeting-go"
+    st_title = "CVE-2026-99999 zero-day ransomware hits cloud tenants"
+    se0 = _streak_ev("sd0", 120, st_title, ["CVE-2026-99999"])
+    # A genuine in-window development that names NO new CVE, actor, victim
+    # count or IOC: the digest's repeat-demote verdict still stands.
+    se1 = _streak_ev("sd1", 6, "Guidance issued for affected customers, "
+                                 "advisory restated")
+    se_story = {"id": streak_slug, "title": st_title,
+                "sources": ["reuters.com", "securityweek.com",
+                             "bleepingcomputer.com"], "n_sources": 3,
+                "cves": ["CVE-2026-99999"],
+                "events": [{"event_id": e["event_id"]} for e in (se0, se1)],
+                "last_seen": iso(6),
+                "reddit_signal": {"posts": 0, "best_score": 0}}
+    se_events = {e["event_id"]: e for e in (se0, se1)}
+    streak_plain = score.hot_score(se_story, se_events, [], now=base,
+                                   demote_streaks={})
+    streak_hit = score.hot_score(se_story, se_events, [], now=base,
+                                 demote_streaks={streak_slug: 2})
+    ok &= check("a 2-digest demote streak with no new discriminator cuts the score",
+                (streak_hit["repeat_demote"], streak_hit["score"]
+                 < streak_plain["score"]), (True, True))
+    ok &= check("...by a bounded 25% with its own breakdown keys",
+                (streak_hit["demote_streak"],
+                 streak_hit["repeat_demote_penalty"]),
+                (2, round(streak_plain["score"] * 0.25, 2)))
+    ok &= check("a single demote is not a streak",
+                score.hot_score(se_story, se_events, [], now=base,
+                                demote_streaks={streak_slug: 1})
+                ["repeat_demote"], False)
+    # Every delta the other legs honour also disarms this one: no second
+    # rule engine, just _StoryIndex's CVE/actor/victim/IOC facts.
+    for name, title, extra_cves in (
+            ("new CVE", "CVE-2026-99998 disclosed in a separate advisory",
+             ["CVE-2026-99998"]),
+            ("new actor", "Akira claims the intrusions", []),
+            ("new victim count", "Cloud incident hits 4,100 victims", []),
+            ("new IOC", "Operators used 8.8.8.8 for C2", [])):
+        e_new = _streak_ev("sd1", 6, title, extra_cves)
+        r_new = score.hot_score(
+            se_story, {**se_events, "sd1": e_new}, [], now=base,
+            demote_streaks={streak_slug: 2})
+        ok &= check(f"{name} in the window disarms the streak penalty",
+                    r_new["repeat_demote"], False)
+
     # Campaign aliases (2026-11-16 audit Issue 4 / Rec 4, decision
     # 16a609e24bf1): a wfx-loot re-tell of a GhostAction story must not look
     # like a NEW actor attribution at the re-report floors.
