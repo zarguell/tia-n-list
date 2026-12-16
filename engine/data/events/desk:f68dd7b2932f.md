@@ -1,0 +1,1 @@
+Help Net Security summarized ESET's APT activity report, noting that Rusty Boots used a bootkit-style wiper against Israeli device manufacturers amid a shift of Iran-aligned activity toward proxies and unattributed groups. The report also covered Russian wiper families such as ZeroRays and NAUGHTYWIPE and a December 2025 DynoWiper incident against a Polish energy company.
