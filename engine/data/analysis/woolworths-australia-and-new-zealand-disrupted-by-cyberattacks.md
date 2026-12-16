@@ -1,0 +1,3 @@
+Woolworths operations in Australia and New Zealand were disrupted by two cyberattacks, leaving logistics problems and empty shelves in stores, with online shopping affected. Separately, Woolworths has obtained an emergency court order after stolen data from the incident was allegedly shared online, per ABC reporting by Cam Wilson.
+
+The incident shows a retail supply chain taken offline by cyberattacks with downstream shelf-level impact, and the alleged public release of stolen data raises a second-phase leak or extortion risk. Watch for confirmation of what data was taken, whether further outlets or customers are affected, and any attribution of the attacks.
