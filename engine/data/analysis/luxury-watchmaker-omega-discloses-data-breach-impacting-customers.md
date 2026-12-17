@@ -1,0 +1,3 @@
+Luxury watchmaker OMEGA, part of the Swatch Group, disclosed that attackers exploited a vulnerability in a third-party component linking its online store to payment providers and accessed customer data tied to orders placed between 2017 and 2021. OMEGA states that no payment card details, bank account information, or passwords were compromised.
+
+After discovery, the company took its online store offline, fixed the vulnerability, and added controls to block further unauthorized access. OMEGA warns affected customers that the exposed information could fuel phishing attempts and advises vigilance with unsolicited emails, suspicious links, and requests for personal or payment data, plus monitoring of MyOmega accounts.

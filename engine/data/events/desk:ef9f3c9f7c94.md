@@ -1,0 +1,1 @@
+CERT-AGID identified a MintsLoader campaign using compromised PEC mailboxes sending emails with links to obfuscated JavaScript, delivering the StealC infostealer as the final payload. Server-side controls gating payload release made identification of the final payload complex. IoCs were shared with PEC providers and accredited structures.
