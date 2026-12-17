@@ -1,0 +1,1 @@
+Citizen Lab's 2021 report revealed that exiled Egyptian politician Ayman Nour was infected with both Pegasus and Predator spyware. It identified Cytrox, part of the Intellexa consortium, as the vendor behind Predator.

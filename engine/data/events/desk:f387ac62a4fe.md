@@ -1,0 +1,1 @@
+TechCrunch reported on Meta's enforcement action against Cytrox, which it identified as a spyware vendor behind the Predator tool. The report described how Predator was deployed through fake news links and social engineering against iPhone and Android users.

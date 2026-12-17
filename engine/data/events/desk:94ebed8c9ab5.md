@@ -1,0 +1,1 @@
+Haaretz reports that Kryptos Logic, a California cybersecurity firm, supplied phone-hacking exploits to Intellexa's Predator spyware operation. The article is based on the Hidden Exploits consortium investigation and details how the exploits were marketed and used against targets including journalists and politicians.
