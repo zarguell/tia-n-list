@@ -1,0 +1,1 @@
+Datadog Security Labs published exploitation and detection guidance for NemesIIS following the December 8, 2026 patch. The article covers how the vulnerability enables unauthenticated remote code execution on IIS servers running affected .NET Framework versions. It provides detection recommendations for defenders responding to the flaw.

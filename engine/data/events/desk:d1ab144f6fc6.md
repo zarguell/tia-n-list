@@ -1,0 +1,1 @@
+Microsoft released the December 8, 2026 cumulative update for .NET Framework, which includes the security fix for CVE-2026-142748 (NemesIIS). The update covers .NET Framework 3.5, 4.6.2, 4.7, 4.7.1, 4.7.2, 4.8, and 4.8.1 on supported Windows releases. Administrators are advised to apply the update to all IIS hosts running ASP.NET.
