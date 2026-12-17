@@ -1,0 +1,1 @@
+A Free Pascal miner dropper fires off random DGA domains every three seconds. The names come from a sandbox check that flags DNS servers which answer every query. The infrastructure the dropper actually relies on sits in two Pastebin pastes. Article Link: The DGA of a Free Pascal Miner Dropper - Advent of DGAs - Day 17

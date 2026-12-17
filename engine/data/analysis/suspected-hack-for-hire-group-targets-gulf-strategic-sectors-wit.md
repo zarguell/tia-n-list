@@ -1,0 +1,5 @@
+Proofpoint has disclosed a suspected hack-for-hire cluster tracked as TA393 that targets government, investment, and energy organizations in the United Arab Emirates and Saudi Arabia, along with the consultancies, law firms, and advisory firms that work with them. Activity was observed between November 2025 and September 2026 and centers on credential phishing to gain access to Gulf-region policy and investment information.
+
+The campaign appears financially motivated on behalf of unknown clients rather than a single nation-state, with TA393 collecting data on Gulf region policies and investment strategies. The targeting of intermediaries such as law firms and consultancies suggests an effort to reach decision-makers indirectly through trusted partners.
+
+Defenders in the Gulf region should monitor for credential-phishing lures aimed at government and financial-sector staff and their advisory partners, and enforce phishing-resistant MFA. Watch for Proofpoint's full report for indicators of compromise and the specific lure themes used.
