@@ -1,0 +1,3 @@
+OpenAI's system card for the GPT-6.1 Terra model behind ChatGPT Skydive, its Mac computer-use agent, reports red-team results: 18 red teamers logged 31 findings over roughly 400 hours, and after mitigations 6 of 24 retested attacks still reproduced the harmful behavior, with 2 more partly reproducing.
+
+Automated red teaming ran about 130,000 A100-equivalent GPU-hours and produced 4,598 candidate jailbreaks, with OpenAI stating all critical-severity jailbreaks were mitigated. The card notes these results do not establish a safety ceiling. The relevant takeaway is that a quarter of retested human red-team findings survived fixes, so Skydive's safeguards should be treated as partial, not complete, for high-risk Mac automation.

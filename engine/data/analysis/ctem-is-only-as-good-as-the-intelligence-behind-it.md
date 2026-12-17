@@ -1,0 +1,3 @@
+Recorded Future reports observing 446 actively exploited CVEs in 2025 out of roughly 50,000 disclosed, under 1 percent. The piece argues that discovery is no longer the bottleneck in vulnerability management; deciding which exposures matter and getting them fixed is where programs stall.
+
+It frames continuous threat exposure management (CTEM) as a five-stage loop (scoping, discovery, prioritization, validation, mobilization) introduced by Gartner, and stresses that threat intelligence is what tells defenders which exposures attackers are targeting now. The 446-of-50,000 figure is the concrete takeaway; the rest is vendor positioning for Recorded Future's own intelligence products.

@@ -1,0 +1,3 @@
+A researcher published an AI-generated algorithm aimed at elliptic-curve cryptography, the math behind Bitcoin and Ethereum signatures. The author states no human has fully verified the work, and by his own estimate it cannot break a real key faster than existing attacks, which remain far out of reach.
+
+Ethereum developers are assessing the result. The practical impact is nil today, but the episode is a signal that AI-assisted cryptanalysis is moving from theory to published, if unverified, artifacts. Watch for independent reproduction or refutation before treating any claim as a threat to deployed keys.

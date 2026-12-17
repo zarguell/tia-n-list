@@ -1,0 +1,3 @@
+The Canadian Centre for Cyber Security advisory AV26-1275 flags CVE-2026-151754, an unauthenticated command injection in Barracuda Email Security Gateway (ESG) versions prior to 9.4.0.033. Barracuda states the flaw is exploited in the wild. The advisory references Mandiant tracking number MNDT-2026-0059 and directs administrators to apply available updates.
+
+This is a separate, lower-version advisory from the exploited zero-day coverage tracked under the Barracuda CVE-2026-151754 story. Operators running ESG below 9.4.0.033 should patch and review for signs of compromise, since exploitation is confirmed. The advisory carries no additional IOCs beyond the version boundary and the CVE.
