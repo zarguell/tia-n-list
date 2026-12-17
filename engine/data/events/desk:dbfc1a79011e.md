@@ -1,0 +1,1 @@
+A Hacker News discussion of the dbg.re disclosure, posted 2026-12-16, reached about 321 points and 94 comments. Commenters focused on the fix versions already shipping since 2026-10-26 and on the fact that the daemon's shared source list let a denied app reuse a camera source created for Apple's Measure app without a visible camera indicator.
