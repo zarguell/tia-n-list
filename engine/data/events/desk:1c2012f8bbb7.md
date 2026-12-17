@@ -1,0 +1,1 @@
+Datadog Security Labs published analysis on March 28, 2025 explaining the exploitation method for CVE-2025-29927 and detection opportunities. The article describes how a crafted x-middleware-subrequest header skips middleware execution and provides hunting guidance for requests reaching protected routes without middleware processing.

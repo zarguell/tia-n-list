@@ -1,0 +1,1 @@
+The UK NCSC published an advisory on March 28, 2025 urging organisations to mitigate CVE-2025-29927 in the Next.js framework. It highlights that affected self-hosted applications can have authorization checks bypassed and recommends upgrading to patched releases or applying the header-filtering workaround.
