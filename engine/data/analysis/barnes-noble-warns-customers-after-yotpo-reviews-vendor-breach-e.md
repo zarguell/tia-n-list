@@ -1,0 +1,3 @@
+A breach at reviews vendor Yotpo exposed customer names, contact details and order data used by multiple retailers. Barnes & Noble warned customers that scam texts may quote real order information, and Australian retailers including Kathmandu and Rip Curl also reported impact, indicating the incident is a vendor-side compromise rather than a single merchant breach.
+
+The risk now is downstream fraud: attackers can weaponise leaked order details to craft convincing phishing and smishing that reference genuine purchases. Defenders should treat any order-related message as untrusted, verify through official channels, and expect more affected brands to surface as Yotpo customers confirm exposure.
