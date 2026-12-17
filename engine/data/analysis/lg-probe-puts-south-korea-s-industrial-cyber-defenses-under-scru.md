@@ -1,0 +1,3 @@
+Three cyberattacks targeted LG companies in South Korea, shutting down 15 battery plants and prompting government and law enforcement investigations. The incidents put South Korea's industrial cyber defenses under scrutiny, with coverage linking the probe to broader concerns about operational-technology security in manufacturing.
+
+Details on the attackers, initial access vector and whether ransomware was involved have not been disclosed; the available reporting is limited to the plant shutdowns and the government response. Watch for official findings on root cause and any regulatory or sector-wide hardening measures that follow.
