@@ -1,0 +1,1 @@
+Acronis advisory SEC-12778 covers CVE-2026-152079, an OS command injection flaw (CWE-78) leading to local privilege escalation. It carries the same high 8.8 score and CVSS:3.0/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H vector. The Linux cPanel & WHM backup plugin before build 1.9.3.1039 is affected.

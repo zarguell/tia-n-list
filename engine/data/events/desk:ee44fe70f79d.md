@@ -1,0 +1,1 @@
+The Acronis-assigned CVE record describes local privilege escalation through OS command injection, affecting the Linux backup plugin before build 1.9.3.1039 and referencing advisory SEC-12778. It carries CVSS 3.0 score 8.8. The record was published at 14:56Z on 2026-12-17, three minutes before the CVE-2026-152070 record.
