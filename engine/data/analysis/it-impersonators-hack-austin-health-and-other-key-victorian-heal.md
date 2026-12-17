@@ -1,0 +1,3 @@
+Hackers gained unauthorized access to Austin Health's systems in Melbourne by impersonating IT staff and socially engineering employees into granting access. The technique, confirmed by a Department of Health source to The Age, is part of a broader wave of health service breaches being investigated in Victoria, with cyber experts warning more attacks are likely.
+
+Healthcare organizations should treat unsolicited IT support requests with heightened scrutiny and verify identity through out-of-band channels before granting any access. Staff awareness and verification procedures are the primary controls against this kind of social engineering, which bypasses technical defenses entirely.
