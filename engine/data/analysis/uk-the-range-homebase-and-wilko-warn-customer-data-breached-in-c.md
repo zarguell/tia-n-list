@@ -1,0 +1,3 @@
+CDS Superstores, operator of The Range, Homebase and Wilko, confirmed a data breach on December 16, 2026, following a cyber incident. Customers of all three retail brands were warned that some personal data was exposed, in a wave of high street breaches that also recently hit Sainsbury's. The Mastodon-sourced notice is a low-trust aggregator repost and adds no independent detail beyond the confirmation.
+
+The scope of exposed data, the intrusion vector and whether payment information was affected have not been disclosed. Watch for CDS Superstores' own notification specifying affected customer records and any regulatory filings. Until then the incident should be treated as a confirmed but unquantified customer data exposure rather than a verified large-scale breach.

@@ -1,0 +1,1 @@
+OSV records CVE-2026-51936 affecting Zetetic SQLCipher versions before 4.15.0, where sqlcipher_export fails to validate the source database name and allows SQL injection. The entry carries a CVSS 4.0 score of 2.1 (Low), lists the issue as not in the CISA KEV catalog, and points to the SQLCipher 4.15.0 fix. It was published on September 30, 2026.

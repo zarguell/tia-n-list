@@ -1,0 +1,3 @@
+>“Rapid technological change and escalating cyber threats are putting at risk the infrastructure that sustains our daily lives,” Rogers said.....On Tuesday, the Canadian Centre for Cyber Security warned that China and Russia were preparing to use offensive online operations during conflicts, saying those efforts “will very likely harm Canada’s national security, critical infrastructure and prosperity”. I take reporting with a grain of salt blaming Iran, China and Russia for all cyberattacks. Some may well be criminal enterprises, not state.
+
+via reddit r/cybersecurity: Canada spy chief says Iran probably behind attacks on synagogues and US consulate | Canada

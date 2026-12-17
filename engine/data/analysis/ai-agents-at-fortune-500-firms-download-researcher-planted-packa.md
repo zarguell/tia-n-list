@@ -1,0 +1,3 @@
+Researchers disclosed a supply chain attack vector in which malicious code can reach Fortune 500 companies through their AI agents without compromising a repository, altering agent instructions, or requiring human interaction. The mechanism centers on AI agent skills, which the agents fetch and execute as part of normal operation.
+
+Because the delivery path bypasses traditional repository and instruction tampering controls, defenders should treat agent skill provenance and execution permissions as part of the software supply chain. The disclosed details are a research finding rather than a confirmed in-the-wild campaign, so prioritize inventorying which agent skills are auto-installed and from which sources.
