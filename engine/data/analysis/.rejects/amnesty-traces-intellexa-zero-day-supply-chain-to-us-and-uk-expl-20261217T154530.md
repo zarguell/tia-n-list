@@ -1,0 +1,3 @@
+Amnesty International's Security Lab published a report titled Hidden Exploits that examines how zero-day exploit developers and brokers based in the United States and the United Kingdom have contributed to the rise of Intellexa, described as a mercenary spyware operation. The announcement frames Intellexa's capability as the product of a supply chain of developers and brokers, rather than a purely in-house capability.
+
+That framing matters for accountability and disruption, because it puts identifiable people and firms in the US and UK inside the market for exploit development used by a mercenary spyware vendor. Watch for the report's named developers, brokers and corporate links, and for any regulatory or law enforcement response in those jurisdictions.
