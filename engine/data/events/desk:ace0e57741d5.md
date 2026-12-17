@@ -1,0 +1,1 @@
+The Hacker News reported on October 11, 2026 that a P7 variant of the DarkSword iOS exploit kit steals keychain and cryptocurrency wallet data and adds remote commands. The variant uses a modified keychain-decryption component targeting the data containers of many wallet apps. ESET later noted that DarkSwordBroker reused this P7 keychain-decryption component.

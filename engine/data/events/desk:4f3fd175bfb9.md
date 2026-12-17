@@ -1,0 +1,1 @@
+Search and Shield separated what the DOJ confirmed from what researchers claimed, noting the department confirmed a cyber incident on a legacy system being decommissioned while Gambit Security reported eight stolen database backups. The page also records SOCRadar stating it had seen no successful breach of any DOJ system.
