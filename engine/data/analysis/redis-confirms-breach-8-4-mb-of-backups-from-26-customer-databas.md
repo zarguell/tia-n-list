@@ -1,0 +1,3 @@
+Redis confirmed a breach in which attackers took 8.4 MB of backups from 26 customer databases on its development systems. The company disclosed the incident via its security blog, and the available source material carries only the headline-level detail.
+
+Details such as the attack vector, affected customer scope and remediation steps are not present in the source material. Administrators using Redis should monitor the vendor's advisory channel for follow-up guidance and verify their own backup and access controls.

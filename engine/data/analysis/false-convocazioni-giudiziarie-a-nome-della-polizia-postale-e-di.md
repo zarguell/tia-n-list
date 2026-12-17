@@ -1,0 +1,3 @@
+CERT-AGID reported a scam campaign that abuses the names of the Polizia Postale and Europol, sending emails with a PDF attachment posing as a judicial summons accusing recipients of child-exploitation offenses. The messages pressure recipients into responding with clarifications about fabricated investigations.
+
+The campaign is a social-engineering lure rather than a technical vulnerability, and its goal is to intimidate recipients into engaging with the attackers. Users should treat unsolicited judicial summons by email as fraudulent and avoid opening attachments or replying.
