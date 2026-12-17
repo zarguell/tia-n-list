@@ -1,0 +1,32 @@
+title: DEUTZ SerDia Supply-Chain Infostealer - VBS Staged in zz9911probe
+id: 87add1cd-8c3e-46d8-b898-3cf3077e774d
+status: experimental
+description: Detects the December 2026 credential-stealing campaign delivered through the compromised SerDia update service, where VBS scripts were staged in C:\ProgramData\zz9911probe\ and collected browser, DPAPI, SSH, AWS, git and Wi-Fi credentials before uploading them to the update host.
+references:
+  - https://fieldeffect.com/blog/credential-stealing-vbs-malware-deutz
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+  - https://www.securityweek.com/supply-chain-attack-on-engine-manufacturer-impacts-hundreds-of-organizations/
+author: Tia N. List
+date: 2026/12/17
+tags:
+  - attack.t1195
+  - attack.t1584
+  - attack.t1555.003
+  - attack.t1005
+  - attack.t1041
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_staging:
+    CommandLine|contains: '\ProgramData\zz9911probe\'
+  selection_script_host:
+    Image|endswith:
+      - '\wscript.exe'
+      - '\cscript.exe'
+  selection_updater:
+    Image|endswith: '\DeutzUpdateTool.exe'
+  condition: selection_staging and (selection_script_host or selection_updater)
+falsepositives:
+  - Legitimate diagnostic or deployment scripts under ProgramData; confirm SerDia update provenance and credential-access behavior
+level: high

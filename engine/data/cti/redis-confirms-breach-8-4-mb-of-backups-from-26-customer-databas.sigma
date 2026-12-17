@@ -1,0 +1,27 @@
+title: Redis CI Compromise - Secret-Dumping GitHub Actions Workflow Added
+id: 7f2a0d14-d82f-4980-b3ab-8de1d71bfd76
+status: experimental
+description: Detects creation of the malicious workflow pushed to nine Redis repositories on 14 December 2026. The workflow named i27620-secret-audit-20261215 invoked toJSON(secrets) and reached the environment holding the packages.redis.io APT signing key.
+references:
+  - https://www.aikido.dev/blog/redis-github-accounts-compromised
+  - https://www.stepsecurity.io/blog/redis-ci-account-compromise-timeline
+  - https://redis.io/blog/security-incident-redis-development-systems-122026/
+author: Tia N. List
+date: 2026/12/17
+tags:
+  - attack.t1677
+  - attack.t1552
+  - attack.t1145
+  - attack.t1528
+  - attack.t1195
+logsource:
+  category: file_event
+detection:
+  selection_workflows:
+    TargetFilename|contains: '.github/workflows/'
+  selection_name:
+    TargetFilename|contains: 'secret-audit'
+  condition: selection_workflows and selection_name
+falsepositives:
+  - Authorized CI security audits whose workflow names intentionally include secret-audit
+level: high

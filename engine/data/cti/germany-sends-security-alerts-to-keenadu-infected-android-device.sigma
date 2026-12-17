@@ -1,0 +1,35 @@
+title: Keenadu Firmware Backdoor Artifacts on Android Devices
+id: 9fb54d8e-5fc3-4825-a86c-05d948f29b97
+status: experimental
+description: Detects filesystem artifacts of the factory-installed Keenadu backdoor - libandroid_runtime.so in the system image, trojanized PriLauncher/PriLauncher3QuickStep APKs, and payload copies in /data/dalvik-cache. Factory resets do not remove the implant; clean firmware is required.
+references:
+  - https://www.thehackernews.com/2026/02/keenadu-firmware-backdoor-infects.html
+  - https://www.sophos.com/en-us/blog/android-devices-ship-with-firmware-level-malware
+  - https://www.bsi.bund.de/EN/Themen/Verbraucherinnen-und-Verbraucher/Cyber-Sicherheitslage/Methoden-der-Cyber-Kriminalitaet/Botnetze/Steckbriefe-aktueller-Botnetze/Steckbriefe/Keenadu/Keenadu.html
+author: Tia N. List
+date: 2026/12/17
+tags:
+  - attack.t1019
+  - attack.t1055
+  - attack.t1071
+logsource:
+  category: file_event
+detection:
+  selection_lib:
+    TargetFilename|endswith:
+      - '\libandroid_runtime.so'
+      - '/libandroid_runtime.so'
+  selection_launcher:
+    TargetFilename|endswith:
+      - '\PriLauncher.apk'
+      - '/PriLauncher.apk'
+      - '\PriLauncher3QuickStep.apk'
+      - '/PriLauncher3QuickStep.apk'
+  selection_cache:
+    TargetFilename|contains:
+      - '/data/dalvik-cache/'
+      - '\data\dalvik-cache\'
+  condition: selection_lib or (selection_launcher and selection_cache)
+falsepositives:
+  - Genuine firmware builds that ship the same system library and launcher names; confirm the build signature and Kaspersky HEUR:Backdoor.AndroidOS.Keenadu verdict
+level: high
