@@ -1,0 +1,5 @@
+AT&T agreed to pay $59 million to 43 state attorneys general to resolve allegations that it failed to protect customer personal information in two major data breaches. The settlements, led by Illinois, Maryland, New York, and Texas, follow incidents that exposed roughly 39 million Social Security numbers along with wireless call and text logs.
+
+The money resolves state-level claims rather than creating a direct consumer payout mechanism described in the reporting, and the underlying breaches remain the more consequential exposure for affected customers. The settlement size reflects the scale of the leaked data, particularly the volume of Social Security numbers, which carry long-lived identity-theft risk.
+
+What to watch is whether the settlement prompts changes in how telecoms handle subscriber data and whether affected individuals see any separate remediation. The reported figures, approximately 39 million Social Security numbers and call and text logs, set the scope of potential downstream fraud and phishing that could follow.
