@@ -1,0 +1,1 @@
+1Password's support article, published October 30, 2026, states that no webpage can directly access a user's information without interaction with the browser extension's autofill element. Terra Security's later disclosure contradicted this claim by showing data could be inferred with no user interaction. The article recommends locking the extension on untrusted sites.

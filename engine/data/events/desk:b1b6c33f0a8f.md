@@ -1,0 +1,1 @@
+Moonlock Lab described RandApp as a C# backdoor built as a .NET 9 NativeAOT universal Mach-O for x86_64 and arm64 that hides as an update checker LaunchAgent, shared with them by MalwareHunterTeam. The sample had zero static detections on VirusTotal at the time of the post.
