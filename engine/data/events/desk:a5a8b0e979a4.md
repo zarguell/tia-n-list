@@ -1,0 +1,1 @@
+CISA added CVE-2024-37152 to the Known Exploited Vulnerabilities catalog on December 16, 2026, confirming active exploitation of the Argo CD improper authentication flaw. The alert sets a federal remediation deadline of December 19, 2026 for affected agencies.
