@@ -1,0 +1,46 @@
+{
+ "findings": [
+  {
+   "title": "OAuth endpoints taken from an MCP server's discovery document let unauthenticated callers send proxy requests to internal hosts",
+   "published_at": "2026-12-18T07:15:20Z",
+   "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-p8hg-wgxh-3m7x",
+   "source_domain": "github.com",
+   "summary_md": "When an MCP server registered with auth_type oauth2 relied on its own OAuth discovery document, the proxy used the token and registration endpoints from that document without checking where they pointed. Its unauthenticated OAuth routes then sent requests to internal or cloud metadata addresses and returned the responses to the caller, which can expose cloud credentials for the proxy's instance role. Proxies with no OAuth MCP server using discovery are not affected. CVSS 7.5; fixed in 1.108.33, 1.112.9, 1.113.7 and 1.114.1."
+  },
+  {
+   "title": "Unauthenticated requests can add arbitrary spend to the proxy's ledger through a guardrail cost in request metadata",
+   "published_at": "2026-12-18T07:15:34Z",
+   "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-9wxp-g93x-vmcv",
+   "source_domain": "github.com",
+   "summary_md": "A request rejected at authentication could still carry a guardrail cost in its body, and the proxy recorded that amount as spend even though it returned HTTP 401. An unauthenticated caller who can reach the proxy can therefore add any amount to the ledger, and when litellm_settings.max_budget is set, exhaust the proxy-wide budget so every key including the master key is rejected with budget_exceeded. Proxies without a database are not affected. CVSS 8.2; fixed in 1.108.33, 1.112.9, 1.113.7 and 1.114.1."
+  },
+  {
+   "title": "Authenticated spend-log query injection yields proxy_admin, and a custom_code guardrail escapes its sandbox to the container",
+   "published_at": "2026-12-18T07:15:47Z",
+   "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg",
+   "source_domain": "github.com",
+   "summary_md": "A caller holding any valid virtual key could escalate to proxy_admin on any database-backed proxy. Spend-log values were written without type checks, and a crafted value changed the database query so the caller could create an admin user and key; a proxy_admin could then add a custom_code guardrail that escaped its sandbox and ran commands as the proxy process. That exposes the master key, salt key, database URL and provider credentials in the environment. CVSS 8.8; fixed in 1.108.33, 1.112.9, 1.113.7 and 1.114.1."
+  },
+  {
+   "title": "Mixed-case form Content-Type header lets any virtual key bypass request body checks and read the proxy's credentials",
+   "published_at": "2026-12-18T07:16:00Z",
+   "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-6g5v-v6mm-qqfv",
+   "source_domain": "github.com",
+   "summary_md": "The proxy read each request body twice, at authentication and again in the route handler, and the two reads disagreed on a mixed-case form Content-Type. Authentication saw an empty body while the handler parsed it as JSON, so checks on fields the caller may set were skipped. Any valid virtual key, even one limited to a single model, could redirect a provider request to an address of its choosing and receive that model's provider key, or read process environment variables including the master key and database URL. CVSS 9.9; fixed in 1.108.33, 1.112.9, 1.113.7 and 1.114.1."
+  },
+  {
+   "title": "Unauthenticated proxy_admin takeover via failed-authentication spend-log query injection",
+   "published_at": "2026-12-18T07:16:12Z",
+   "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-pr9m-xfj5-j534",
+   "source_domain": "github.com",
+   "summary_md": "This advisory covers the unauthenticated path to GHSA-w3rf-r5cc-8jcg, in which a request that failed authentication could reach the spend-log query injection with no credentials. The maintainers closed that path separately and earlier than the full fix. CVSS 9.8; fixed in 1.108.21 and 1.111.1."
+  },
+  {
+   "title": "2 critical vulnerabilities in LiteLLM",
+   "published_at": "2026-12-18T08:04:02Z",
+   "url": "https://upheron.com/blog/2-critical-vulnerabilities-in-litellm-2026-12-18",
+   "source_domain": "upheron.com",
+   "summary_md": "An independent aggregation of the two critical LiteLLM proxy advisories, GHSA-6g5v-v6mm-qqfv (CVSS 9.9) and GHSA-pr9m-xfj5-j534 (CVSS 9.8), posted at 08:04 UTC on 18 December 2026. It restates the affected ranges and the advisory workaround of rejecting non-lowercase Content-Type at a reverse proxy. It also records that the two-week embargo fixes were already present in the private registry images v1.108.23-lts-enterprise.1 and v1.112.1-enterprise.1."
+  }
+ ]
+}
