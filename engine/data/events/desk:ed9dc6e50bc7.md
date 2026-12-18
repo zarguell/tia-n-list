@@ -1,0 +1,1 @@
+Patch-focused guide to VMSA-2026-0012 and VMSA-2026-0013 listing affected components, fixed builds, and release dates. Covers ESX, Workstation Pro 26H2 (build 25993741), Fusion Pro 26H2 (build 25993742), and Remote Console. Published December 17, 2026.
