@@ -1,0 +1,1 @@
+CERT Polska has received a report about 3 vulnerabilities (CVE-2026-154209, CVE-2026-154210 and CVE-2026-154212) found in Sibionics GS3 CGM software. Article Link: Vulnerabilities in Sibionics GS3 CGM software | CERT Polska
