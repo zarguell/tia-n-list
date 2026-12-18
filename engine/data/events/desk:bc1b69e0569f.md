@@ -1,0 +1,1 @@
+NVD published CVE-2017-10271 on 19 October 2017 for a flaw in Oracle WebLogic Server's WLS Security component. Affected versions are 10.3.6.0.0, 12.1.3.0.0, 12.2.1.1.0 and 12.2.1.2.0. The entry describes an easily exploitable vulnerability that lets an unauthenticated attacker with network access via T3 take over the server, scored 7.5 under CVSS 3.1.

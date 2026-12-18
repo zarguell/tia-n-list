@@ -1,0 +1,1 @@
+Mandiant published this research on 15 February 2018, documenting in-the-wild exploitation of CVE-2017-10271 to deliver cryptocurrency miners. The writeup covers post-exploitation and pre-mining techniques observed on compromised WebLogic servers. It shows the flaw was already being used by commodity actors years before HMRC's 2023 breach.
