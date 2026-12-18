@@ -1,0 +1,3 @@
+The concrete facts in the current coverage are that Windscribe, a Canadian VPN provider, has announced it will leave Canada after 11 years there over a newly passed law granting data retention powers. Neowin reported the decision and Notebookcheck carried it. No breach, vulnerability or service outage is involved.
+
+For VPN users the story matters as a jurisdiction question rather than a technical one: a VPN's legal home determines what it can be compelled to log and retain, and a retention mandate changes that calculus even for a provider that has advertised a no-logs posture. Watch for the company's statement on where it will reincorporate, whether it has been served any order under the new law, and whether other Canadian providers follow.

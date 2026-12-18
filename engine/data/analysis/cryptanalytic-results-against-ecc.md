@@ -1,0 +1,5 @@
+Eike Kiltz published a new cryptanalytic result against elliptic-curve cryptography, improving on a result Kaiya Zhang published a day earlier. Thomas Ptacek's read, quoted by Schneier, is that if it holds it is a huge result: Zhang's attack carried a constant factor of sqrt(12), and at that bound the crossover point where it beats Pollard's rho is impractical and past mainstream curve strengths. At a constant of 2 rather than sqrt(12), he writes, we would be in the terrain where P-256 and secp256k1 are dead.
+
+The caution matters as much as the excitement. The published bounds still hide a huge constant factor that takes the attack off the table as stated, so no deployed curve is broken today. What changed is the trajectory: two academic cryptographers, working within 24 hours of each other, moved the constant-factor needle in a line of attack that had been static.
+
+Watch for independent verification of the bounds, whether the constant can be tightened further, and how curve implementers respond. Anyone running P-256 or secp256k1 in production has no reason to migrate on this news alone, but curve-agility planning just became a slightly easier conversation.
