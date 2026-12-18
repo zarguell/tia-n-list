@@ -1,0 +1,488 @@
+{
+ "date": "2026-12-18",
+ "decisions_path": "engine/data/triage/decisions-2026-12-18T0404.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:d16f69ef98b737f0",
+   "title": "ISC Stormcast For Friday, December 18th, 2026 https://isc.sans.edu/podcastdetail/10224, (Fri, Dec 18th)",
+   "source": "malware.news",
+   "published_at": "2026-12-18T03:05:40Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Article Link: ISC Stormcast For Friday, December 18th, 2026 https://isc.sans.edu/podcastdetail/10224 "
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "isc-stormcast-for-friday-december-18th-2026-https-isc-sans-edu-p",
+   "title": "ISC Stormcast For Friday, December 18th, 2026 (Fri, Dec 18th)",
+   "n_events": 1,
+   "last_seen": "2026-12-18T03:05:40Z",
+   "first_event_title": "ISC Stormcast For Friday, December 18th, 2026 https://isc.sans.edu/podcastdetail/10224, (Fri, Dec 18th)"
+  },
+  {
+   "id": "barracuda-cve-2026-151754-exploited-zero-day-unauthenticated-com",
+   "title": "Barracuda CVE-2026-151754 exploited zero-day: unauthenticated command execution",
+   "n_events": 15,
+   "last_seen": "2026-12-18T02:25:04.000Z",
+   "first_event_title": "Are we having fun yet? Barracuda exploited zero-day: CVE-2026-151754 (9.2 critical) Unauthenticated Command Execution via Mail Log Interpret"
+  },
+  {
+   "id": "abbott-suffers-14m-data-breach-amp-class-1-device-recall",
+   "title": "Abbott Suffers 14M+ Data Breach &amp; Class 1 Device Recall",
+   "n_events": 2,
+   "last_seen": "2026-12-18T02:20:15.726Z",
+   "first_event_title": "Abbott Suffers 14M+ Data Breach &amp; Class 1 Device Recall"
+  },
+  {
+   "id": "cve-2026-131524-cisco-asa-and-ftd-vpn-unauthenticated-rce-exploi",
+   "title": "CVE-2026-131524: Cisco ASA and FTD VPN unauthenticated RCE exploited in the wild",
+   "n_events": 32,
+   "last_seen": "2026-12-18T02:20:06.770Z",
+   "first_event_title": "CVE-2026-131524: Cisco ASA VPN Unauth RCE - Exploited in the wild https:// sec.cloudapps.cisco.com/securi ty/center/content/CiscoSecurityAdv"
+  },
+  {
+   "id": "531-websites-try-to-trick-ai-coding-agents-into-handing-over-ent",
+   "title": "531 Websites Try to Trick AI Coding Agents Into Handing Over Entire Git Repositories",
+   "n_events": 2,
+   "last_seen": "2026-12-18T01:55:15.000Z",
+   "first_event_title": "531 Websites Try to Trick AI Coding Agents Into Handing Over Entire Git Repositories"
+  },
+  {
+   "id": "php-warns-admins-of-two-critical-flaws-emergency-patches-coming",
+   "title": "PHP warns admins of two critical flaws, emergency patches coming tomorrow",
+   "n_events": 508,
+   "last_seen": "2026-12-18T01:50:59.948Z",
+   "first_event_title": "PHP warns admins of two critical flaws, emergency patches coming tomorrow"
+  },
+  {
+   "id": "critical-fortinet-fortiweb-authentication-bypass-cve-2026-142383",
+   "title": "Critical Fortinet FortiWeb authentication bypass CVE-2026-142383",
+   "n_events": 23,
+   "last_seen": "2026-12-18T01:46:33.000Z",
+   "first_event_title": "\ud83d\udea8 Rapid Response: Critical Fortinet FortiWeb authentication bypass vulnerability (CVE-2026-142383, CVSS 9.8) could allow unauthenticated att"
+  },
+  {
+   "id": "1password-says-a-hacker-used-an-employee-s-github-account-to-tak",
+   "title": "1Password says a hacker used an employee\u2019s GitHub account to take customer data",
+   "n_events": 43,
+   "last_seen": "2026-12-18T01:41:40.000Z",
+   "first_event_title": "1Password says a hacker used an employee\u2019s GitHub account to take customer data"
+  },
+  {
+   "id": "november-2026-sap-security-patch-day-fixes-38-cves-including-nin",
+   "title": "November 2026 SAP Security Patch Day fixes 38 CVEs including nine Critical",
+   "n_events": 25,
+   "last_seen": "2026-12-18T01:37:04.000Z",
+   "first_event_title": "November SAP Security Patch Day fixes 38 CVEs, including nine Critical SAP NetWeaver, Web Dispatcher and Gateway flaws rated up to CVSS 10.0"
+  },
+  {
+   "id": "draytek-vigor2960-cve-2026-155183-command-injection",
+   "title": "DrayTek Vigor2960 CVE-2026-155183 command injection",
+   "n_events": 1,
+   "last_seen": "2026-12-18T01:30:39.000Z",
+   "first_event_title": "CVE-2026-155183 (CRITICAL, CVSS 9.4): DrayTek Vigor2960 https:// radar.offseq.com/threat/cve-20 26-155183-command-injection-in-draytek-vigor"
+  },
+  {
+   "id": "a-second-vite-backdoor-sw-rpc-hides-an-rpc-endpoint-inside-dev-s",
+   "title": "A second Vite backdoor: _sw_rpc hides an RPC endpoint inside dev servers and steals Claude Code, Codex and Antigravity logins",
+   "n_events": 8,
+   "last_seen": "2026-12-18T01:25:45.980Z",
+   "first_event_title": "A second Vite backdoor: _sw_rpc hides an RPC endpoint inside dev servers and steals Claude Code, Codex and Antigravity logins"
+  },
+  {
+   "id": "cisa-adds-six-known-exploited-vulnerabilities-to-catalog",
+   "title": "CISA adds six known exploited vulnerabilities to catalog",
+   "n_events": 69,
+   "last_seen": "2026-12-18T01:25:05.000Z",
+   "first_event_title": "I'm late in posting today but happy Patch Tuesday. CISA added 6 new vulnerabilities to the KEV Catalog, two are zero-days but only one is ne"
+  },
+  {
+   "id": "claris-filemaker-server-authorization-bypass-cve-2026-86934-adde",
+   "title": "Claris FileMaker Server authorization bypass CVE-2026-86934 added to CISA KEV",
+   "n_events": 4,
+   "last_seen": "2026-12-18T01:22:04.000Z",
+   "first_event_title": "\u26a0\ufe0f Exploited in the wild: CVE-2026-86934 Claris FileMaker Server Authorization Bypass Through User-Controlled Key Vulnerability Added to CIS"
+  },
+  {
+   "id": "your-environment-changes-constantly-your-asset-inventory-should",
+   "title": "Your Environment Changes Constantly. Your Asset Inventory Should Too. by Zoey Chu",
+   "n_events": 0,
+   "last_seen": "2026-12-18T01:10:47Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "proactive-leadership-communication-as-part-of-incident-managemen",
+   "title": "Proactive Leadership Communication as Part of Incident Management, (Fri, Dec 18th)",
+   "n_events": 0,
+   "last_seen": "2026-12-18T01:10:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "canadian-cyber-centre-flags-in-the-wild-exploitation-of-veeam-se",
+   "title": "Canadian Cyber Centre flags in-the-wild exploitation of Veeam Service Provider Console flaws CVE-2026-58072 and CVE-2026-58073",
+   "n_events": 20,
+   "last_seen": "2026-12-18T01:07:04.000Z",
+   "first_event_title": "Exploited: two critical Veeam Service Provider Console flaws (CVE-2026-58073 CVSS 9.5, CVE-2026-58072). Canada's Cyber Centre flagged in-the"
+  },
+  {
+   "id": "thank-you-dr-j-fri-dec-18th",
+   "title": "Thank You Dr. J!, (Fri, Dec 18th)",
+   "n_events": 0,
+   "last_seen": "2026-12-18T01:05:45Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "hhs-office-for-civil-rights-settles-ransomware-investigation-of-13393",
+   "title": "HHS Office for Civil Rights Settles Ransomware Investigation of Central Kentucky Radiology, PLLC",
+   "n_events": 5,
+   "last_seen": "2026-12-18T00:55:40Z",
+   "first_event_title": "HHS Office for Civil Rights Settles Ransomware Investigation of Central Kentucky Radiology, PLLC"
+  },
+  {
+   "id": "linux-dirty-wrap-exploit-lets-unprivileged-users-gain-root-acros",
+   "title": "Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions",
+   "n_events": 31,
+   "last_seen": "2026-12-18T00:48:22.000Z",
+   "first_event_title": "Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions"
+  },
+  {
+   "id": "oracle-database-xml-db-unauthenticated-rce-cve-2026-127507-zdi-2",
+   "title": "Oracle Database XML DB unauthenticated RCE CVE-2026-127507 (ZDI-26-1268)",
+   "n_events": 32,
+   "last_seen": "2026-12-18T00:47:20.000Z",
+   "first_event_title": "Important security update for Oracle Database users A significant security issue has been identified in Oracle Database that could allow som"
+  },
+  {
+   "id": "critical-node-js-26-json-parse-flaw-could-allow-unauthenticated",
+   "title": "Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution",
+   "n_events": 12,
+   "last_seen": "2026-12-18T00:27:43.000Z",
+   "first_event_title": "Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution"
+  },
+  {
+   "id": "badfriend-candiru-s-zero-click-exploit-against-android-wechat-us",
+   "title": "BADFRIEND: Candiru's zero-click exploit against Android WeChat users",
+   "n_events": 10,
+   "last_seen": "2026-12-18T00:09:46.385Z",
+   "first_event_title": "New: BADFRIEND: A Look at Candiru\u2019s In-the-Wild Zero-Click Exploit Against Android WeChat Users https:// citizenlab.ca/research/candiru s-ze"
+  },
+  {
+   "id": "an-exploited-big-ip-apm-vulnerability-tracked-as-cve-2026-94127",
+   "title": "An exploited BIG-IP APM vulnerability tracked as CVE-2026-94127 allows RCE attacks. Secure your BIG-IP APM vulnerability deployments with ne",
+   "n_events": 37,
+   "last_seen": "2026-12-18T00:07:04.000Z",
+   "first_event_title": "An exploited BIG-IP APM vulnerability tracked as CVE-2026-94127 allows RCE attacks. Secure your BIG-IP APM vulnerability deployments with ne"
+  },
+  {
+   "id": "booking-com-notifies-users-of-third-party-data-breach-exposing-p",
+   "title": "Booking.com notifies users of third-party data breach exposing passport information",
+   "n_events": 7,
+   "last_seen": "2026-12-17T23:50:07.000Z",
+   "first_event_title": "\u203c\ufe0f BREAKING: Booking[.[com has begun notifying users of a third-party data breach that have exposed sensitive passport information, governme"
+  },
+  {
+   "id": "russian-man-gets-100-months-in-prison-for-role-in-oil-and-gas-ha",
+   "title": "Russian man gets 100 months in prison for role in oil and gas hacking conspiracy",
+   "n_events": 1,
+   "last_seen": "2026-12-17T23:20:14Z",
+   "first_event_title": "Russian man gets 100 months in prison for role in oil and gas hacking conspiracy"
+  },
+  {
+   "id": "switzerland-indicted-two-russian-nationals-in-8base-ransomware-i",
+   "title": "Switzerland Indicted Two Russian Nationals in 8Base Ransomware Investigation; They Admitted to Crimes",
+   "n_events": 1,
+   "last_seen": "2026-12-17T23:15:42Z",
+   "first_event_title": "Switzerland Indicted Two Russian Nationals in 8Base Ransomware Investigation; They Admitted to Crimes"
+  },
+  {
+   "id": "1password-autofill-leaked-name-email-and-card-digits",
+   "title": "1Password Autofill Leaked Name, Email and Card Digits",
+   "n_events": 3,
+   "last_seen": "2026-12-17T23:06:27.195Z",
+   "first_event_title": "1Password Autofill Leaked Name, Email and Card Digits https://www. terra.security/blog/1leak-1pas sword-autofill-leak Comments: https:// new"
+  },
+  {
+   "id": "nemesiis-the-first-real-and-impactful-ai-assisted-security-vulne",
+   "title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability",
+   "n_events": 343,
+   "last_seen": "2026-12-17T23:01:55.000Z",
+   "first_event_title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability"
+  },
+  {
+   "id": "keycloak-brokered-login-authentication-bypass-cve-2026-127227",
+   "title": "Keycloak brokered login authentication bypass (CVE-2026-127227)",
+   "n_events": 6,
+   "last_seen": "2026-12-17T22:52:04.000Z",
+   "first_event_title": "\ud83e\udd16 CVE-2026-127227 (CVSS 9.6): Keycloak marks an IdP brokered login as finished without recording which user completed it. A valid brokered a"
+  },
+  {
+   "id": "germany-sends-security-alerts-to-keenadu-infected-android-device",
+   "title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself",
+   "n_events": 16,
+   "last_seen": "2026-12-17T22:47:22.508Z",
+   "first_event_title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself"
+  },
+  {
+   "id": "north-korean-tradertraitor-operated-fictitious-company-cita-lab",
+   "title": "North Korean TraderTraitor Operated Fictitious Company \"CITA Lab\" to Target Blockchain and Cryptocurrency Company DevOps Employees",
+   "n_events": 1,
+   "last_seen": "2026-12-17T22:31:03Z",
+   "first_event_title": "North Korean TraderTraitor Operated Fictitious Company \"CITA Lab\" to Target Blockchain and Cryptocurrency Company DevOps Employees"
+  },
+  {
+   "id": "us-state-department-payment-tool-shifts-breached-in-hack-nbc-new",
+   "title": "US State Department payment tool 'SHIFTS' breached in hack, NBC News reports",
+   "n_events": 15,
+   "last_seen": "2026-12-17T22:30:27.624Z",
+   "first_event_title": "US State Department payment tool 'SHIFTS' breached in hack, NBC News reports"
+  },
+  {
+   "id": "what-we-missed-chinese-code-found-in-air-force-s-platform-one",
+   "title": "What We Missed: Chinese Code Found in Air Force's Platform One",
+   "n_events": 0,
+   "last_seen": "2026-12-17T21:30:07Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "how-project-hyenas-found-a-missing-reference-in-ksmbd",
+   "title": "How Project Hyenas found a missing reference in ksmbd",
+   "n_events": 1,
+   "last_seen": "2026-12-17T21:07:16Z",
+   "first_event_title": "How Project Hyenas found a missing reference in ksmbd"
+  },
+  {
+   "id": "acronis-zero-days-exploited-cve-2026-152070-and-cve-2026-152079",
+   "title": "Acronis zero-days exploited: CVE-2026-152070 and CVE-2026-152079",
+   "n_events": 7,
+   "last_seen": "2026-12-17T20:37:55.000Z",
+   "first_event_title": "Maybe Cybersecurity Awareness Month is like COVID-19 and we've never stopped being aware: Acronis exploited zero-days CVE-2026-152070 (8.8 h"
+  },
+  {
+   "id": "tenable-security-advisory-av26-1283",
+   "title": "Tenable security advisory (AV26-1283)",
+   "n_events": 1,
+   "last_seen": "2026-12-17T20:35:46Z",
+   "first_event_title": "Tenable security advisory (AV26-1283)"
+  },
+  {
+   "id": "attackers-can-bypass-your-endpoint-security-they-can-t-bypass-in",
+   "title": "Attackers Can Bypass Your Endpoint Security. They Can\u2019t Bypass Intent",
+   "n_events": 0,
+   "last_seen": "2026-12-17T20:30:45Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "randreaper-uefi-wiper-targets-israeli-defense-linked-firm-to-des",
+   "title": "RandReaper UEFI Wiper Targets Israeli Defense-Linked Firm to Destroy Disk Data",
+   "n_events": 14,
+   "last_seen": "2026-12-17T20:30:03.000Z",
+   "first_event_title": "RandReaper UEFI Wiper Targets Israeli Defense-Linked Firm to Destroy Disk Data"
+  },
+  {
+   "id": "zimbra-security-advisory-av26-1282",
+   "title": "Zimbra security advisory (AV26-1282)",
+   "n_events": 1,
+   "last_seen": "2026-12-17T20:20:45Z",
+   "first_event_title": "Zimbra security advisory (AV26-1282)"
+  },
+  {
+   "id": "luxury-watchmaker-omega-discloses-data-breach-impacting-customers",
+   "title": "Luxury watchmaker OMEGA discloses data breach impacting customers",
+   "n_events": 5,
+   "last_seen": "2026-12-17T20:08:17.000Z",
+   "first_event_title": "Luxury watchmaker OMEGA discloses data breach impacting customers"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "apple-security-advisory-av26-1266",
+   "title": "Apple security advisory (AV26-1266)",
+   "n_events": 6,
+   "last_seen": "2026-12-15T18:07:20.000Z",
+   "first_event_title": "Apple security advisory (AV26-1266)"
+  },
+  {
+   "id": "apple-security-advisory-av26-839",
+   "title": "Apple security advisory (AV26-839)",
+   "n_events": 1,
+   "last_seen": "2026-08-21T13:55:45Z",
+   "first_event_title": "Apple security advisory (AV26-839)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "dell-security-advisory-av26-1263",
+   "title": "Dell security advisory (AV26-1263)",
+   "n_events": 1,
+   "last_seen": "2026-12-14T13:25:42Z",
+   "first_event_title": "Dell security advisory (AV26-1263)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 36,
+   "last_seen": "2026-12-14T09:01:12.000Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "isc-stormcast-for-monday-november-9th-2026-https-isc-sans-edu-po",
+   "title": "ISC Stormcast For Monday, November 9th, 2026 (Mon, Nov 9th)",
+   "n_events": 1,
+   "last_seen": "2026-11-09T02:10:40Z",
+   "first_event_title": "ISC Stormcast For Monday, November 9th, 2026 https://isc.sans.edu/podcastdetail/10170, (Mon, Nov 9th)"
+  },
+  {
+   "id": "isc-stormcast-for-tuesday-december-15th-2026-https-isc-sans-edu",
+   "title": "ISC Stormcast For Tuesday, December 15th, 2026 (Tue, Dec 15th)",
+   "n_events": 0,
+   "last_seen": "2026-12-15T02:05:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "isc-stormcast-for-monday-november-23rd-2026-https-isc-sans-edu-p",
+   "title": "ISC Stormcast For Monday, November 23rd, 2026 (Mon, Nov 23rd)",
+   "n_events": 2,
+   "last_seen": "2026-11-23T02:20:05.535Z",
+   "first_event_title": "ISC Stormcast For Monday, November 23rd, 2026 https://isc.sans.edu/podcastdetail/10190, (Mon, Nov 23rd)"
+  },
+  {
+   "id": "isc-stormcast-for-monday-december-14th-2026-https-isc-sans-edu-p",
+   "title": "ISC Stormcast For Monday, December 14th, 2026 (Mon, Dec 14th)",
+   "n_events": 1,
+   "last_seen": "2026-12-14T02:05:39Z",
+   "first_event_title": "ISC Stormcast For Monday, December 14th, 2026 https://isc.sans.edu/podcastdetail/10216, (Mon, Dec 14th)"
+  },
+  {
+   "id": "isc-stormcast-for-thursday-december-17th-2026-https-isc-sans-edu",
+   "title": "ISC Stormcast For Thursday, December 17th, 2026 (Thu, Dec 17th)",
+   "n_events": 0,
+   "last_seen": "2026-12-17T03:00:46Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "isc-stormcast-for-wednesday-december-16th-2026-https-isc-sans-ed",
+   "title": "ISC Stormcast For Wednesday, December 16th, 2026 (Wed, Dec 16th)",
+   "n_events": 0,
+   "last_seen": "2026-12-16T04:25:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "isc-stormcast-for-wednesday-august-12th-2026-https-isc-sans-edu",
+   "title": "ISC Stormcast For Wednesday, August 12th, 2026 (Wed, Aug 12th)",
+   "n_events": 1,
+   "last_seen": "2026-10-12T02:00:39Z",
+   "first_event_title": "ISC Stormcast For Monday, October 12th, 2026 https://isc.sans.edu/podcastdetail/10132, (Mon, Oct 12th)"
+  }
+ ]
+}
