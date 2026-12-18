@@ -1,0 +1,38 @@
+title: RandApp Windows Stager Running a Masqueraded DataExchangeHost Outside System32
+id: fa602cf4-c7c2-4bbf-8928-a8f419c46f3f
+status: experimental
+description: >
+  Detects execution of the Windows payload of the RandApp espionage campaign,
+  which uses lookalike CBS News and Atlantic Council invitation pages and a
+  ClickFix-style fake verification prompt to install the umpdc.dll stager. The
+  stager writes comdll.dll, aa.xml and umpdc.dll into C:\ProgramData, registers
+  comdll.dll as the in-process COM server for CLSID
+  {58FB76B9-AC85-4E55-AC04-427593B1D060}, and creates the scheduled task
+  "Check System Updates" that starts a copy of DataExchangeHost.exe from
+  C:\ProgramData every five minutes. A DataExchangeHost.exe image that does not
+  live under C:\Windows\System32 is therefore the campaign payload rather than
+  the operating system binary. Derived from the case analysis - not validated
+  against live telemetry.
+references:
+  - https://www.iru.com/blog/randapp-iranian-espionage-campaign
+  - https://cyberscoop.com/iranian-hackers-fake-cbs-news-atlantic-council-randapp-dotnetagent/
+  - https://thehackernews.com/2026/12/suspected-iranian-hackers-use-fake.html
+author: Tia N. List
+date: 2026/12/18
+tags:
+  - attack.t1204
+  - attack.t1059
+  - attack.t1053
+  - attack.t1547
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\DataExchangeHost.exe'
+  filter_system:
+    Image|startswith: 'C:\Windows\System32'
+  condition: selection and not filter_system
+falsepositives:
+  - Rare admin tooling, backup or sync utilities that legitimately stage a DataExchangeHost.exe copy in C:\ProgramData
+level: high

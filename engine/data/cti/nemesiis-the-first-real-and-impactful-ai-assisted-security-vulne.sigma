@@ -1,0 +1,40 @@
+title: IIS Worker Process Spawning a Shell After NemesIIS Exploitation
+id: 8741877b-e71a-4a30-a681-44656c11d0a8
+status: experimental
+description: >
+  Detects a command or script interpreter started by w3wp.exe, the pattern that
+  follows successful exploitation of CVE-2026-142748 (NemesIIS), the
+  pre-authentication remote code execution flaw in the ASP.NET runtime
+  compilation pipeline on Microsoft IIS. The flaw executes attacker code in the
+  context of the IIS worker process from a single crafted HTTP request with no
+  user interaction; reporting on the mass exploitation describes attackers then
+  running discovery commands, writing web shells and reading the ASP.NET machine
+  keys from that worker context. A shell parented by w3wp.exe is therefore
+  treated as post-exploitation rather than normal application behaviour.
+  Derived from the case analysis - not validated against live telemetry.
+references:
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+  - https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework
+  - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/
+  - https://www.bleepingcomputer.com/news/security/critical-nemesiis-microsoft-flaw-now-widely-exploited-in-attacks/
+author: Tia N. List
+date: 2026/12/18
+tags:
+  - attack.t1190
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cscript.exe'
+      - '\wscript.exe'
+      - '\mshta.exe'
+  condition: selection
+falsepositives:
+  - Rare ASP.NET applications that legitimately invoke a shell or script host from an application pool process; correlate with unexpected outbound connections, new files under the web root or ASP.NET machine key access
+level: medium
