@@ -1,0 +1,1 @@
+Dolibarr 24.0.3 was published on 11 November 2026 and is the release that closes CVE-2026-151770. The fix commit 7c8163e292ebec6a7bdfbf172070b6af9e2018ec requires the writephp permission before the website .htaccess editor can save changes. Versions before 24.0.3 are affected, and the release also carries unrelated maintenance fixes.

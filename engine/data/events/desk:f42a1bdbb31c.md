@@ -1,0 +1,1 @@
+The GitHub Advisory Database published GHSA-927g-43hr-f83r on 14 December 2026 for Dolibarr/dolibarr. It rates the issue high severity and points to CVE-2026-151770, the updatecss authorization flaw in the website .htaccess editor that allows code execution as the Apache user. The advisory is marked unreviewed.
