@@ -1,0 +1,1 @@
+Texas attorney general breach data puts the Exact Sciences breach at 14,458,982 people, including 1,315,174 Texans, according to this report. It notes that Abbott has not published its own total, and it places the notification letters about four months after the stolen data was leaked.
