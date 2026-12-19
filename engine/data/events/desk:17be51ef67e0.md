@@ -1,0 +1,1 @@
+Grav 1.21.1 followed the next morning and fixes the 1.21.0 optimizer regression, a HashMap growth bug that could crash programs or lose data in optimized builds. The notes say all of the earlier security fixes are present and that anything built with 1.21.0 should be rebuilt. They also recommend passing -fno-strict-aliasing when compiling the emitted C.

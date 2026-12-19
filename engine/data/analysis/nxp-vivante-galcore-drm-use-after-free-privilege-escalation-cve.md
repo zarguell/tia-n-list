@@ -1,0 +1,5 @@
+CVE-2026-128977 is a use-after-free (CWE-416) in the DRM/Galcore bridge of the NXP Vivante/Galcore kernel GPU driver. A local attacker with low privileges can free video memory early through the DRM interface and corrupt kernel memory or escalate privileges. Affected versions run up to 6.4.11.p3; the issue is fixed in 6.4.11.p4.
+
+The flaw is reachable by unprivileged users through the DRM interface, which makes it a practical local privilege escalation path on embedded systems built on NXP i.MX platforms that ship Vivante GPUs. The source does not report observed in-the-wild exploitation, so the immediate risk is to unpatched devices rather than an active campaign.
+
+Defenders should verify device kernel images against the fixed release 6.4.11.p4 and watch for vendor or downstream OEM advisories. Given the embedded and automotive/industrial footprint of Vivante-based systems, patching lag is the main exposure; tracking whether this CVE lands in CISA KEV will signal whether exploitation is confirmed.
