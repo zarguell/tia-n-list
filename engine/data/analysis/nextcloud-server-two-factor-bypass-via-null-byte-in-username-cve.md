@@ -1,0 +1,5 @@
+CVE-2026-155682 is a two-factor authentication bypass in Nextcloud Server, rated CVSS 8.1. The flaw is triggered by a null byte in the username, which lets an attacker skip the second factor during login. Because the weakness sits in the authentication path, any instance exposing its login endpoint is at risk until patched.
+
+The practical impact is account takeover without the second factor that administrators rely on to protect sensitive deployments. Nextcloud Server is widely used for file sync, collaboration, and self-hosted data, so a bypass of its login gate undermines the trust model of many organizations running it on their own infrastructure.
+
+Administrators should verify their Nextcloud Server version against the advisory and apply the fix for CVE-2026-155682. Until patched, restricting access to the login endpoint and monitoring for anomalous authentication attempts are the main mitigations, since the bypass itself requires no valid second factor.
