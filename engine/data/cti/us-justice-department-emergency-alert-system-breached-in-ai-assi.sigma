@@ -1,0 +1,45 @@
+title: IIS Worker Process Spawning the VB Compiler After NemesIIS Exploitation
+id: 6f1c3a52-4d18-4b9e-9c07-2a5e7d41b8f3
+status: experimental
+description: >
+  Detects vbc.exe started by w3wp.exe, the process pair that follows
+  exploitation of CVE-2026-142748 (NemesIIS) on Microsoft IIS. The flaw lets an
+  unauthenticated request plant inline Visual Basic fragments in the ASP.NET
+  runtime compilation pipeline, so the worker process invokes the VB compiler
+  and loads the generated App_Web_*.dll; Microsoft and Huntress both publish
+  paired w3wp.exe to vbc.exe launches as the hunting signature for this wave,
+  which the US Justice Department intrusion into a legacy emergency alert
+  system was linked to. The same telemetry also carries the follow-on activity
+  seen on compromised hosts: ASPX web shells, XMRig cryptomining and the m15.dll
+  that reads ASP.NET machine keys from memory.
+  Derived from the case analysis - not validated against live telemetry.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance
+  - https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework
+  - https://gbhackers.com/critical-microsoft-iis-nemesiis-vulnerability-2
+  - https://www.bleepingcomputer.com/news/security/us-justice-department-confirms-cyberattack-amid-ai-hacking-wave/
+  - https://www.reuters.com/world/us-justice-department-targeted-ai-powered-cyberattacks-forbes-reports-2026-12-16/
+author: Tia N. List
+date: 2026-12-19
+tags:
+  - attack.t1190
+  - attack.t1100
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_compiler:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith: '\vbc.exe'
+  selection_shell_from_worker:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cscript.exe'
+      - '\wscript.exe'
+  condition: selection_compiler or selection_shell_from_worker
+falsepositives:
+  - Legitimate ASP.NET applications that compile Visual Basic code at run time, or that deliberately start a shell or script host from an application pool; correlate with unexpected request paths, new files under the web root or access to ASP.NET machine key material
+level: medium

@@ -1,0 +1,39 @@
+title: Executable Running From the Firefox Updates Staging Directory (SUOMIRAT ClickFix)
+id: b84d2e19-77a6-4c3f-8e52-9d1c6a0f4b71
+status: experimental
+description: >
+  Detects a process whose image path, or whose parent image path, sits under
+  the Mozilla Firefox Updates staging directory. Elastic Security Labs tracks
+  the SUOMIRAT Rust backdoor (REF1732) as a ClickFix loader delivered through
+  KongTuke injections on compromised WordPress sites, and Unit 42 documented
+  the linked campaign that side-loads malicious Rust DLLs with signed Firefox
+  binaries: mozglue.dll as the loader, firefoxupdate.dll for COM proxy
+  persistence and xul.dll as the C2 implant, staged under
+  %LOCALAPPDATA%\Mozilla\Firefox\Updates\ and forced into the signed host by a
+  plugin-container.exe.local redirection file. Firefox itself does not run
+  from that directory, so an image or parent image there indicates the
+  sideloading staging path rather than normal browser operation.
+  Derived from the case analysis - not validated against live telemetry.
+references:
+  - https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-12-ClickFix-Campaign-Abuses-Mozilla-Firefox-Binary.txt
+  - https://f5.com/labs/articles/weekly-threat-bulletin-september-23rd-2026
+  - https://kbourdakos.gr/articles/supply-chain-clickfix-rotating-c2-wordpress-backdoor.html
+  - https://gbhackers.com/new-suomirat-rust-based-backdoor/
+author: Tia N. List
+date: 2026-12-19
+tags:
+  - attack.t1036
+  - attack.t1684
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image_staging:
+    Image|contains: '\Mozilla\Firefox\Updates\'
+  selection_parent_staging:
+    ParentImage|contains: '\Mozilla\Firefox\Updates\'
+  condition: selection_image_staging or selection_parent_staging
+falsepositives:
+  - Firefox self-update or installer activity that briefly executes from the Updates staging directory; verify the signing certificate of the image and whether a plugin-container.exe.local redirection file is present
+level: high
