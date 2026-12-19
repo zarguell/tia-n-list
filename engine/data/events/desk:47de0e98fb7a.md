@@ -1,0 +1,1 @@
+The Washington Post reported on October 22, 2026 that Quest Diagnostics believed a cyber breach had exposed patient records. The article says the company disclosed in a filing to shareholders that it learned the previous day of unauthorized access to one of its systems. It links the disclosure to Quest's October 22 Form 8-K.

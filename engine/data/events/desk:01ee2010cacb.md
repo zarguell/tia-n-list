@@ -1,0 +1,1 @@
+McAfee's security news blog published an explainer on October 29, 2026 about the Quest Diagnostics breach and the patient records exposed. The post references Quest's October 22, 2026 SEC filing and describes the company as one of the largest lab testing companies in the United States. It is consumer-facing guidance on protecting affected data.

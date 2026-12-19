@@ -1,0 +1,3 @@
+The State Department has taken some systems offline after an internal memo described a "potential security incident," according to Reuters reporting by Raphael Satter and Humeyra Pamuk. The department's Cyber Incident Response Team is investigating, and the memo says affected systems will remain deactivated while the investigation proceeds. Ars Technica also reported the outage.
+
+Details are thin: no count of systems, no data types, no attribution, and no confirmation that information was taken. The word "potential" means the department has not publicly classified this as a confirmed breach. Watch for an official statement, any CISA or interagency involvement, and whether the deactivation spreads beyond the systems named in the memo.
