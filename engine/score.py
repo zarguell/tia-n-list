@@ -116,6 +116,19 @@ KEV_ADD_RE = re.compile(
     r"\b(?:known exploited vulnerabilit(?:y|ies)(?: catalog)?"
     r"|kev (?:catalog|addition|add)|added to (?:the )?kev)\b", re.I)
 
+# Post-hoc CISA KEV addition re-rank (2026-12-19 audit Recommendation 2,
+# owner decision 2d0d114eb82f). KEV_ADD_RE only gates the rereport /
+# zero-delta DEVELOPMENT legs; a KEV add that arrives days after an already
+# covered story never lifted the parent story above the digest's 3.3 gate,
+# so the digest hand-promoted it every time (Acronis, Linux TCP, Chrome KEV,
+# Zimbra). The addition date is a genuine new development: give the parent a
+# bounded, linearly decaying promote-side bonus, added to the pre-gate score
+# where the reddit bump lives. Cap 0.7 clears the audit's 3.0 Acronis fixture
+# (3.7 > 3.3) without ever exceeding +1.0. KEV-at-disclosure adds (same UTC
+# date as first_seen) gain nothing — only a POST-HOC add re-ranks.
+POST_HOC_KEV_BONUS_CAP = 0.7
+POST_HOC_KEV_WINDOW_DAYS = 7
+
 
 def _kev_added(title, body=None):
     """True when the event text announces a CISA KEV catalog addition."""
@@ -340,7 +353,7 @@ def _is_leak_claim(story, authority):
 # fallback is 1.0 (no decay), not 0.0 (which would zero the score).
 SB_KEYS = ("base", "breadth", "authority", "severity", "velocity",
            "pickup", "recency", "reddit", "kev", "epss", "n_sources",
-           "freshness_bonus")
+           "kev_add_bonus", "freshness_bonus")
 SB_DEFAULTS = {k: (1.0 if k == "recency" else (False if k == "kev"
              else (0 if k == "n_sources" else 0.0))) for k in SB_KEYS}
 
@@ -440,7 +453,8 @@ def _load_cve_store():
             cve = os.path.basename(f)[:-5].upper()
             d = json.load(open(f))
             store[cve] = {"cvss": d.get("cvss_v3_base_score"),
-                          "kev": bool(d.get("kev_date_added"))}
+                          "kev": bool(d.get("kev_date_added")),
+                          "kev_date_added": d.get("kev_date_added")}
     nvd_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "data", "nvd-info.json")
     if os.path.exists(nvd_path):
@@ -470,29 +484,38 @@ def _cvss_band(best):
 
 
 def _cvss_severity(cves):
-    """(cvss-band score, kev flag, epss bonus) across the story's CVEs.
+    """(cvss-band, kev flag, epss bonus, newest KEV add date) across CVEs.
 
     The EPSS bonus comes from the kevrichment records (daily bulk refresh,
     kevrichment/epss.py): +0.4 at exploitation probability >= 0.5, +0.2 at
     >= 0.1 — a CVE the model expects to be exploited any day now is worth
     more attention than its CVSS alone admits. Records without an enriched
-    score (not yet refreshed) contribute 0."""
+    score (not yet refreshed) contribute 0.
+
+    The fourth value keeps the DATE instead of reducing kevrichment's
+    kev_date_added to a bool (2026-12-19 audit Rec 2): hot_score needs the
+    newest KEV addition across the story's CVEs to time-box its bonus.
+    """
     store = _load_cve_store()
     if not cves:
-        return 0.5, False, 0.0
+        return 0.5, False, 0.0, None
     best = 0.0
     kev = False
     epss = 0.0
+    kev_added = None
     for c in cves:
         info = store.get(c.upper())
         if info:
             best = max(best, info.get("cvss") or 0.0)
             kev = kev or info.get("kev")
+            added = info.get("kev_date_added")
+            if added and (kev_added is None or str(added) > kev_added):
+                kev_added = str(added)
             e = info.get("epss")
             if isinstance(e, (int, float)):
                 epss = max(epss, e)
     bonus = 0.4 if epss >= 0.5 else (0.2 if epss >= 0.1 else 0.0)
-    return _cvss_band(best), kev, bonus
+    return _cvss_band(best), kev, bonus, kev_added
 
 
 # ── disclosure identity from NAMED CVEs (2026-10-23 audit Recommendation 3,
@@ -996,7 +1019,7 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
 
     # severity (real CVSS + KEV + content signals) — the dominant axis
     cves = story.get("cves", [])
-    sev, kev, epss_bonus = _cvss_severity(cves)
+    sev, kev, epss_bonus, kev_added = _cvss_severity(cves)
     title = (story.get("title") or "").lower()
     # Repost stubs are excluded from the scoring text (2026-10-18 decision
     # 6aad368c1a1b): their "content" is the outlet headline wrapped in Reddit
@@ -1175,7 +1198,29 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
         except (ValueError, TypeError):
             freshness_bonus = 0.0
 
-    pre = min(10.0, base * recency + reddit + freshness_bonus)
+    # Post-hoc KEV add (2026-12-19 audit Rec 2, decision 2d0d114eb82f):
+    # the addition date is a development even when no event text announces
+    # it. Only an add AFTER the story's first UTC date counts; one at
+    # disclosure is already priced into the founding score. Decay linearly
+    # to zero at day 7 and cap at 0.7, then ADD to the same pre-gate score
+    # the reddit bump uses (demote-side terms below stay untouched).
+    kev_add_bonus = 0.0
+    if kev_added and story.get("first_seen"):
+        try:
+            added_dt = parse(str(kev_added)[:10] + "T00:00:00+00:00")
+            first_dt = parse(story["first_seen"])
+            age_days = (now - added_dt).total_seconds() / 86400.0
+            if (added_dt.date() > first_dt.date()
+                    and 0 <= age_days < POST_HOC_KEV_WINDOW_DAYS):
+                kev_add_bonus = min(POST_HOC_KEV_BONUS_CAP,
+                                    POST_HOC_KEV_BONUS_CAP * (
+                                        1.0 - age_days
+                                        / POST_HOC_KEV_WINDOW_DAYS))
+        except (ValueError, TypeError):
+            kev_add_bonus = 0.0
+
+    pre = min(10.0, base * recency + reddit + kev_add_bonus
+              + freshness_bonus)
     score = round(pre, 1)
     zero_delta_penalty = 0.0
     if zero_delta:
@@ -1222,6 +1267,7 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
         "reddit": round(reddit, 2),
         "kev": kev,
         "epss": round(epss_bonus, 2),
+        "kev_add_bonus": round(kev_add_bonus, 2),
         "freshness_bonus": round(freshness_bonus, 2),
         "n_sources": story.get("n_sources", 0),
     }
