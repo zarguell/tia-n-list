@@ -1,0 +1,5 @@
+New York Attorney General Letitia James secured $1.1 million from Evolve Bank & Trust following a November 2023 data breach that affected more than 900,000 New Yorkers. At the time of the breach, Evolve worked with financial technology companies to provide products and services to their customers, so the exposed data sat with a bank that was operating behind other brands.
+
+The settlement also imposes cybersecurity reforms on Evolve. The Attorney General's office published the underlying Assurance of Discontinuance as a PDF alongside the announcement, and that document is the authoritative account of the obligations the bank accepted. The announcement itself is thin on technical detail, and the public record does not yet spell out which controls failed or how the 900,000 New Yorkers will be notified.
+
+The case is notable as state-level enforcement against a bank whose exposure came through fintech partnerships rather than its own consumer channel. What to watch is how the Assurance of Discontinuance reforms are implemented and audited, whether other regulators or states follow, and what notice and remediation affected customers actually receive.
