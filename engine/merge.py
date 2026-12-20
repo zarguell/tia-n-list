@@ -451,6 +451,15 @@ HIGH_CONF_EVIDENCE_NOISE = frozenset("""
     bleepingcomputer therecord thehackernews darkreading scmagazine
     helpnetsecurity cybersecuritynews
 """.split())
+
+# Generic single entities named by the 2026-12-17 audit (Rec 4, owner
+# decision 0ea96d71d3d4): signal / samsung / server / airlines / hong kong
+# were the only shared entities on 22 of the 25 surfaced advisory pairs.
+# They are probe-identity NOISE for the surfacing floor only — the shared
+# entity reported in each pair and the confidence labelling stay unchanged.
+GENERIC_SINGLE_ENTITY = frozenset("""
+    signal samsung server servers airline airlines hong kong
+""".split())
 _DUP_FIGURE_RE = re.compile(
     r"\b\d+(?:[.,]\d+)?\s*(?:million|billion|thousand|m|bn|percent|%|"
     r"victims?|customers?|records?|arrests?|arrested|sites?|servers?|users?|"
@@ -602,10 +611,24 @@ def entity_dup_suspects(stories, now, *, exclude=None, exclusions=None,
             if oi and oj and not (oi & oj):
                 continue              # recurring series, different installments
             shared_tok = (disc[i] & disc[j]) - SUSPECT_GENERIC
-            distinctive = shared_tok | shared_ent
+            # 2026-12-17 audit Rec 4 (owner decision 0ea96d71d3d4): a pair
+            # WITHOUT a shared campaign alias needs 3 distinctive shared
+            # tokens, not 2, plus one shared entity outside SUSPECT_GENERIC
+            # / HIGH_CONF_EVIDENCE_NOISE (and the audit's generic single
+            # entities above). A named entity counts once as a shared
+            # discriminator AND once as the identity anchor, so the genuine
+            # low-jaccard fixtures still clear the bar while a pair whose
+            # only anchor is 'signal' / 'samsung' / 'server' / 'airlines' /
+            # 'hong kong' does not.
+            noise = (SUSPECT_GENERIC | HIGH_CONF_EVIDENCE_NOISE
+                     | GENERIC_SINGLE_ENTITY)
+            distinctive_ent = shared_ent - noise
+            distinctive = (shared_tok | shared_ent) - noise
             # A named campaign is itself the identity: 'GhostAction Returns'
             # and 'wfx-loot: CI stealer' may share only that alias token.
-            if len(distinctive) < 2 and not shared_campaign:
+            if not shared_campaign and (
+                    len(shared_tok - noise) + len(distinctive) < 3
+                    or not distinctive_ent):
                 continue
             ci, cj = story_cves[i], story_cves[j]
             if ci and cj and not (ci & cj):
