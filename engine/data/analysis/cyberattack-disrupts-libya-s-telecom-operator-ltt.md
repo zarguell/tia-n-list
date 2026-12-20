@@ -1,0 +1,3 @@
+A cyberattack struck the Libya Telecommunications and Technology Company (LTT), Libya's state telecom operator, on Saturday, triggering an emergency response plan to contain the impact. Per Reuters reporting, the attack disrupted Libyan state websites. Public detail is limited to that; no attribution, technical indicators, or scope of service disruption beyond state websites has been published.
+
+Watch: monitor for follow-up reporting on restoration timelines, attribution, and whether customer or government data was affected. No CVEs or indicators of compromise are available from the current record.
