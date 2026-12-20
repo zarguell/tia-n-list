@@ -1,0 +1,1 @@
+An analysis of Chihi’s DGA used to generate 100 candidate domains. Including an offline Python implementation and an examination of the DGA’s chacteristics. Article Link: The DGA of Chihi / SaleStat - Advent of DGAs - Day 20
