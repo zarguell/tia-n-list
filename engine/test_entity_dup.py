@@ -588,6 +588,55 @@ check("missing events never crash and never fabricate high confidence",
           CONF_STORIES, CONF_NOW, max_out=None, events={})],
       ["advisory"] * len(conf_pairs))
 
+# ── 13. generic single-entity pairs no longer surface (2026-12-17 audit
+# Rec 4, owner decision 0ea96d71d3d4). These are the real advisory pairs
+# from that audit: their only anchor was signal / samsung / server /
+# airlines. The named genuine fixtures above must still surface.
+print("13. entity probe: generic single-entity pairs stay off the table")
+GENERIC_NOW = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+GENERIC_PAIRS = {
+    "signal regulation": (
+        "signal-regulation",
+        "India Orders WhatsApp, Telegram, and Signal to Bind Accounts to SIMs From January 2027",
+        "signal-finland",
+        "Finland accuses Russia of hijacking government Signal accounts"),
+    "samsung S10 / leak": (
+        "samsung-s10",
+        "Install Kali NetHunter on a Samsung S10 with Internal WiFi Injection",
+        "samsung-leak",
+        "Samsung investigates leak of internal files via cloud outsourcing partner"),
+    "FileMaker / MailPlus server": (
+        "filemaker-server",
+        "Claris FileMaker Server authorization bypass CVE-2026-86934 added to CISA KEV",
+        "mailplus-server",
+        "Synology MailPlus Server critical authorization flaw"),
+    "airline generic": (
+        "flair-airlines",
+        "Flair Airlines confirms unauthorized access to booking system",
+        "frontier-airlines",
+        "Hacker’s server reveals 742,000 Frontier Airlines booking records and payment-card data"),
+}
+generic_stories = {}
+for label, (aid, atitle, bid, btitle) in GENERIC_PAIRS.items():
+    for sid, title in ((aid, atitle), (bid, btitle)):
+        generic_stories[sid] = story(sid, title, "2026-12-17T12:00:00Z",
+                                     last_seen="2026-12-18T10:00:00Z")
+    pairs = merge.entity_dup_suspects(
+        generic_stories, GENERIC_NOW, max_out=None, events={})
+    check(f"{label} pair no longer surfaces",
+          frozenset((aid, bid)) in pair_keys(pairs), False)
+
+# The high-confidence low-jaccard fixtures and the campaign-alias pair stay.
+check("Woolworths / Chaos / PhantomPulse still surface after the floor rise",
+      all(frozenset(pair) in confidence_by_pair for pair in (
+          ("wool-a", "wool-b"), ("chaos-a", "chaos-b"),
+          ("phantom-a", "phantom-b"))), True)
+check("campaign-alias pair still surfaces after the floor rise",
+      len(merge.entity_dup_suspects(ALIAS, NOW, max_out=None)) >= 1, True)
+check("report-only cap and stats survive the floor rise",
+      merge.entity_dup_suspects(
+          generic_stories, GENERIC_NOW, max_out=25, stats={}) == [], True)
+
 for d in (root, root2, root2b, root3, root3b, root3c, root4, root4b, root5,
           root5b, root7, root8):
     shutil.rmtree(d, ignore_errors=True)
