@@ -161,6 +161,15 @@ NOVELTY_TTP_RE = re.compile(
     r"living[\s-]?off[\s-]?the[\s-]?land)\b", re.I)
 NOVELTY_MULTI_SOURCE = 0.5  # severity bonus for corroborated no-CVE novelty
 
+# Freshness of development for a genuinely NEW single-source story
+# (2026-12-18 audit Recommendation 3, owner decision 3682d2b0dcb6). ~42
+# below-gate NEW stories with a genuine same-day development were hand-
+# promoted by the digest since 2026-11-05: authority weighting settled them
+# just under the 3.3 gate before the day's recency was spent. This is a
+# bounded promote-side term only — no change to the gate, authority weights
+# or any demote-side leg. Flat +0.3, hard cap.
+FRESHNESS_BUMP = 0.3
+
 # ── zero-delta repost stubs (2026-10-18 owner decision 6aad368c1a1b, audit
 # Rec 1a). `rd:` Reddit link-posts are content-free stubs: 134-138c of
 # "submitted by /u/… [link] [comments]" boilerplate wrapped around the
@@ -344,7 +353,7 @@ def _is_leak_claim(story, authority):
 # fallback is 1.0 (no decay), not 0.0 (which would zero the score).
 SB_KEYS = ("base", "breadth", "authority", "severity", "velocity",
            "pickup", "recency", "reddit", "kev", "epss", "n_sources",
-           "kev_add_bonus")
+           "kev_add_bonus", "freshness_bonus")
 SB_DEFAULTS = {k: (1.0 if k == "recency" else (False if k == "kev"
              else (0 if k == "n_sources" else 0.0))) for k in SB_KEYS}
 
@@ -1057,6 +1066,7 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
         (r for r in story.get("events", []) if r["event_id"] in events),
         key=lambda r: events[r["event_id"]].get("published_at") or "")
     dev_dts, n_rereports, n48 = [], 0, 0
+    newest_event_dt = None   # any event, echoes included (freshness gate)
     zd48 = False       # a zero-delta outlet echo inside the window
     zd_only = True     # every in-window re-report so far carried no delta
     new_facts_48 = False  # a new CVE / actor / victim / IOC inside the window
@@ -1069,6 +1079,8 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
     for ref in refs:
         e = events[ref["event_id"]]
         dt = parse(e["published_at"])
+        if newest_event_dt is None or dt > newest_event_dt:
+            newest_event_dt = dt
         in48 = (now - dt).total_seconds() < VELOCITY_WINDOW_H * 3600
         if is_rereport(e, prior, story_title=story.get("title"),
                        story_index=index):
@@ -1171,6 +1183,21 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
                 break
     reddit = min(1.5, rmatch)
 
+    # Same-day NEW development (2026-12-18 audit Rec 3, decision
+    # 3682d2b0dcb6): first_seen and the newest event share one UTC date,
+    # AND that date is the scoring day. A story first seen earlier, or
+    # whose newest event is from a prior day, gains nothing. Added to the
+    # same pre-gate score as reddit.
+    freshness_bonus = 0.0
+    if newest_event_dt is not None and story.get("first_seen"):
+        try:
+            first_dt = parse(story["first_seen"])
+            if (first_dt.date() == newest_event_dt.date()
+                    and newest_event_dt.date() == now.date()):
+                freshness_bonus = FRESHNESS_BUMP  # hard-capped constant
+        except (ValueError, TypeError):
+            freshness_bonus = 0.0
+
     # Post-hoc KEV add (2026-12-19 audit Rec 2, decision 2d0d114eb82f):
     # the addition date is a development even when no event text announces
     # it. Only an add AFTER the story's first UTC date counts; one at
@@ -1192,7 +1219,8 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
         except (ValueError, TypeError):
             kev_add_bonus = 0.0
 
-    pre = min(10.0, base * recency + reddit + kev_add_bonus)
+    pre = min(10.0, base * recency + reddit + kev_add_bonus
+              + freshness_bonus)
     score = round(pre, 1)
     zero_delta_penalty = 0.0
     if zero_delta:
@@ -1240,5 +1268,6 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
         "kev": kev,
         "epss": round(epss_bonus, 2),
         "kev_add_bonus": round(kev_add_bonus, 2),
+        "freshness_bonus": round(freshness_bonus, 2),
         "n_sources": story.get("n_sources", 0),
     }
