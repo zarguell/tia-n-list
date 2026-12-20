@@ -1,0 +1,39 @@
+title: Fake GitHub Fix Reply PowerShell Loader (syslog.sbs)
+id: 27b46f4a-a2c3-455b-8383-d9354ae735ce
+status: experimental
+description: >
+  Detects a PowerShell process whose command line uses Invoke-Expression and
+  Invoke-RestMethod with a format-string assembled hostname resolving to
+  syslog[.]sbs. Attackers posted tailored fake fixes on GitHub issues in
+  Codex, Claude Code, Bambu Studio, v2rayN and Audacity, telling developers to
+  paste a one-line PowerShell command that fetched and executed the next
+  stage. Observed fragments include "s{0}slog.{1}bs" and "s{0}log.s{1}",
+  deliberately split so the malicious domain never appears verbatim.
+  Derived from the case analysis - not validated against live telemetry.
+references:
+  - https://www.bleepingcomputer.com/news/security/github-fixes-in-openai-codex-claude-code-bug-reports-push-malware/
+  - https://github.com/openai/codex/issues/69311#issuecomment-7860687074
+  - https://github.com/bambulab/BambuStudio/issues/13779#issuecomment-7862693755
+  - https://ciomonitor.com/articles/50-fake-github-replies-push-powershell-malware-at-codex-and-claude-code-users
+  - https://gridinsoft.com/online-virus-scanner/url/syslog-sbs
+author: Tia N. List
+date: 2026-12-20
+tags:
+  - attack.T1059
+  - attack.T1204
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_powershell:
+    Image|endswith: '\powershell.exe'
+  selection_fetch_execute:
+    CommandLine|contains: 'iex (irm'
+  selection_fragment:
+    CommandLine|contains:
+      - 's{0}slog.{1}bs'
+      - 's{0}log.s{1}'
+  condition: selection_powershell and selection_fetch_execute and selection_fragment
+falsepositives:
+  - Benign troubleshooting scripts using Invoke-RestMethod with PowerShell format strings; confirm the assembled host and the developer-facing source of the command before triaging
+level: high
