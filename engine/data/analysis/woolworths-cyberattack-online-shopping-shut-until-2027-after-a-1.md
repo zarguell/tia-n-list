@@ -1,0 +1,5 @@
+Woolworths has confirmed that online shopping for its Australian and New Zealand customers will stay offline into 2027, with Christmas orders moving to physical stores. The company tied the outage to two cyberattacks in December that forced it to take websites and apps down and disrupted the systems used to pick orders. The reported cost is A$180 million in lost sales.
+
+The operational shape is the notable part. This is not a short containment window but a multi-week service shutdown across the busiest retail period of the year, and the damaged systems extend past the storefront into fulfilment and picking. Two attacks in the same month also suggest either repeated targeting or a second incident before recovery was complete, though nothing in the events seen so far names an attacker or a malware family.
+
+What to watch: whether Woolworths attributes the incidents, whether customer or payment data is implicated, and when picking and delivery systems return relative to the public websites. No CVE has been tied to the incident in the available reporting.
