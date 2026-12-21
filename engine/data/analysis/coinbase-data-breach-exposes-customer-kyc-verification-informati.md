@@ -1,0 +1,5 @@
+Coinbase says attackers who hacked identity verification provider AU10TIX stole KYC information belonging to some of its customers. AU10TIX disclosed on December 5 that an unauthorized party exploited a vulnerability in one of its systems, discovered on November 25, and accessed identity verification records tied to several customer organizations, Coinbase among them. Coinbase says the access happened entirely on AU10TIX systems and that no Coinbase system was breached.
+
+Breach notification letters went out on Friday. Coinbase has not published a total, but a filing with the Texas Attorney General says 17,382 Texans had data accessed. The stolen records could be used to impersonate the exchange in phishing, which is the main risk for affected users.
+
+Watch for follow-up notices from other AU10TIX customers, since the exposure sits at the provider rather than at a single exchange, and for phishing that quotes real KYC details to appear convincing. Affected users should verify any Coinbase contact through the official app or site, not through links in email.
