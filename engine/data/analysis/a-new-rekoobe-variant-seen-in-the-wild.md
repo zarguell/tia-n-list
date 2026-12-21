@@ -1,0 +1,3 @@
+Kaspersky GERT identified a new Rekoobe variant during an incident response engagement on a Linux system. Rekoobe is a Linux backdoor family built on the open-source Tiny SHell; this variant listens on a port set in its static configuration, giving an attacker shell access plus file upload and download. The sample adds anti-forensic touches on top of the known codebase: an XOR-encoded configuration, process argument spoofing, disabled core dumps and a changed SELinux context.
+
+Watch: defenders should hunt for unexpected listening ports and processes with spoofed arguments on Linux hosts, and verify SELinux contexts have not been altered. Kaspersky provides detection guidance in the full report.

@@ -1,0 +1,3 @@
+Symantec documented the Mooncrack campaign, which targeted LiteLLM proxies and Model Context Protocol (MCP) gateways with SSRF, SQL injection and code injection between October 10 and October 16, 2026. The attackers aimed at credential theft from AI gateway infrastructure. None of the payloads succeeded against Symantec's AI honeypot, but the activity shows attackers now treat AI gateways as high-value targets.
+
+Watch: operators of LiteLLM and MCP gateways should review proxy configurations and access controls, and monitor for SSRF and SQL injection attempts against AI gateway endpoints. Symantec published the research on December 17, 2026.
