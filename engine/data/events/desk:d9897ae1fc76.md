@@ -1,0 +1,1 @@
+Walterstein's 20 December 2026 alert summarizes the Patchstack disclosure, the 15 April 2026 report by daroo, and the 9.7.12 fix, and notes that NVD added the entry on 20 December. It lists EUVD-2026-162019, an EPSS of 0.4 percent, no CISA KEV entry and no confirmed exploitation, while repeating Patchstack's warning that the flaw is expected to be exploited.

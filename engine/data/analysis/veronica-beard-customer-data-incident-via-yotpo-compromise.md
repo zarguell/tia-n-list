@@ -1,0 +1,3 @@
+Veronica Beard notified customers of a data security incident involving third-party review provider Yotpo, affecting customer review data. WWD reported the brand's email to customers on December 19, 2026, confirming that no payment information or passwords were compromised. This is part of a broader Yotpo-related breach wave affecting multiple retailers.
+
+What to watch: customers who interacted with Veronica Beard reviews should be alert for phishing using names, emails, or order details. The incident is limited to review data per the brand, but the wider Yotpo breach context means affected individuals may see similar notices from other retailers. No CVE is associated with this incident.

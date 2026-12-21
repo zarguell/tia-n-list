@@ -1,0 +1,3 @@
+A low-trust aggregator reported that Google patched 16 Chrome vulnerabilities in the 159.0.8154.112 desktop update, including a critical FileAPI use-after-free tracked as CVE-2026-155242 with a CVSS score of 9.6 that allows remote code execution. The CVE record confirms the flaw affects Google Chrome prior to 159.0.8154.112 and was published on December 17, 2026.
+
+What to watch: update Chrome to 159.0.8154.112 or later. The FileAPI use-after-free is the highest-severity item named; the remaining 15 fixes are not specified in available sources. No in-the-wild exploitation is reported for this batch.

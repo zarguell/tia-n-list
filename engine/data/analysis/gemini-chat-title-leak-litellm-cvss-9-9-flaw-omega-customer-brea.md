@@ -1,0 +1,3 @@
+A TLDR infosec digest dated December 21, 2026 lists three items in its headline: a Gemini chat title leak, a LiteLLM flaw rated CVSS 9.9, and an OMEGA customer breach. The captured event content contains only the digest headline and a link, with no further technical detail, affected versions, or CVE identifiers.
+
+What to watch: treat this entry as a pointer to primary sources rather than a report. Verify each item against vendor advisories and CVE records before acting, since the available content does not establish scope, impact, or remediation for any of the three.
