@@ -1,0 +1,5 @@
+Guitar Center, one of the largest US musical instrument retailers, disclosed a data breach affecting roughly 4.37 million people, per a filing with Oregon's Department of Justice reported via hackread and itsalreadywhen. The incident is framed as a payment card breach, meaning exposed data likely includes cardholder information rather than only account credentials.
+
+The scale puts this among the larger retail payment-card incidents of the year, and affected customers should expect card reissuance notices and heightened fraud monitoring. Merchants and payment processors that handled transactions through Guitar Center may also see downstream fraud as stolen card data is monetized.
+
+Watch for confirmation of exactly which data elements were exposed, whether the card brands require reissuance, and any state or federal regulatory follow-up beyond the Oregon filing. The two reporting sources available so far are social posts linking to outlet coverage, so details on intrusion vector and timeline remain thin.
