@@ -1,0 +1,1 @@
+Ivanti removed access for anonymous users in all environments as a precaution while its security investigation in the WAZ environment continued. The notice described the step as a proactive security measure.

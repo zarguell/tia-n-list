@@ -1,0 +1,1 @@
+Ivanti disabled access to all WAZ environments for its cloud ITSM platform while investigating a security matter. Updates through the weekend said the WAZ production, staging/UAT and disaster-recovery landscapes remained locked, and the company later said it believed the suspicious activity was limited to WAZ at that stage.

@@ -1,0 +1,3 @@
+IKEA customer personal data was exposed in a cyberattack. Reporting indicates the intruders did not need to compromise IKEA directly, which points to a third-party or supply-chain path to customer records rather than a breach of IKEA's own systems. A Romanian outlet corroborates that personal data belonging to customers in multiple countries was exposed.
+
+The full scope remains unclear: which customers and countries are affected, what data types were involved, and whether a vendor or IKEA itself bears responsibility. Watch for an official breach notification, a confirmed affected count, and any remediation or credit-monitoring steps offered to customers.

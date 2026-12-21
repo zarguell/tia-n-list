@@ -1,0 +1,3 @@
+Dutch prosecutors said in court that a suspected ShinyHunters hacker tried to have two people killed: Austin Larsen, a threat intelligence specialist who investigated the data theft group while at Google, and a former member of the group itself. The targets were named publicly for the first time at the suspect's first hearing in Rotterdam.
+
+The case is notable because it extends the ShinyHunters saga beyond data theft and extortion into alleged violent retaliation against a researcher and an insider. Watch for further court proceedings, the suspect's identity, and any connection to specific ShinyHunters breaches under investigation.

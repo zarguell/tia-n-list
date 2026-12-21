@@ -1,0 +1,1 @@
+Ivanti announced that it had proactively suspended ITSM service to contain a security incident, and repeated the notice in subsequent updates. The notice pointed customers to a login-gated advisory. Earlier status threads were resolved into this incident, with updates telling readers to follow this thread instead.
