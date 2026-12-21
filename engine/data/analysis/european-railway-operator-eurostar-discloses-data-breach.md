@@ -1,0 +1,5 @@
+Eurostar disclosed a customer data breach after attackers accessed information through an unnamed supplier application that was hacked on 17 December. The rail operator runs 51 high-speed trains and carried 20 million passengers last year across 20 destinations in Germany, Belgium, France, the Netherlands and the United Kingdom. It has not said how many customers were affected or exactly what data was taken.
+
+The company says no customer payment, passport or password information was compromised, and that all impacted clients have been informed. The incident is a reminder that transport operators inherit the exposure of their supplier chain: the entry point was a third-party app rather than Eurostar's own systems, and containment and investigation were handled with its cybersecurity team.
+
+Customers are being warned to watch for phishing and scams that may use the stolen personal data. The open questions are the identity of the supplier, the size of the affected population, and whether the data includes enough detail to support convincing targeted phishing. Regulatory notifications and a fuller scope disclosure are the things to watch next.
