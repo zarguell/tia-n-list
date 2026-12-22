@@ -1,0 +1,5 @@
+CERT Polska says it has received a report of three vulnerabilities in yii2-grid, the grid widget extension for the Yii2 PHP framework: CVE-2026-150101, CVE-2026-150102 and CVE-2026-151466. The note published with the report gives no CVSS scores, no affected version range and no fixed release, so the three identifiers currently carry less information than a normal vendor advisory.
+
+Without severity or impact detail, the practical exposure depends on where the package is installed and whether an application lets untrusted users drive grid rendering. Yii2 is common in PHP line-of-business applications and admin panels, so teams should inventory installs rather than wait for a scanner signature, and should check whether any route reaches yii2-grid from an unauthenticated request.
+
+What to watch: the upstream yii2-grid repository and the CERT Polska page for per-CVE descriptions and a patched version, whether any of the three receives public exploit code, and whether sibling Yii2 extensions share the same code path. Until a score or advisory appears, treat the three IDs as open and avoid assuming low severity from the silence.
