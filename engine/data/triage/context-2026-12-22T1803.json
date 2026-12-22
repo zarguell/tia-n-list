@@ -1,0 +1,470 @@
+{
+ "date": "2026-12-22",
+ "decisions_path": "engine/data/triage/decisions-2026-12-22T1803.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:ed222429e5af6409",
+   "title": "USPS confirms cyberattack after extortion group claims theft of customer, employee data",
+   "source": "cyberscoop.com",
+   "published_at": "2026-12-22T17:49:30Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The U.S. Postal Service said it investigated and contained a cyberattack after a data theft extortion group calling itself \u201cThe Cabal\u201d claimed to have stolen customer, employee and financial data from the agency. In a st"
+  },
+  {
+   "id": "rss:c2911f7c4452fbad",
+   "title": "UK Labour Party confirms member data \u2018accessed\u2019 in cyber incident",
+   "source": "therecord.media",
+   "published_at": "2026-12-22T17:39:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Britain\u2019s governing Labour Party confirmed on Tuesday a data breach, warning some members their data may have been accessed. In an email to members seen by Recorded Future News, the party said some personal data belongin"
+  },
+  {
+   "id": "rss:c5e126a84ea8f0c2",
+   "title": "Apple patches iPhone flaws, including one suspected in targeted attacks",
+   "source": "cyberscoop.com",
+   "published_at": "2026-12-22T17:06:17Z",
+   "cves": [
+    "CVE-2026-114015",
+    "CVE-2026-145443",
+    "CVE-2026-145459"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Apple\u2019s latest iOS software update addressed three security vulnerabilities, including a zero-day the company said may have been exploited in an extremely sophisticated attack against specific targeted individuals on ear"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "usps-confirms-cyberattack-after-extortion-group-claims-theft-of",
+   "title": "USPS confirms cyberattack after extortion group claims theft of customer, employee data",
+   "n_events": 1,
+   "last_seen": "2026-12-22T17:49:30Z",
+   "first_event_title": "USPS confirms cyberattack after extortion group claims theft of customer, employee data"
+  },
+  {
+   "id": "uk-s-governing-labour-party-hit-by-cyber-incident",
+   "title": "UK\u2019s governing Labour Party hit by cyber incident",
+   "n_events": 3,
+   "last_seen": "2026-12-22T17:39:00Z",
+   "first_event_title": "UK\u2019s governing Labour Party hit by cyber incident"
+  },
+  {
+   "id": "apple-patches-iphone-flaws-including-one-suspected-in-targeted-a",
+   "title": "Apple patches iPhone flaws, including one suspected in targeted attacks",
+   "n_events": 1,
+   "last_seen": "2026-12-22T17:06:17Z",
+   "first_event_title": "Apple patches iPhone flaws, including one suspected in targeted attacks"
+  },
+  {
+   "id": "artex-and-hermes-ai-agents-target-over-130-us-and-european-aeros",
+   "title": "ARTEX and Hermes AI Agents Target Over 130 US and European Aerospace and Defense Suppliers",
+   "n_events": 4,
+   "last_seen": "2026-12-22T16:45:57.000Z",
+   "first_event_title": "ARTEX and Hermes AI Agents Target Over 130 US and European Aerospace and Defense Suppliers"
+  },
+  {
+   "id": "usps-confirms-cyberattack-after-the-cabal-claims-data-theft",
+   "title": "USPS confirms cyberattack after 'The Cabal' claims data theft",
+   "n_events": 8,
+   "last_seen": "2026-12-22T16:42:03.000Z",
+   "first_event_title": "USPS confirms cyberattack after 'The Cabal' claims data theft"
+  },
+  {
+   "id": "1password-says-a-hacker-used-an-employee-s-github-account-to-tak",
+   "title": "1Password says a hacker used an employee\u2019s GitHub account to take customer data",
+   "n_events": 64,
+   "last_seen": "2026-12-22T16:38:26.000Z",
+   "first_event_title": "1Password says a hacker used an employee\u2019s GitHub account to take customer data"
+  },
+  {
+   "id": "acronis-zero-days-exploited-cve-2026-152070-and-cve-2026-152079",
+   "title": "Acronis zero-days exploited: CVE-2026-152070 and CVE-2026-152079",
+   "n_events": 76,
+   "last_seen": "2026-12-22T16:35:00.000Z",
+   "first_event_title": "Maybe Cybersecurity Awareness Month is like COVID-19 and we've never stopped being aware: Acronis exploited zero-days CVE-2026-152070 (8.8 h"
+  },
+  {
+   "id": "nearly-5-000-fake-ai-agent-skills-flood-skills-sh-rankings-to-sp",
+   "title": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer",
+   "n_events": 20,
+   "last_seen": "2026-12-22T16:34:04.000Z",
+   "first_event_title": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer"
+  },
+  {
+   "id": "yazio-data-breach-exposes-personal-data-of-26-5-million-users",
+   "title": "Yazio data breach exposes personal data of 26.5 million users",
+   "n_events": 9,
+   "last_seen": "2026-12-22T16:33:51Z",
+   "first_event_title": "Yazio data breach exposes personal data of 26.5 million users"
+  },
+  {
+   "id": "openwrt-25-12-7-fixes-critical-uhttpd-vulnerability",
+   "title": "OpenWrt 25.12.7 fixes critical uhttpd vulnerability",
+   "n_events": 9,
+   "last_seen": "2026-12-22T16:27:51.700Z",
+   "first_event_title": "Urgent # OpenWrt security update, to 25.12.7. > This release fixes a critical vulnerability in the web server uhttpd that allows anyone who "
+  },
+  {
+   "id": "binance-says-fake-job-interview-helped-north-korean-hackers-stea",
+   "title": "Binance says fake job interview helped North Korean hackers steal $6.3 billion in crypto",
+   "n_events": 68,
+   "last_seen": "2026-12-22T16:27:50.000Z",
+   "first_event_title": "Binance says fake job interview helped North Korean hackers steal $6.3 billion in crypto"
+  },
+  {
+   "id": "uk-pm-tells-ministers-to-move-faster-on-cyber-defense-as-ai-risk",
+   "title": "UK PM tells ministers to move faster on cyber defense as AI risk accelerates",
+   "n_events": 0,
+   "last_seen": "2026-12-22T16:20:00Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "apple-ios-and-ipados-27-3-1-fix-exploited-mobilebackup-flaw",
+   "title": "Apple iOS and iPadOS 27.3.1 fix exploited MobileBackup flaw",
+   "n_events": 22,
+   "last_seen": "2026-12-22T16:19:39.000Z",
+   "first_event_title": "\u2692\ufe0f FIXED IN iOS and iPadOS 27.3.1 \u2692\ufe0f - 1 bug in MobileBackup - 1 bug in WebKit and 1 other vulnerability fixed https:// support.apple.com/en"
+  },
+  {
+   "id": "ivanti-takes-cloud-itsm-offline-after-attackers-use-stolen-crede",
+   "title": "Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365",
+   "n_events": 26,
+   "last_seen": "2026-12-22T16:05:52.000Z",
+   "first_event_title": "Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365"
+  },
+  {
+   "id": "webmin-pam-authentication-bypass-cve-2026-156569-gives-root-acce",
+   "title": "Webmin PAM authentication bypass (CVE-2026-156569) gives root access",
+   "n_events": 1,
+   "last_seen": "2026-12-22T16:02:24.000Z",
+   "first_event_title": "\u203c\ufe0f BREAKING: A single SPACE character could give hackers ROOT access to vulnerable Linux servers running Webmin Read More about the vulnerab"
+  },
+  {
+   "id": "the-exploitation-gap-is-widening-what-2027-likely-holds",
+   "title": "The Exploitation Gap Is Widening \u2014 What 2027 Likely Holds",
+   "n_events": 0,
+   "last_seen": "2026-12-22T16:00:36Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "cisco-secure-access-post-quantum-cryptography-pqc-readiness",
+   "title": "Cisco Secure Access Post-Quantum Cryptography (PQC) Readiness",
+   "n_events": 0,
+   "last_seen": "2026-12-22T16:00:15Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "from-nemesiis-to-the-next-threat-cisco-s-approach-to-proactive-d",
+   "title": "From NemesIIS to the Next Threat: Cisco\u2019s Approach to proactive defense",
+   "n_events": 0,
+   "last_seen": "2026-12-22T16:00:11Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "how-to-vibe-code-securely-a-practical-guide-to-vibe-coding-secur",
+   "title": "How to Vibe Code Securely: A Practical Guide to Vibe Coding Security",
+   "n_events": 1,
+   "last_seen": "2026-12-22T16:00:00Z",
+   "first_event_title": "How to Vibe Code Securely: A Practical Guide to Vibe Coding Security"
+  },
+  {
+   "id": "hackers-exploit-critical-adobe-commerce-flaw-to-hijack-customer",
+   "title": "Hackers exploit critical Adobe Commerce flaw to hijack customer accounts",
+   "n_events": 10,
+   "last_seen": "2026-12-22T15:53:53.000Z",
+   "first_event_title": "Hackers exploit critical Adobe Commerce flaw to hijack customer accounts"
+  },
+  {
+   "id": "redis-confirms-breach-8-4-mb-of-backups-from-26-customer-databas",
+   "title": "Redis confirms breach: 8.4 MB of backups from 26 customer databases taken",
+   "n_events": 29,
+   "last_seen": "2026-12-22T15:49:58.000Z",
+   "first_event_title": "Redis confirms breach: 8.4 MB of backups from 26 customer databases taken"
+  },
+  {
+   "id": "what-would-justify-a-dedicated-watch-for-one-ransomware-crew",
+   "title": "What would justify a dedicated watch for one ransomware crew?",
+   "n_events": 1,
+   "last_seen": "2026-12-22T15:45:00Z",
+   "first_event_title": "What would justify a dedicated watch for one ransomware crew?"
+  },
+  {
+   "id": "uk-hmrc-data-breach-exposes-8-5-million-taxpayers-as-cover-up-al",
+   "title": "UK: HMRC Data Breach Exposes 8.5 Million Taxpayers as Cover-Up Allegations Spark Outrage",
+   "n_events": 2,
+   "last_seen": "2026-12-22T15:42:55.119Z",
+   "first_event_title": "UK: HMRC Data Breach Exposes 8.5 Million Taxpayers as Cover-Up Allegations Spark Outrage"
+  },
+  {
+   "id": "au-queensland-health-confirms-data-breach-affecting-nearly-29-00",
+   "title": "AU: Queensland Health confirms data breach affecting nearly 29,000 individuals",
+   "n_events": 1,
+   "last_seen": "2026-12-22T15:40:45Z",
+   "first_event_title": "AU: Queensland Health confirms data breach affecting nearly 29,000 individuals"
+  },
+  {
+   "id": "malware-and-cryptography-50-encrypt-decrypt-payload-with-prince",
+   "title": "Malware and cryptography 50 - encrypt/decrypt payload with PRINCE. Simple C example",
+   "n_events": 0,
+   "last_seen": "2026-12-22T15:36:49Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "australia-says-criminal-groups-not-state-actors-are-behind-a-wav",
+   "title": "Australia Attributes Breach Wave to Offshore Criminal Syndicates",
+   "n_events": 9,
+   "last_seen": "2026-12-22T15:27:38.814Z",
+   "first_event_title": "Australia Says Criminal Groups, Not State Actors, Are Behind a Wave of Cyberattacks"
+  },
+  {
+   "id": "quarterly-wordpress-threat-intelligence-report-q3-2026",
+   "title": "Quarterly WordPress Threat Intelligence Report \u2013 Q3 2026",
+   "n_events": 0,
+   "last_seen": "2026-12-22T15:25:42Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "kela-uncovers-phishing-kit-behind-818-fake-banking-sites",
+   "title": "KELA uncovers phishing kit behind 818 fake banking sites",
+   "n_events": 2,
+   "last_seen": "2026-12-22T15:21:58.460Z",
+   "first_event_title": "818 fake bank sites. One phishing kit. A text about a wire transfer. KELA found a single kit built 818 fake banking websites targeting 170+ "
+  },
+  {
+   "id": "security-alert-alert-regarding-os-command-injection-vulnerabilit",
+   "title": "Security Alert: Alert Regarding OS Command Injection Vulnerability (CVE-2026-125615) in Movable Type",
+   "n_events": 12,
+   "last_seen": "2026-12-22T15:18:57.000Z",
+   "first_event_title": "Security Alert: Alert Regarding OS Command Injection Vulnerability (CVE-2026-125615) in Movable Type"
+  },
+  {
+   "id": "nemesiis-the-first-real-and-impactful-ai-assisted-security-vulne",
+   "title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability",
+   "n_events": 389,
+   "last_seen": "2026-12-22T15:08:04.056Z",
+   "first_event_title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability"
+  },
+  {
+   "id": "kimsuky-13661",
+   "title": "Kimsuky malware analysis: e-tax invoice lure targeting domestic architectural design firms",
+   "n_events": 1,
+   "last_seen": "2026-12-22T15:06:22Z",
+   "first_event_title": "Kimsuky malware analysis: e-tax invoice lure targeting domestic architectural design firms"
+  },
+  {
+   "id": "2027-security-playbook-13669",
+   "title": "2027 Security Playbook",
+   "n_events": 1,
+   "last_seen": "2026-12-22T15:00:42Z",
+   "first_event_title": "2027 Security Playbook"
+  },
+  {
+   "id": "cyber-resilience-becomes-the-key-measure-of-success-2027-predict",
+   "title": "Cyber Resilience Becomes the Key Measure of Success | 2027 Predictions: Part 3",
+   "n_events": 1,
+   "last_seen": "2026-12-22T15:00:02Z",
+   "first_event_title": "Cyber Resilience Becomes the Key Measure of Success | 2027 Predictions: Part 3"
+  },
+  {
+   "id": "hunting-ai-agent-abuse-with-nvidia-openshell-and-elastic-securit",
+   "title": "Hunting AI agent abuse with NVIDIA OpenShell and Elastic Security",
+   "n_events": 0,
+   "last_seen": "2026-12-22T14:55:42Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "hackers-inject-credential-stealing-code-into-official-pymilvus-p",
+   "title": "Hackers Inject Credential-Stealing Code Into Official PyMilvus Package to Target Cloud and AI Secrets",
+   "n_events": 5,
+   "last_seen": "2026-12-22T14:53:38Z",
+   "first_event_title": "Hackers Inject Credential-Stealing Code Into Official PyMilvus Package to Target Cloud and AI Secrets"
+  },
+  {
+   "id": "a-criminal-fraud-platform-got-robbed-too-we-found-7-7-million-ca",
+   "title": "A Criminal Fraud Platform Got Robbed, Too. We Found 7.7 Million Cardholders Paying for It",
+   "n_events": 1,
+   "last_seen": "2026-12-22T14:50:44Z",
+   "first_event_title": "A Criminal Fraud Platform Got Robbed, Too. We Found 7.7 Million Cardholders Paying for It"
+  },
+  {
+   "id": "trellix-security-advisory-av26-1293",
+   "title": "Trellix security advisory (AV26-1293)",
+   "n_events": 1,
+   "last_seen": "2026-12-22T14:35:40Z",
+   "first_event_title": "Trellix security advisory (AV26-1293)"
+  },
+  {
+   "id": "game-over-continue",
+   "title": "Game Over: Continue?",
+   "n_events": 0,
+   "last_seen": "2026-12-22T14:30:00Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "suspected-cyberattack-disrupts-major-russian-pharmacy-chains",
+   "title": "Suspected cyberattack disrupts major Russian pharmacy chains",
+   "n_events": 1,
+   "last_seen": "2026-12-22T14:15:00Z",
+   "first_event_title": "Suspected cyberattack disrupts major Russian pharmacy chains"
+  },
+  {
+   "id": "coinbase-customers-stolen-id-details-could-fuel-identity-fraud",
+   "title": "Coinbase customers\u2019 stolen ID details could fuel identity fraud",
+   "n_events": 1,
+   "last_seen": "2026-12-22T14:05:41Z",
+   "first_event_title": "Coinbase customers\u2019 stolen ID details could fuel identity fraud"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 36,
+   "last_seen": "2026-12-14T09:01:12.000Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "google-security-advisory-av26-1271",
+   "title": "Google security advisory (AV26-1271)",
+   "n_events": 1,
+   "last_seen": "2026-12-16T15:20:45Z",
+   "first_event_title": "Google security advisory (AV26-1271)"
+  },
+  {
+   "id": "google-security-advisory-av26-1287",
+   "title": "Google security advisory (AV26-1287)",
+   "n_events": 1,
+   "last_seen": "2026-12-18T18:55:42Z",
+   "first_event_title": "Google security advisory (AV26-1287)"
+  },
+  {
+   "id": "apple-releases-ios-27-3-security-update-to-address-multiple-ipho",
+   "title": "Apple Releases iOS 27.3 Security Update to Address Multiple iPhone and iPad Vulnerabilities",
+   "n_events": 18,
+   "last_seen": "2026-12-16T10:01:27.000Z",
+   "first_event_title": "Apple Releases iOS 27.3 Security Update to Address Multiple iPhone and iPad Vulnerabilities"
+  }
+ ]
+}
