@@ -1,0 +1,39 @@
+title: Fork Pull Request CI Secret-Theft Payloads - capture-secret.cjs and IMDS Credential Scan
+id: 13769ff0-8806-4ab5-ab20-fbfee7d6e3b8
+status: experimental
+description: >
+  Detects execution of the secret-stealing payloads planted in unmerged fork pull requests against
+  gemini-cli and other open-source CI/preview builds on 2026-12-18 and 2026-12-19 by GitHub account
+  massimotest2028. The payloads capture secrets such as GEMINI_API_KEY into public Actions artifacts,
+  scan PID 1 memory for stsCredentials/buildOrder, and query IMDSv2 at 169.254.169.254 for cloud
+  role credentials before exfiltrating to ntfy.sh or webhook.site.
+references:
+  - https://safedep.io/blog/fork-pull-request-secret-theft-gemini-cli-supabase
+  - https://www.ox.security/blog/fork-pull-requests-build-secrets-aws-credentials/
+  - https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack
+author: Tia N. List
+date: 2026/12/22
+tags:
+  - attack.t1677
+  - attack.t1195
+  - attack.t1552
+  - attack.t1522
+  - attack.t1567
+logsource:
+  category: process_creation
+detection:
+  selection_payload_script:
+    CommandLine|contains:
+      - 'capture-secret.cjs'
+      - '_audit_backend.py'
+      - '.ci_audit.py'
+      - 'ci_env_check.mjs'
+      - 'pid1_probe.mjs'
+  selection_imds_cred_scan:
+    CommandLine|contains|all:
+      - '169.254.169.254'
+      - 'stsCredentials'
+  condition: selection_payload_script or selection_imds_cred_scan
+falsepositives:
+  - Legitimate CI security testing or cloud metadata inspection tooling that explicitly searches for stsCredentials alongside IMDS queries
+level: high
