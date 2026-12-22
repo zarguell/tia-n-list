@@ -1,0 +1,3 @@
+CERT Polska reported six vulnerabilities in Sylius software: CVE-2026-144751 and CVE-2026-151211 through CVE-2026-151215. Sylius is an open-source e-commerce platform, so flaws in it can affect merchants running storefronts, checkouts and order management on the framework.
+
+Operators should watch for the vendor's advisories covering affected versions, available patches and any mitigation guidance. Until details are published, sites running Sylius should inventory their version, monitor the project's security channels and apply updates promptly once released.
