@@ -1,0 +1,3 @@
+OpenAI released GPT-6.2 Cyber to vetted defenders, reporting an 82.7% success rate on a controlled Chrome exploit benchmark and a new capability described only in truncated form in the available notice. The release continues OpenAI's pattern of gating cyber-capable models behind a vetting process.
+
+AI systems that can autonomously discover and exploit browser vulnerabilities lower the cost of developing working exploits, even when access is restricted to defenders. Watch for independent verification of the benchmark, the scope and enforcement of the vetting process, and whether similar capability is replicated by less restricted models.

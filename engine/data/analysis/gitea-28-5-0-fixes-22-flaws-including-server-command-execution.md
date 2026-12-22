@@ -1,0 +1,3 @@
+Gitea 28.5.0 fixes 22 security vulnerabilities in the self-hosted Git platform, among them CVE-2026-72504, which could allow command execution on the server, and CVE-2026-21390. Administrators running earlier 28.x builds should upgrade to the 28.5 release through the project's normal channels.
+
+A self-hosted Git server holding source code is a high-value target, and a command-execution flaw in it can compromise repositories and CI pipelines. No in-the-wild exploitation is reported in the available notices. Watch for proof-of-concept code for CVE-2026-72504 and for how quickly hosting providers and enterprises running older Gitea versions patch.

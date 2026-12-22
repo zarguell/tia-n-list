@@ -1,0 +1,1 @@
+News coverage published at 11:16 UTC on December 21, 2026, roughly five hours before the story's first sighting, reporting LastPass's warning about a phishing campaign that targets master passwords. The article covers the LimoLane campaign and links the kit to the earlier DontCallMeBaby operation against LastPass customers.
