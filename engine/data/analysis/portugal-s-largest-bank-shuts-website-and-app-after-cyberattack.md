@@ -1,0 +1,3 @@
+Caixa Geral de Depositos, Portugal's largest bank, took its website and app offline after a cyberattack, according to reports. The first post pointed at cgd.pt with a Hacker News discussion; a later social post said the bank had reportedly been hit and framed the incident as raising fresh concerns about financial-sector exposure. Neither source names an attacker, a malware family, or confirmed data loss.
+
+What to watch: whether CGD confirms the scope (availability only versus customer or account data), how long services stay down, and whether any actor claims responsibility. The initial reports do not establish how the bank was breached, so the next official statement and any regulatory disclosure matter more than the social chatter.
