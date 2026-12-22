@@ -1,0 +1,1 @@
+The Vermont Attorney General's security breach notice listing includes Guitar Center, Inc. with a December 16, 2026 date, 8,631 affected people, and the data categories financial account codes and credit and debit account information. The listing does not include Social Security numbers or government ID numbers for Guitar Center. It gives no cause or exposure dates.

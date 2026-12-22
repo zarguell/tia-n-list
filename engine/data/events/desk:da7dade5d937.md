@@ -1,0 +1,1 @@
+Oregon's public breach database lists Guitar Center, Inc. with a December 16, 2026 report date, discovery on November 27, 2026, and 4,372,397 people affected. The entry gives December 23, 2026 as the date consumer notice is sent and leaves the breach date fields blank. It does not describe the cause of the incident.
