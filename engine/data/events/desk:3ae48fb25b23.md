@@ -1,0 +1,1 @@
+The California Attorney General's breach report entry for YAZIO GmbH links the company's English notice sample and lists breach dates of November 15 and 16, 2026. The page records a report date of December 17, 2026. It is the primary-source filing for the incident timeline and the notice text, and it predates most press coverage of the 26.5 million figure.
