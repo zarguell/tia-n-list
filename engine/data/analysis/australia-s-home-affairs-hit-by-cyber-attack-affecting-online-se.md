@@ -1,15 +1,5 @@
-Australia's Department of Home Affairs took a limited set of non-core online services, forms and portals offline on December 20, 2026 after a cyber incident, posting a notice that investigations were continuing and that alternative arrangements had been made where possible. The department, which leads Australia's cyber security policy and coordinates national responses, apologised for the inconvenience. Prime Minister Anthony Albanese said authorities were investigating possible links between the incident and criminal groups, and SBS noted it followed separate incidents reported by Aldi and Kmart.
+Australia's Department of Home Affairs took a subset of its non-core online services offline after a cyber incident detected over the weekend of 20 December 2026. Online forms and portals went down while investigations ran, with alternative arrangements made where possible and a public apology for the disruption. The department leads Australia's cyber security policy and coordinates national responses, which raises the stakes of even a limited service outage.
 
-The incident matters because the agency responsible for national cyber defence had its own public-facing services disrupted, even if the affected systems were non-core. That creates a credibility and trust problem for government digital services and raises questions about whether the attack was opportunistic or part of a broader campaign against Australian organisations.
+Prime Minister Anthony Albanese said authorities were investigating possible links between the attack and criminal groups, and the incident followed separate reported incidents at Aldi and Kmart. No core systems or sensitive national-security functions were described as affected, and no threat actor or intrusion vector has been confirmed. The exposure appears confined to availability of public-facing forms and portals rather than data theft.
 
-Defenders should watch for confirmation of whether any core or sensitive systems were touched, since only non-core services have been acknowledged so far. Other open questions include attribution to a specific criminal group, how the attackers gained access, how long restoration will take, and whether the Aldi and Kmart incidents share infrastructure or actors with the Home Affairs case.
-
-Update story json.<|end|><|start|>end|><|start|><|start|>start|>start_of_bash_tool_calls_array->xml<|message|><rfl:parameter name="command">
-cd /home/zach/repos/tia-n-list; python3 - <<'PY'
-import json
-p='engine/data/stories/australia-s-home-affairs-hit-by-cyber-attack-affecting-online-se.json'
-d=json.load(open(p))
-d['analysis']={'updated_at':'2026-12-22T13:27:00Z','score':d.get('score',5.1)}
-json.dump(d,open(p,'w'),indent=2,ensure_ascii=False)
-print('done')
-PY
+What to watch is whether the investigation confirms a criminal group behind the outage, whether any data exposure is later disclosed, and whether Home Affairs hardens the non-core services that were taken offline. A department that sets national cyber policy suffering an availability incident also invites scrutiny of its own resilience posture.
