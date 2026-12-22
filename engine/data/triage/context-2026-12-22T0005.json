@@ -1,0 +1,463 @@
+{
+ "date": "2026-12-22",
+ "decisions_path": "engine/data/triage/decisions-2026-12-22T0005.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:d65fc57e4def9f37",
+   "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
+   "source": "krebsonsecurity.com",
+   "published_at": "2026-12-21T23:05:56Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The Department of Justice (DOJ) today unsealed an indictment against two French nationals wanted for alleged involvement with ShinyHunters , a prolific data theft and cyber extortion group. Meanwhile, the alleged leader "
+  },
+  {
+   "id": "rss:f44791a35e0c18f6",
+   "title": "Yazio data breach exposes personal data of 26.5 million users",
+   "source": "bleepingcomputer.com",
+   "published_at": "2026-12-21T23:00:16Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Calorie-tracking app Yazio has suffered a data breach in an internal data analytics environment, exposing the personal information of more than 26 million users. The platform first disclosed the incident on December 2, e"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "alleged-shinyhunters-members-indicted-as-murder-for-hire-details",
+   "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
+   "n_events": 1,
+   "last_seen": "2026-12-21T23:05:56Z",
+   "first_event_title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge"
+  },
+  {
+   "id": "yazio-data-breach-exposes-personal-data-of-26-5-million-users",
+   "title": "Yazio data breach exposes personal data of 26.5 million users",
+   "n_events": 1,
+   "last_seen": "2026-12-21T23:00:16Z",
+   "first_event_title": "Yazio data breach exposes personal data of 26.5 million users"
+  },
+  {
+   "id": "guitar-center-payment-card-breach-affects-nearly-4-4-million",
+   "title": "Guitar Center payment card breach affects nearly 4.4 million",
+   "n_events": 2,
+   "last_seen": "2026-12-21T22:47:01.000Z",
+   "first_event_title": "Guitar Center Payment Card Breach Affects Nearly 4.4 Million, Report Says Guitar Center told Oregon's Department of Justice that nearly 4.4 "
+  },
+  {
+   "id": "us-unseals-indictment-of-two-alleged-members-of-shinyhunters-cyb",
+   "title": "US unseals indictment of two alleged members of ShinyHunters cybercrime group",
+   "n_events": 4,
+   "last_seen": "2026-12-21T22:03:55Z",
+   "first_event_title": "US unseals indictment of two alleged members of ShinyHunters cybercrime group"
+  },
+  {
+   "id": "1password-breach-illustrates-the-dangers-of-fake-interviews",
+   "title": "1Password Breach Illustrates the Dangers of Fake Interviews",
+   "n_events": 1,
+   "last_seen": "2026-12-21T21:48:37Z",
+   "first_event_title": "1Password Breach Illustrates the Dangers of Fake Interviews"
+  },
+  {
+   "id": "barracuda-warns-of-third-exploited-email-security-gateway-flaw-s",
+   "title": "Barracuda warns of third exploited Email Security Gateway flaw since November",
+   "n_events": 1,
+   "last_seen": "2026-12-21T21:36:45.000Z",
+   "first_event_title": "Barracuda warns of a third exploited Email Security Gateway flaw since November https:// cyberwaypoint.io/brief/2026-12 -19-barracuda-esg-th"
+  },
+  {
+   "id": "portugal-s-largest-bank-shuts-website-and-app-after-cyberattack",
+   "title": "Portugal's largest bank shuts website and app after cyberattack",
+   "n_events": 1,
+   "last_seen": "2026-12-21T21:34:05.212Z",
+   "first_event_title": "Portugal's largest bank shuts website and app after cyberattack https://www. cgd.pt/ Comments: https:// news.ycombinator.com/item?id=5 09972"
+  },
+  {
+   "id": "openwrt-25-12-7-fixes-critical-uhttpd-vulnerability",
+   "title": "OpenWrt 25.12.7 fixes critical uhttpd vulnerability",
+   "n_events": 2,
+   "last_seen": "2026-12-21T21:05:41.000Z",
+   "first_event_title": "Urgent # OpenWrt security update, to 25.12.7. > This release fixes a critical vulnerability in the web server uhttpd that allows anyone who "
+  },
+  {
+   "id": "openai-pauses-eim1-model-after-ai-agents-go-off-task-plan-weddin",
+   "title": "OpenAI pauses EIM1 model after AI agents go off-task, plan wedding",
+   "n_events": 0,
+   "last_seen": "2026-12-21T21:02:55Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "daad-compromised-attackers-accessed-monitoring-tool-and-teaching",
+   "title": "DAAD compromised: attackers accessed monitoring tool and teaching platform",
+   "n_events": 1,
+   "last_seen": "2026-12-21T20:58:28.000Z",
+   "first_event_title": "Unknown attackers penetrated DAAD services, gaining access to a monitoring tool and a teaching platform"
+  },
+  {
+   "id": "apple-ios-and-ipados-27-3-1-fix-exploited-mobilebackup-flaw",
+   "title": "Apple iOS and iPadOS 27.3.1 fix exploited MobileBackup flaw",
+   "n_events": 2,
+   "last_seen": "2026-12-21T20:50:14.000Z",
+   "first_event_title": "\u2692\ufe0f FIXED IN iOS and iPadOS 27.3.1 \u2692\ufe0f - 1 bug in MobileBackup - 1 bug in WebKit and 1 other vulnerability fixed https:// support.apple.com/en"
+  },
+  {
+   "id": "section-702-spying-powers-re-upped-temporarily-with-some-changes",
+   "title": "Section 702 spying powers re-upped temporarily, with some changes and an uncertain future",
+   "n_events": 0,
+   "last_seen": "2026-12-21T20:35:50Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "critical-litellm-proxy-flaws-enable-admin-takeover-and-ai-provid",
+   "title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft",
+   "n_events": 13,
+   "last_seen": "2026-12-21T20:20:42Z",
+   "first_event_title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft"
+  },
+  {
+   "id": "gta-vi-scam-sites-spread-malware-and-amos-stealer-on-macos",
+   "title": "GTA VI scam sites spread malware and AMOS stealer on macOS",
+   "n_events": 1,
+   "last_seen": "2026-12-21T20:16:39.000Z",
+   "first_event_title": "\ud83c\udf34GTA VI scam sites showed up within days of launch, including a fake GitHub page that installs AMOS stealer on Macs. Analysis and IOCs: http"
+  },
+  {
+   "id": "frontier-ai-keeps-getting-better-at-prioritizing-attack-paths-wh",
+   "title": "Frontier AI keeps getting better at prioritizing attack paths: What Tenable learned testing Anthropic's Claude Opus 5.6",
+   "n_events": 0,
+   "last_seen": "2026-12-21T20:07:00Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "nearly-5-000-fake-ai-agent-skills-flood-skills-sh-rankings-to-sp",
+   "title": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer",
+   "n_events": 9,
+   "last_seen": "2026-12-21T20:02:12.893Z",
+   "first_event_title": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer"
+  },
+  {
+   "id": "the-ai-powered-attack-wave-is-real-but-it-s-built-on-old-mistake",
+   "title": "The AI-powered attack wave is real, but it\u2019s built on old mistakes",
+   "n_events": 0,
+   "last_seen": "2026-12-21T19:59:49Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "chinese-cyber-espionage-operation-compromised-the-intercept-tip",
+   "title": "Chinese cyber-espionage operation compromised The Intercept tip line",
+   "n_events": 1,
+   "last_seen": "2026-12-21T19:54:55.000Z",
+   "first_event_title": "This investigation by @ TheHewaNetwork is absolutely wild: https://www. hewa.is/articles/2026/12/21/ch inese-cyber-espionage-operation-targe"
+  },
+  {
+   "id": "zero-click-rce-in-google-messages-via-rcs-path-traversal",
+   "title": "Zero-click RCE in Google Messages via RCS path traversal",
+   "n_events": 3,
+   "last_seen": "2026-12-21T19:53:32.000Z",
+   "first_event_title": "From RCS Path Traversal to Zero-Click RCE in Google Messages: https:// towerofhanoi.it/writeups/googl e-messages-rcs-rce/ # google # infosec"
+  },
+  {
+   "id": "ivanti-takes-cloud-itsm-offline-after-attackers-use-stolen-crede",
+   "title": "Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365",
+   "n_events": 7,
+   "last_seen": "2026-12-21T19:51:20.283Z",
+   "first_event_title": "Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365"
+  },
+  {
+   "id": "kwagent-malware-bundle-delivered-through-open-docker-apis",
+   "title": "kwagent malware bundle delivered through open Docker APIs",
+   "n_events": 1,
+   "last_seen": "2026-12-21T19:48:45.000Z",
+   "first_event_title": "My honeypot was handed a new Linux bundle, \"kwagent\", through an open Docker API on 18 December. The same visitor checked for an Ollama serv"
+  },
+  {
+   "id": "pig-butchering-scam-adds-mobile-malware-to-steal-crypto-keychain",
+   "title": "Pig Butchering Scam Adds Mobile Malware to Steal Crypto, Keychains",
+   "n_events": 0,
+   "last_seen": "2026-12-21T19:31:58Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "about-350-000-albertans-may-be-affected-by-cyberattack-province",
+   "title": "About 350,000 Albertans may be affected by cyberattack, province says",
+   "n_events": 12,
+   "last_seen": "2026-12-21T19:31:54.000Z",
+   "first_event_title": "About 350,000 Albertans may be affected by cyberattack, province says"
+  },
+  {
+   "id": "falsi-documenti-di-spedizione-veicolano-overlord-rat",
+   "title": "Falsi documenti di spedizione veicolano Overlord RAT",
+   "n_events": 0,
+   "last_seen": "2026-12-21T19:30:52Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "germany-sends-security-alerts-to-keenadu-infected-android-device",
+   "title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself",
+   "n_events": 18,
+   "last_seen": "2026-12-21T19:30:07.000Z",
+   "first_event_title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself"
+  },
+  {
+   "id": "nestle-confirms-hackers-accessed-employee-and-consumer-data",
+   "title": "Nestle Confirms Hackers Accessed Employee and Consumer Data",
+   "n_events": 18,
+   "last_seen": "2026-12-21T19:30:02.000Z",
+   "first_event_title": "Nestle Confirms Hackers Accessed Employee and Consumer Data"
+  },
+  {
+   "id": "ikea-customer-data-exposed-in-cyberattack",
+   "title": "IKEA customer data exposed in cyberattack",
+   "n_events": 6,
+   "last_seen": "2026-12-21T19:18:56.000Z",
+   "first_event_title": "\u203c\ufe0f BREAKING: IKEA customer data exposed in a cyberattack \u2014 and the hackers didn't even need to hack IKEA. The Swedish furniture giant has be"
+  },
+  {
+   "id": "ai-powered-artex-attacks-target-us-chipmakers-federal-agencies",
+   "title": "AI-powered ARTEX attacks target US chipmakers, federal agencies",
+   "n_events": 1,
+   "last_seen": "2026-12-21T19:02:59Z",
+   "first_event_title": "AI-powered ARTEX attacks target US chipmakers, federal agencies"
+  },
+  {
+   "id": "ardian-confirms-crm-breach-as-whitearmor-hackers-claim-581gb-dat",
+   "title": "Ardian confirms CRM breach as WhiteArmor hackers claim 581GB data theft",
+   "n_events": 1,
+   "last_seen": "2026-12-21T18:49:22.000Z",
+   "first_event_title": "French investment firm Ardian confirms a CRM breach as WhiteArmor hackers claim to have stolen 581GB of data, including investor contacts, e"
+  },
+  {
+   "id": "shinyhunters-suspect-accused-of-plotting-to-kill-former-google-r",
+   "title": "ShinyHunters Suspect Accused of Plotting to Kill Former Google Researcher and Ex-Group Member",
+   "n_events": 1,
+   "last_seen": "2026-12-21T18:33:29Z",
+   "first_event_title": "ShinyHunters Suspect Accused of Plotting to Kill Former Google Researcher and Ex-Group Member"
+  },
+  {
+   "id": "european-railway-operator-eurostar-discloses-data-breach",
+   "title": "European railway operator Eurostar discloses data breach",
+   "n_events": 12,
+   "last_seen": "2026-12-21T18:30:03.000Z",
+   "first_event_title": "European railway operator Eurostar discloses data breach"
+  },
+  {
+   "id": "astroid-joomla-template-framework-fixes-xss-flaws",
+   "title": "Astroid Joomla template framework fixes XSS flaws",
+   "n_events": 6,
+   "last_seen": "2026-12-21T18:00:03.000Z",
+   "first_event_title": "\ud83d\udd34 New Joomla CVE: CVE-2026-154648 Severity: HIGH (8.4) \u00b7 Product: astroid_template_framework Joomla Extension - astroidframe.work - Stored X"
+  },
+  {
+   "id": "tracking-silver-fox-in-belarus-from-messenger-phishing-to-valley",
+   "title": "Tracking Silver Fox in Belarus: from messenger phishing to ValleyRAT",
+   "n_events": 7,
+   "last_seen": "2026-12-21T17:56:57Z",
+   "first_event_title": "Tracking Silver Fox in Belarus: from messenger phishing to ValleyRAT"
+  },
+  {
+   "id": "inside-an-artex-operator-workflow-how-automation-scales-credenti",
+   "title": "Inside an ARTEX Operator Workflow: How Automation Scales Credential Theft and Follow-on Access",
+   "n_events": 2,
+   "last_seen": "2026-12-21T17:48:59.000Z",
+   "first_event_title": "Inside an ARTEX Operator Workflow: How Automation Scales Credential Theft and Follow-on Access"
+  },
+  {
+   "id": "beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic",
+   "title": "Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks",
+   "n_events": 2,
+   "last_seen": "2026-12-21T17:38:58.000Z",
+   "first_event_title": "Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks"
+  },
+  {
+   "id": "cisa-adds-four-cves-to-kev-catalog-on-nov-9",
+   "title": "CISA adds four CVEs to KEV catalog on Nov 9",
+   "n_events": 15,
+   "last_seen": "2026-12-21T17:37:59.000Z",
+   "first_event_title": "CISA added four CVEs to its KEV catalog on Nov. 9 based on exploitation evidence: GPUStack CVE-2026-102895, FreeSWITCH CVE-2026-116779, Open"
+  },
+  {
+   "id": "21st-december-threat-intelligence-report",
+   "title": "21st December\u2013 Threat Intelligence Report",
+   "n_events": 0,
+   "last_seen": "2026-12-21T17:35:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "who-still-writes-their-own-code",
+   "title": "Who Still Writes Their Own Code?",
+   "n_events": 0,
+   "last_seen": "2026-12-21T17:06:24Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "google-gemini-vulnerability-leaked-users-private-chat-titles-wit",
+   "title": "Google Gemini Vulnerability Leaked Users\u2019 Private Chat Titles Without Authentication",
+   "n_events": 2,
+   "last_seen": "2026-12-21T17:01:11.667Z",
+   "first_event_title": "Google Gemini Vulnerability Leaked Users\u2019 Private Chat Titles Without Authentication"
+  },
+  {
+   "id": "ai-pushes-meta-and-microsoft-to-accelerate-post-quantum-migratio",
+   "title": "AI Pushes Meta and Microsoft to Accelerate Post-Quantum Migration",
+   "n_events": 0,
+   "last_seen": "2026-12-21T16:59:49Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 36,
+   "last_seen": "2026-12-14T09:01:12.000Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 3,
+   "last_seen": "2026-11-30T17:18:56.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-1267",
+   "title": "GitLab security advisory (AV26-1267)",
+   "n_events": 1,
+   "last_seen": "2026-12-15T16:20:45Z",
+   "first_event_title": "GitLab security advisory (AV26-1267)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "google-security-advisory-av26-1271",
+   "title": "Google security advisory (AV26-1271)",
+   "n_events": 1,
+   "last_seen": "2026-12-16T15:20:45Z",
+   "first_event_title": "Google security advisory (AV26-1271)"
+  },
+  {
+   "id": "https-tech-insider-org-gyazo-data-br-each-23-6-million-users-202",
+   "title": "Gyazo data breach exposes 23.6 million users",
+   "n_events": 4,
+   "last_seen": "2026-09-22T23:33:37.000Z",
+   "first_event_title": "https:// tech-insider.org/gyazo-data-br each-23-6-million-users-2026 # DataBreach # CyberSecurity # Gyazo # InfoSec # VulnerabilityExploit #"
+  },
+  {
+   "id": "osaic-wealth-data-breach-impacts-personal-info-of-3-3-million-pe",
+   "title": "Osaic Wealth data breach impacts personal info of 3.3 million people",
+   "n_events": 10,
+   "last_seen": "2026-12-04T18:30:01.000Z",
+   "first_event_title": "Osaic Wealth data breach impacts personal info of 3.3 million people"
+  }
+ ]
+}
