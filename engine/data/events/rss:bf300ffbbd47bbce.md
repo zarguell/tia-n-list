@@ -1,0 +1,1 @@
+Fuery’s numbered DGA domains follow a seven-suffix cycle. Four layers inside a .NET journal application, the native payload stores all 58 URLs in a fixed table. It tries them in order and keeps the first server that returns the expected reply. Article Link: The Domains of Fuery - Advent of DGAs - Day 23

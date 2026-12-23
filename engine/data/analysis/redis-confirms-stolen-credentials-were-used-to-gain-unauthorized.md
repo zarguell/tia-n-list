@@ -1,0 +1,3 @@
+Redis says credentials exposed in last week's breach of its development systems have been used to gain unauthorized access. The company says it has restricted the access it found, that it is still seeing attempts to use the exposed credentials, and that it has identified no additional affected customers.
+
+Which systems the credentials unlocked, when the access began and who is behind it remain unanswered. Until the scope is clear, treat credentials handled by Redis development systems as burned: rotate anything that touched them and re-check the project's statements for a change in the customer-impact assessment. Tampering with builds or published packages is the supply chain risk worth verifying independently, though nothing in the disclosure confirms it.
