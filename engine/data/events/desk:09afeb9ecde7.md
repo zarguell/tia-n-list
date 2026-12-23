@@ -1,0 +1,1 @@
+TheGamer covered the Vimm's Lair compromise as a sitewide hack in which malware replaced regular game ROMs, with fresh malicious links still appearing after attempts to fix it. It noted that moderators and players were urging users to stay away until the issue was resolved. The piece framed the incident against the wider takedown pressure that has already removed many ROM sites.
