@@ -1,0 +1,5 @@
+GBHackers reports a previously unreported adversary-in-the-middle phishing kit called Demon Cookies, used in a Microsoft 365 campaign disguised as an Adobe Sign request. The operator panel was labeled "DEMON v3.5.9 - Cookies Panel", and a design brief left in the code suggests AI-assisted development. The campaign began on December 11, 2026.
+
+The kit's name points at the mechanism: after proxying the victim's login, the operator reuses stolen session cookies to enter an account that has already passed authentication. That is why the post can claim MFA does not stop the hijack. MFA challenges the person logging in, but a stolen authenticated session is replayed after the challenge is done.
+
+The practical takeaway for Microsoft 365 administrators is that phishing-resistant authentication and token protection matter more than another MFA prompt, and that a suspected compromise calls for revoking sessions, not just resetting passwords. What to watch is whether Microsoft or the kit's targets publish indicators, whether the AI-assisted development claim is confirmed by the researchers, and whether the Adobe Sign lure spreads beyond this one campaign.

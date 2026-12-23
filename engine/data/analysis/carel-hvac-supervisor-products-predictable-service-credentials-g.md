@@ -1,0 +1,5 @@
+Italy's cybersecurity agency, ACN, has published an advisory on CAREL HVAC/R supervisor products: boss, boss one, boss micro and boss mini. The post describes a service account protected by predictable credentials that grants administrative access to the affected supervisors. The advisory carries CVE-2026-149358.
+
+These are supervisory controllers for heating, ventilation, air conditioning and refrigeration systems, so an admin-level account is a direct path to configuration and control settings rather than a peripheral service. The advisory text as captured stops at the first sentence, so it does not yet state the affected firmware versions, whether authentication is required beyond the service account, or what CAREL has released to fix it.
+
+What to watch is CAREL's own security bulletin for the fixed firmware and the full exposure conditions, and ACN's advisory for any exploitation reporting. Operators who run these supervisors should inventory them, change default or predictable service-account credentials now, and restrict management access to trusted networks while the vendor detail is pending.
