@@ -1,0 +1,1 @@
+VulnCheck published CVE-2026-158339 for a path traversal in the CfdpManager receive path, scoring 9.1 critical under CVSS 3.1 and 8.8 high under CVSS 4.0. The record lists 4.3.0 through 4.4.2 as affected, names Xanlar Agamalizade and M Starch as finders, and carries no fixed version or workaround; datePublic is 2026-08-04.
