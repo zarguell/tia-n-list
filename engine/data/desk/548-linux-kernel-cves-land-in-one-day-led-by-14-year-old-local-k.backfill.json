@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "title": "[PATCH net 0/2] tun, tap: fix use-after-free of the socket's file",
+      "published_at": "2026-11-28T17:48:42Z",
+      "url": "https://kernelthread.org/t/20261128174844.53113-1-juanagusnicco%40gmail.com",
+      "source_domain": "kernelthread.org",
+      "summary_md": "Juan Agustin Niccolini posted a two-patch series fixing a use-after-free of the socket's file in the TUN and TAP drivers. tun_chr_open() stores the opened file in the socket embedded in tun_file and nothing clears it on release, so a packet still queued after close() leaves sk->sk_socket->file pointing at freed memory; with TUN, an unprivileged user in a user and network namespace can turn that into an arbitrary kernel memory read through nfnetlink_queue's f_cred lookup. The cover letter says both bugs were found during an LLM-based code review and links reproducers at github.com/AgusNicco/tun-tap-uaf. The networking maintainers applied the series on 7 December."
+    },
+    {
+      "title": "CVE-2026-146388",
+      "published_at": "2026-12-22T13:45:54Z",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2026-146388",
+      "source_domain": "cve.org",
+      "summary_md": "The CVE Program record for CVE-2026-146388 was published by the Linux CNA on 22 December 2026, with the identifier reserved on 7 December. It carries the kernel.org description of the TUN socket file use-after-free and the arbitrary kernel memory read reachable through nfnetlink_queue. The record is the canonical machine-readable entry that NVD and downstream advisory databases ingest."
+    },
+    {
+      "title": "CVE-2026-146388: tun: clear the socket file pointer on release to fix a struct file UAF",
+      "published_at": "2026-12-22T13:47:51Z",
+      "url": "https://lists.openwall.net/linux-cve-announce/2026/12/22/142",
+      "source_domain": "lists.openwall.net",
+      "summary_md": "Greg Kroah-Hartman announced CVE-2026-146388 on the linux-cve-announce list for the TUN struct file use-after-free. The notice describes the trigger as queueing frames from a bridged tun device to nfnetlink_queue with NFQA_CFG_F_UID_GID, closing the fd, and requeueing with NF_REPEAT, after which nfnetlink_queue returns the 8 bytes found through the reused f_cred pointer. It attributes the regression to commit 66d1b9263a37, which removed the pointer clearing from __tun_detach()."
+    },
+    {
+      "title": "CVE-2026-146388 Detail",
+      "published_at": "2026-12-22T14:19:47Z",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146388",
+      "source_domain": "nvd.nist.gov",
+      "summary_md": "NVD published its record for CVE-2026-146388 on 22 December 2026 at 14:19 UTC, carrying the kernel.org description of the TUN use-after-free and the arbitrary kernel memory read. The entry was marked Received with no CVSS metrics attached, so it adds an authoritative identifier and description but no severity score."
+    }
+  ]
+}
