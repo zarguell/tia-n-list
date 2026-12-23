@@ -1408,6 +1408,11 @@ def event_owner(stories, eid, exclude=None):
 # carried a clean, specific title. Raw debris never renders as a story title
 # when a clean candidate exists.
 TITLE_URL_DEBRIS_RE = re.compile(r"https?://\s*\S*")        # URL / cut-off URL
+# 2026-11-26 audit Issue 2 / Rec 2 (owner decision c30c0d52ff28): a URL split
+# across Mastodon/X spans has `https:// ` followed by space-separated chunks;
+# TITLE_URL_DEBRIS_RE removes only the first chunk, so a later split URL could
+# still become a canonical story title. Treat the split shape as raw debris.
+SPLIT_URL_RE = re.compile(r"https?://\s", re.I)
 TITLE_HASHTAG_DEBRIS_RE = re.compile(r"(?<![A-Za-z0-9])#\s*(?=\w)")
 # clean_title's emoji strip can leave zero-width residue behind: the
 # FreeRDP toot's "\U0001F5A5\uFE0F" is a pictograph + U+FE0F and only the
@@ -1453,6 +1458,11 @@ def strip_title_debris(title):
     truncated `https:// fre` shape a cut-off toot leaves."""
     t = TITLE_URL_DEBRIS_RE.sub("", title or "")
     t = TITLE_HASHTAG_DEBRIS_RE.sub("", t)
+    # A second split URL in the same headline survives the single-URL strip:
+    # truncate from the first remaining `https?:// ` so no canonical title
+    # can ever render a space-split URL.
+    if SPLIT_URL_RE.search(t):
+        t = re.sub(r"https?://\s.*$", "", t, flags=re.I)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -1489,6 +1499,7 @@ def _raw_title(title):
     marker or a URL / truncated-URL fragment) — see strip_title_debris."""
     t = title or ""
     return bool(TITLE_URL_DEBRIS_RE.search(t)
+                or SPLIT_URL_RE.search(t)
                 or TITLE_HASHTAG_DEBRIS_RE.search(t))
 
 
@@ -1545,7 +1556,9 @@ def preferred_title(story, events_by_id=None):
              if r.get("event_id") in events_by_id
              and (events_by_id[r["event_id"]].get("title") or "").strip()]
     cands = [e for e in cands
-             if not _raw_title(e["title"]) and not _social_promo_title(e["title"])]
+             if not _raw_title(e["title"])
+             and not SPLIT_URL_RE.search(e["title"])
+             and not _social_promo_title(e["title"])]
     cands.sort(key=lambda e: e.get("published_at") or "", reverse=True)
     for e in cands:                       # newest non-social clean title
         if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES):
@@ -1553,6 +1566,8 @@ def preferred_title(story, events_by_id=None):
     for e in cands:                       # then any route's clean title
         return _display_title(e["title"])
     t = _display_title(_strip_social_promo_framing(cur) if social else cur)
+    if SPLIT_URL_RE.search(t or ""):
+        t = _display_title(re.sub(r"https?://\s.*$", "", t, flags=re.I))
     return t if t and t != cur else None
 
 
