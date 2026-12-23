@@ -1,0 +1,1 @@
+NVD published its entry at 18:19 UTC on 2026-12-22, about 29 minutes after the CNA record, with vulnStatus Awaiting Analysis. It reproduces the CNA description and the affected ranges 9.0.0 through 9.0.3 and 8.0.0 through 8.0.29, with defaultStatus unaffected. Tooling that keys on NVD had the identifier and the version ranges at publication, but not an NVD-enriched analysis.
