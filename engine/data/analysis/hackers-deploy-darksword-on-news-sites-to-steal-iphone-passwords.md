@@ -1,0 +1,5 @@
+A cluster of nine news sites in the U.A.E., Turkey, Argentina, Venezuela, Nigeria and Georgia has been observed serving the Coruna and DarkSword exploit chains to iPhone visitors, according to a new report. The list includes Khaleej Times, one of the Gulf's largest English-language news outlets, which is exactly the kind of high-traffic, trusted domain an exploit kit wants. The chains are built to steal iPhone passwords, messages and crypto wallet data.
+
+The item also ties the campaign to a wider media-sector problem: it references the ten media brands reached by November's Optimizely supply-chain attack. Whether these nine sites were compromised through a similar third-party or ad-path weakness is not stated, but the pattern of many outlets in many countries serving the same kit points to shared infrastructure rather than nine separate intrusions.
+
+For defenders, the practical advice is to treat news browsing on iOS as a risk surface until Apple patches the flaws the kit targets, and to watch for updated iOS advisories. Researchers should compare the Coruna and DarkSword payloads across the victim sites to see whether they share a loader or only a common kit.

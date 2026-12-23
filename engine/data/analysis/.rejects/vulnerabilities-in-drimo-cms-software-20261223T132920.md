@@ -1,0 +1,3 @@
+CERT Polska has received a report of three vulnerabilities in DRIMO CMS, identified as CVE-2026-123821 through CVE-2026-123823. The notice as carried gives no affected version range, no severity scores, no attack prerequisites and no exploitation status, so the only firm facts are the product and the three CVE identifiers.
+
+Treat every internet-facing DRIMO CMS installation as unpatched until the vendor publishes fixed versions. Watch the CERT Polska advisory and the DRIMO changelog for the version cut-off, for whether the flaws are reachable without authentication, and for any proof of concept, because the difference between a pre-auth bug and one that needs an editor account decides how urgent this becomes.
