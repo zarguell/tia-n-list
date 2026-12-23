@@ -1,0 +1,28 @@
+title: Nu HTML Checker RCE via Untrusted Schema or Preset URL (GHSA-h42g-x9f9-rgvr)
+id: 89c7691b-d806-46be-a5fa-8987e004e0e3
+status: experimental
+description: Detects requests to the Nu HTML Checker web service supplying arbitrary schema or preset URLs, including data - URLs or Schematron payloads invoking java.lang.Runtime.exec() or unparsed-text() via bundled Saxon 9.1. Exploited against W3C on 19 December 2026 for command execution and lateral movement; fixed in version 26.12.22.
+references:
+  - https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr
+  - https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/
+author: Tia N. List
+date: 2026/12/23
+tags:
+  - attack.t1190
+  - attack.initial-access
+logsource:
+  category: webserver
+detection:
+  selection_schema_url:
+    cs-uri-query|contains|all:
+      - 'schema='
+      - 'data:'
+  selection_schematron_exec:
+    cs-uri-query|contains:
+      - 'Schematron'
+      - 'unparsed-text'
+      - 'java.lang.Runtime'
+  condition: selection_schema_url or selection_schematron_exec
+falsepositives:
+  - Legitimate validator users fetching preloaded or approved schemas from trusted hosts
+level: high

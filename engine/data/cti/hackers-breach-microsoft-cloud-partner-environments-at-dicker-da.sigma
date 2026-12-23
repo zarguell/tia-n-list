@@ -1,0 +1,32 @@
+title: Dicker Data CSP Compromise - Suspicious Entra ID Sign-Ins
+id: e5baa650-a602-4045-bec8-3ae6ea758546
+status: experimental
+description: Detects Entra ID sign-in activity matching indicators published by Dicker Data after the 19-20 December 2026 Microsoft Cloud Solution Provider (CSP) tenancy intrusion - sign-ins from 38.179.74.0/24, 149.126.93.0/24 or 154.64.155.0/24, or python-requests/2.34.2 and curl/7.88.1 user agents. Attackers used stolen credentials and Temporary Access Passes to bypass MFA and create administrator accounts and app registrations in partner tenancies.
+references:
+  - https://www.dickerdata.com.au/blog/check-your-microsoft-tenancy
+  - https://www.bleepingcomputer.com/news/security/hackers-breach-microsoft-cloud-partner-environments-at-dicker-data/
+author: Tia N. List
+date: 2026/12/23
+tags:
+  - attack.t1078
+  - attack.t1098
+  - attack.t1136
+  - attack.t1199
+  - attack.stealth
+logsource:
+  category: authentication
+detection:
+  selection_source_cidr:
+    src_ip|cidr:
+      - '38.179.74.0/24'
+      - '149.126.93.0/24'
+      - '154.64.155.0/24'
+  selection_user_agent:
+    http_user_agent|contains:
+      - 'python-requests/2.34.2'
+      - 'curl/7.88.1'
+  condition: selection_source_cidr or selection_user_agent
+falsepositives:
+  - Authorized partner administration, monitoring or vulnerability scanning from the listed networks
+  - Legitimate automation pinned to the exact python-requests or curl versions
+level: high
