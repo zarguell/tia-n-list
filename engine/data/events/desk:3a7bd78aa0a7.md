@@ -1,0 +1,1 @@
+OffSec published a technical breakdown of CVE-2025-49113, rated CVSS 9.9, identifying 1.5.10 and 1.6.11 as the patched releases. It traces the flaw to the unvalidated `_from` parameter in program/actions/settings/upload.php and shows the Roundcube commit that added validation to reject disallowed characters.

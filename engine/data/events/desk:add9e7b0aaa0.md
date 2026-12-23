@@ -1,0 +1,1 @@
+CISA added two vulnerabilities to the Known Exploited Vulnerabilities catalog based on evidence of active exploitation, including CVE-2024-42009, a RoundCube Webmail cross-site scripting flaw. The alert sets a 2025-06-30 remediation due date for federal civilian agencies under BOD 22-01 and urges all organizations to prioritize the fix.
