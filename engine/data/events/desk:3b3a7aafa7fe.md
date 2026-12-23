@@ -1,0 +1,1 @@
+Sompo Japan's first notice says some servers of the i-entry survey system, which the insurer uses to aggregate questionnaires sent over the internet, were subject to unauthorized third-party access. i-entry is operated by the outsourced provider Scala Communications. The notice warned of a possible leak of customer information.
