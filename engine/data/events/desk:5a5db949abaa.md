@@ -1,0 +1,1 @@
+InvestmentNews reported on December 21, 2026 that financial advisors were the targets of the Voya breach, quoting the SEC filing's account of unauthorized access to two online portals identified on October 29. The article carries a 18:21 UTC timestamp, roughly ten hours after the 8-K was accepted by the SEC.
