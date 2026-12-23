@@ -1,0 +1,1 @@
+VulnCheck published its own advisory on 21 December 2026, the same day as the CVE record, for the miniserv PAM conversation field injection affecting Webmin through 2.680. It gives CVSS v4.0 9.3 and CWE-287, credits Prismiq Security, Ilia Ross and Jamie Cameron, and links the patch commits plus the vulnerable `miniserv-lib.pl` and `miniserv.pl` lines.
