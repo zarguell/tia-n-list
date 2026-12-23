@@ -1,0 +1,1 @@
+Today we will analyze a phishing email disguised as an official tax compliance notice. The phishing email contains malware, and running the file that carries it infects the Windows system.. Article Link: Analysis of ValleyRAT malware distribution phishing email disguised as an official tax compliance notice impersonating the National Tax Service (2026.12.10)
