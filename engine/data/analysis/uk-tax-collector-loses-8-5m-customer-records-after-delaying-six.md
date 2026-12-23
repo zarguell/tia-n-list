@@ -1,0 +1,5 @@
+The UK tax collector lost 8.5 million customer records after delaying a patch that had been available for six years, The Register reported on 22 December 2026. The record count is the visible damage; the patch age is what makes it an avoidable one. A fix that old was not a zero-day race, it was a maintenance decision left in place long enough to be overtaken.
+
+For a tax authority the lost records are not anonymous. They belong to people who file, pay and correspond with the agency, and the value of the loss depends on whether the dataset carried identifiers, financial details or correspondence. A six-year delay also means the vulnerable component survived several maintenance cycles, so the incident raises questions about asset inventory, patch ownership and whether the risk was accepted, ignored or simply never assigned.
+
+What to watch: confirmation of the 8.5 million figure and the record types involved, the system that held them, and whether the delay was a documented risk acceptance. The public-sector response matters too, because the cost of patching is small compared with the cost of losing records at this scale.
