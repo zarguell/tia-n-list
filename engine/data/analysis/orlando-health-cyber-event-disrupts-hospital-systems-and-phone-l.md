@@ -1,0 +1,3 @@
+Orlando Health in Florida reported on 21 December that a cyber event had disrupted several electronic systems and phone lines, with restoration work underway. A 23 December update repeats that a security incident disrupted hospital systems and phone lines. That is the extent of what the available reporting confirms.
+
+No event in this story confirms ransomware, data theft, or patient-safety impact, and speculation to that effect should not be treated as attribution. What to watch is whether Orlando Health names the type of incident, says whether clinical systems or records were affected, and gives a restoration timeline for the disrupted systems and phone lines.
