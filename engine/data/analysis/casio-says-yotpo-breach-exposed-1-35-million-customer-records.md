@@ -1,0 +1,3 @@
+Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers. The report puts the figure at 1.35 million customer records. No root cause, attack window, attacker or affected data types are given in the available text.
+
+This is a third-party risk story rather than a Casio perimeter failure: the exposure originated at a service provider that Casio customer data passed through. What to watch is whether Casio and Yotpo publish notification details, which fields were exposed, and whether other Yotpo customers are affected. Whether the stolen records include credentials or payment data decides the practical follow-up for the 1.35 million people.
