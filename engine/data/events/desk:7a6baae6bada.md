@@ -1,0 +1,1 @@
+Report URI uncovered 11 malicious JavaScript loaders across 9 GitHub accounts served via jsDelivr, collectively requested more than 1.06 million times in 30 days, and linked them to PaperCut and other recent skimming incidents. The investigation began December 15, 2026 and was published December 18. It provided the first aggregate request-count telemetry for the loader family.
