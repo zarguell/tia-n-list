@@ -20,7 +20,7 @@ data on every push, and GitHub Pages serves it.
 | `/kev/candidates/` | Exploited CVEs CISA has not listed yet |
 | `/cti/` | ATT&CK coverage matrix, per-case detections (Sigma/SPL/KQL/YARA), IOC sets and immutable daily STIX snapshots |
 | `/megapatch/` | Vendor patch trackers (Microsoft, Adobe, Oracle, Cisco, Red Hat, SUSE, Siemens): per-release CVE tables with filtering, vendor-advisory links and an all-fields CSV export |
-| `/feeds/sources/` | Every publication feed we poll, with 30-day activity — and the list itself as a downloadable OPML |
+| `/feeds/sources/` | Every publication and official CERT feed we poll, with 30-day activity — and the list itself as a downloadable OPML |
 | `/methodology/` `/about/` | How the process works, and why it exists |
 
 ## Structure

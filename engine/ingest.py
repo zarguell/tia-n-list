@@ -342,7 +342,11 @@ def _parse_datetime(s):
     except (TypeError, ValueError):
         pass
     try:
-        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        # Date-only ISO strings (e.g. Swiss federal news: "2026-12-16") parse
+        # naive; normalize to UTC so the 48h window/sort never mixes naive and
+        # aware datetimes.
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except ValueError:
         return None
 

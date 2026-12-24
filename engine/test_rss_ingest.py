@@ -264,6 +264,43 @@ def test_malformed_date_does_not_crash():
     assert ingest.norm_dt("2026-10-01T12:00:00Z").endswith("Z")
 
 
+def test_date_only_iso_parses_as_utc():
+    # Swiss federal news feed (NCSC/BACS) emits date-only <pubDate>; a naive
+    # datetime here crashed the window sort with can't compare offset-naive
+    # and offset-aware datetimes.
+    dt = ingest._parse_datetime("2026-12-16")
+    assert dt is not None and dt.tzinfo == timezone.utc
+    assert dt.isoformat() == "2026-12-16T00:00:00+00:00"
+
+
+def test_opml_covers_major_cert_feeds():
+    # Curated coverage contract: the checked-in OPML must keep the national
+    # CERT/agency advisory feeds (CISA, Canada, Australia, Netherlands, EU,
+    # UK, Germany, France, Japan, Italy, Spain, Nordics, Hong Kong, Ireland,
+    # Switzerland and Belgium), not just vendor blogs.
+    import re
+    import xml.etree.ElementTree as ET
+    opml = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "feeds", "cyber.opml")
+    root = ET.parse(opml).getroot()
+    hosts = set()
+    for o in root.iter("outline"):
+        url = o.get("xmlUrl") or ""
+        m = re.match(r"https?://(?:www\.)?([^/:]+)", url)
+        if m:
+            hosts.add(m.group(1).lower())
+    expected = {
+        "cisa.gov", "cyber.gc.ca", "cyber.gov.au", "advisories.ncsc.nl",
+        "cert.europa.eu", "ncsc.gov.uk", "wid.cert-bund.de",
+        "cert.cyber.gouv.fr", "jpcert.or.jp", "acn.gov.it", "incibe.es",
+        "kyberturvallisuuskeskus.fi", "cert.pl", "cert.se", "nsm.no",
+        "govcert.gov.hk", "hkcert.org", "ncsc.gov.ie", "newsd.admin.ch",
+        "ccb.belgium.be", "kb.cert.org",
+    }
+    missing = expected - hosts
+    assert not missing, f"OPML is missing major CERT feeds: {sorted(missing)}"
+
+
 def test_gbhackers_canonical_gate():
     # 2026-10-17 owner decision e8c64d8b78e0: gbhackers refs rot (~36%
     # dead) on host variants and non-article paths — ingestion keeps only
