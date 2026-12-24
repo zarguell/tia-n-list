@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-kevrichment — CISA KEV + Vulnrichment enrichment pipeline.
+kevrichment — CISA KEV + ENISA EU KEV + Vulnrichment enrichment pipeline.
 
 Orchestrates ingest, agentic research, and output-schema publication.
 
@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ingest import (
+    fetch_euvd_detail,
+    fetch_euvd_kev,
     fetch_kev,
     fetch_nvd,
     fetch_vulnrichment,
@@ -29,10 +31,14 @@ from ingest import (
     get_latest_kev_entries,
     scan_vulnrichment_high_priority,
 )
+from membership import build_union_entries, sync_membership
 from research import ResearchEngine
 from schema import (
+    LIST_CISA,
+    LIST_EU,
     build_cve_record,
     build_index_entry,
+    kev_lists_of,
     sort_index_entries,
     validate_cve_record,
 )
@@ -114,6 +120,29 @@ def _save_run_log(run_log):
     print("  ✓ latest.json updated")
 
 
+def _euvd_vendor(detail):
+    names = []
+    for item in detail.get("enisaIdVendor") or []:
+        n = ((item or {}).get("vendor") or {}).get("name") or ""
+        if n and n not in names:
+            names.append(n)
+    if not names:
+        for item in detail.get("enisaIdProduct") or []:
+            n = (((item or {}).get("product") or {}).get("vendor") or {}).get("name") or ""
+            if n and n not in names:
+                names.append(n)
+    return ", ".join(names[:3])
+
+
+def _euvd_product(detail):
+    names = []
+    for item in detail.get("enisaIdProduct") or []:
+        n = ((item or {}).get("product") or {}).get("name") or ""
+        if n and n not in names:
+            names.append(n)
+    return ", ".join(names[:3])
+
+
 # ---------------------------------------------------------------------------
 # Pipeline
 # ---------------------------------------------------------------------------
@@ -150,18 +179,56 @@ def run_pipeline(research_engine=None, nvd_api_key=None,
         _save_run_log(run_log)
         raise KevrichmentError(f"KEV fetch failed: {e}") from e
 
+    # ENISA EU KEV (EUVD consolidated dump). A failure here must not block
+    # CISA processing: fall back to CISA-only and preserve existing EU
+    # membership metadata until the next successful fetch.
+    print("[1/4] Fetching ENISA EU KEV …")
+    eu_ok = True
+    try:
+        euvd_data = fetch_euvd_kev()
+    except Exception as e:
+        eu_ok = False
+        euvd_data = []
+        print(f"  [WARN] EUVD KEV fetch failed — processing CISA KEV only, "
+              f"existing EU membership preserved: {e}")
+
     kev_source_date = get_kev_source_date(kev_data)
     # Ingest-time catalog fingerprint (see schema.sort_index_entries): the
     # raw JSON is newest-first, so each entry's position + the snapshot count
     # preserve WITHIN-DAY insertion order, which the date-only dateAdded loses.
     catalog_count = kev_data.get("count")
-    seq_by_cve = {e.get("cveID"): i
-                  for i, e in enumerate(kev_data.get("vulnerabilities", []))}
-    total_entries = len(kev_data.get("vulnerabilities", []))
-    print(f"  Source: {kev_source_date}  |  Total entries: {total_entries}")
+    cisa_entries = [e for e in kev_data.get("vulnerabilities", [])
+                    if isinstance(e, dict)]
+    seq_by_cve = {e.get("cveID"): i for i, e in enumerate(cisa_entries)}
+    union_entries = build_union_entries(kev_data, euvd_data if eu_ok else None)
+    total_entries = len(union_entries)
+    eu_only_n = sum(1 for e in union_entries
+                    if kev_lists_of(e) == [LIST_EU])
+    print(f"  Source: {kev_source_date}  |  Total entries: {total_entries} "
+          f"(CISA {len(cisa_entries)}, EU-only {eu_only_n})")
+
+    # ---- 1b. Sync list membership onto existing records --------------------
+    # Existing CISA records gain EU KEV membership (and per-list fields) without
+    # re-research; EU-only records added by prior runs are kept current too.
+    entries_by_id = {e["cveID"]: e for e in union_entries if e.get("cveID")}
+    synced = sync_membership(str(CVES_DIR), entries_by_id, eu_ok=eu_ok)
+    if synced:
+        print(f"  KEV lists sync: {len(synced)} updated")
+        # Keep existing_index entries in step so skipped records do not append
+        # stale pre-sync metadata later in the merge.
+        synced_entries = {cve: build_index_entry(rec)
+                          for cve, rec in synced.items()}
+        existing_cves = existing_index.setdefault("cves", [])
+        for i, ix in enumerate(existing_cves):
+            new_ix = synced_entries.pop(ix.get("cve_id"), None)
+            if new_ix is not None:
+                existing_cves[i] = new_ix
+        for new_ix in synced_entries.values():
+            existing_cves.append(new_ix)
 
     # ---- 2.  Select KEV entries ---------------------------------------------
-    latest = get_latest_kev_entries(kev_data, count=cve_count)
+    latest = get_latest_kev_entries({"vulnerabilities": union_entries},
+                                    count=cve_count)
     print(f"[2/4] Fetched {len(latest)} most recent KEV entries "
           f"(catalog total {total_entries}, window {cve_count})")
 
@@ -175,6 +242,11 @@ def run_pipeline(research_engine=None, nvd_api_key=None,
     if research_engine is None:
         research_engine = ResearchEngine()  # standalone mode
 
+    try:
+        max_new = int(os.environ.get("KEV_MAX_NEW_PER_RUN", "0") or 0)
+    except ValueError:
+        max_new = 0
+
     for i, entry in enumerate(latest, 1):
         cve_id = entry["cveID"]
         kev_date = entry.get("dateAdded", "")
@@ -183,7 +255,9 @@ def run_pipeline(research_engine=None, nvd_api_key=None,
         print(f"  {entry.get('vulnerabilityName','')}")
 
         # Incremental check
-        if not no_incremental and not _cve_needs_research(cve_id, kev_date, existing_index):
+        needs_research = (no_incremental or
+                          _cve_needs_research(cve_id, kev_date, existing_index))
+        if not needs_research:
             print("  → SKIP (no KEV update since last research)")
             for idx_entry in existing_index.get("cves", []):
                 if idx_entry["cve_id"] == cve_id:
@@ -191,6 +265,22 @@ def run_pipeline(research_engine=None, nvd_api_key=None,
                     break
             cves_skipped += 1
             continue
+        if max_new and cves_processed >= max_new:
+            print(f"  … new-CVE cap reached ({max_new}/run); remaining entries "
+                  f"wait for the next run")
+            break
+
+        # EU-only entries get their EUVD detail (description/product/vendor)
+        # best-effort; NVD + agent research remain authoritative/fallback.
+        if LIST_EU in kev_lists_of(entry) and LIST_CISA not in kev_lists_of(entry):
+            detail = fetch_euvd_detail(cve_id, entry.get("eu_kev_id"))
+            if detail:
+                if not entry.get("vendorProject"):
+                    entry["vendorProject"] = _euvd_vendor(detail)
+                if not entry.get("product"):
+                    entry["product"] = _euvd_product(detail)
+                if not entry.get("shortDescription"):
+                    entry["shortDescription"] = detail.get("description", "") or ""
 
         t0 = time.time()
 
@@ -208,13 +298,16 @@ def run_pipeline(research_engine=None, nvd_api_key=None,
         nvd = fetch_nvd(cve_id, api_key=nvd_api_key)
         print("ok" if nvd else "failed")
 
-        # Extract description from NVD
+        # Extract description from NVD, falling back to the catalog/EUVD entry
+        # description (EU-only EU KEV entries may lack NVD data).
         desc = ""
         if nvd:
             for d in (nvd.get("vulnerabilities") or [{}])[0].get("cve", {}).get("descriptions", []):
                 if d.get("lang") == "en":
                     desc = d.get("value", "")
                     break
+        if not desc:
+            desc = entry.get("shortDescription", "") or ""
 
         # Research
         print("  • Research …")
@@ -240,10 +333,14 @@ def run_pipeline(research_engine=None, nvd_api_key=None,
             "sources_consulted": list(set(sources)),
         }
 
-        # Build record
-        record = build_cve_record(cve_id, entry, nvd, vuln, research_data, research_meta,
-                                  kev_seq=seq_by_cve.get(cve_id),
-                                  kev_catalog_count=catalog_count)
+        # Build record. The CISA insertion fingerprint only applies to CISA
+        # entries; EU-only entries carry None so they sort after fingerprinted
+        # same-day entries instead of inheriting a meaningless CISA count.
+        cve_seq = seq_by_cve.get(cve_id)
+        record = build_cve_record(
+            cve_id, entry, nvd, vuln, research_data, research_meta,
+            kev_seq=cve_seq,
+            kev_catalog_count=catalog_count if cve_seq is not None else None)
         try:
             validate_cve_record(record)
         except ValueError as e:
@@ -360,6 +457,8 @@ def run_pipeline(research_engine=None, nvd_api_key=None,
     # Merge new entries into the existing index (replace old entries for same CVE)
     existing_cves = existing_index.get("cves", [])
     existing_by_id = {e["cve_id"]: e for e in existing_cves}
+    for cve, rec in synced.items():
+        existing_by_id[cve] = build_index_entry(rec)
     for entry in updated_entries:
         existing_by_id[entry["cve_id"]] = entry
     merged_cves = sort_index_entries(list(existing_by_id.values()))
@@ -404,7 +503,7 @@ def cli_main():
 
     parser = argparse.ArgumentParser(
         prog="kevrichment",
-        description="CISA KEV + Vulnrichment enrichment — agentic research pipeline",
+        description="CISA KEV + ENISA EU KEV + Vulnrichment enrichment — agentic research pipeline",
     )
     parser.add_argument(
         "--agent", action="store_true",

@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block title %}KEV candidates — Tia N. List{% endblock %}
 {% block content %}
-<p class="eyebrow">KEV tracking · exploitation reports in Tia's coverage, against the CISA KEV catalog</p>
+<p class="eyebrow">KEV tracking · exploitation reports in Tia's coverage, against CISA KEV and ENISA EU KEV</p>
 <h1 class="page-title">KEV tracking</h1>
-<p class="lead">Every CVE that Tia's reporting has claimed is being exploited — when we first reported it, when the exploitation report landed, and when CISA added it to the KEV (if it has). CVEs merely mentioned in patch records are excluded. Deterministic: a join of the story store, the exploitation flags, the NVD publish dates, and the kevrichment KEV index.</p>
+<p class="lead">Every CVE that Tia's reporting has claimed is being exploited — when we first reported it, when the exploitation report landed, and when CISA KEV or ENISA EU KEV listed it (if either has). CVEs merely mentioned in patch records are excluded. Deterministic: a join of the story store, the exploitation flags, the NVD publish dates, and the kevrichment KEV index.</p>
 {% include "_kev_nav.html" %}
 
 <div class="kev-stats">
   <div class="kev-stat"><span class="kev-stat-value">{{ total_n }}</span><span class="kev-stat-label">Exploitation reports</span></div>
   <div class="kev-stat"><span class="kev-stat-value sev-crit">{{ exploited_n }}</span><span class="kev-stat-label">Exploited candidates</span></div>
-  <div class="kev-stat"><span class="kev-stat-value sev-high">{{ on_kev_n }}</span><span class="kev-stat-label">On KEV now</span></div>
+  <div class="kev-stat"><span class="kev-stat-value sev-high">{{ on_kev_n }}</span><span class="kev-stat-label">On CISA/EU KEV now</span></div>
   <div class="kev-stat"><span class="kev-stat-value">{{ crossings_n }}</span><span class="kev-stat-label">Crossed to KEV (30d)</span></div>
 </div>
 <p class="kev-feed-link"><a href="feeds/feed-kev-candidates.xml">Subscribe to this list via RSS</a></p>
@@ -49,7 +49,7 @@
 <p class="no-results" id="no-results" hidden>No CVEs match.</p>
 <nav class="pager" id="pager" aria-label="Pagination"></nav>
 
-<p class="kev-footnote">"All" shows every CVE with an observed-exploitation report from Tia's coverage, on the KEV or not. "Pure candidates" = not on the KEV catalog yet. CVEs with only a "suspected" flag (public PoC / exploit code, no observed exploitation) are excluded, as are patch-record mentions. "First exploit report" = the earliest event claiming observed exploitation; it is a reporting date, not the true first exploitation. "Exploit → KEV" and the crossings stat are measured from CISA's catalog date (dateAdded); negative = CISA listed it before our exploitation reporting. Disclosed = NVD published date. Exploitation flags come from the deterministic backfill (source "backfill") or the hourly triage gate (source "triage").</p>
+<p class="kev-footnote">"All" shows every CVE with an observed-exploitation report from Tia's coverage, on CISA KEV, EU KEV, both, or neither. "Pure candidates" = not on either KEV list yet. CVEs with only a "suspected" flag (public PoC / exploit code, no observed exploitation) are excluded, as are patch-record mentions. "First exploit report" = the earliest event claiming observed exploitation; it is a reporting date, not the true first exploitation. "Exploit → KEV" and the crossings stat use the first KEV listing date (CISA dateAdded when on CISA, EUVD date for EU-only entries); negative = listed before our exploitation reporting. Disclosed = NVD published date. Exploitation flags come from the deterministic backfill (source "backfill") or the hourly triage gate (source "triage").</p>
 <script>
 (function () {
   var ROWS = [];
@@ -130,9 +130,18 @@
       tr.appendChild(el('td', r.exploitToKev == null ? '—' : r.exploitToKev + 'd'));
       var st = el('td');
       if (r.onKev) {
-        var k = el('span', 'On KEV');
-        k.className = 'chip kev-status kev';
-        st.appendChild(k);
+        var lists = r.lists || [];
+        if (!lists.length) {
+          var k0 = el('span', 'On KEV');
+          k0.className = 'chip kev-status kev';
+          st.appendChild(k0);
+        } else {
+          lists.forEach(function (l) {
+            var k = el('span', l === 'cisa' ? 'CISA KEV' : (l === 'eu' ? 'EU KEV' : String(l).toUpperCase()));
+            k.className = 'chip kev-status kev';
+            st.appendChild(k);
+          });
+        }
       }
       if (r.status) {
         var s = el('span', r.status === 'exploited' ? 'Exploited' : 'Suspected');

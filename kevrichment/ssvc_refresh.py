@@ -24,7 +24,8 @@ Rules:
   would have written it (KEV membership is NOT pinned to "active" — the
   corpus already publishes upstream none/poc values for KEV records).
 - bod_26_04 is recomputed from the final SSVC values via
-  schema.compute_bod_timeline (in_kev = the record's own kev_date_added).
+  schema.compute_bod_timeline (in_kev = CISA KEV membership; EU KEV does
+  not itself trigger BOD 26-04 timelines).
 - Stale embedded qc_notes ("SSVC 'X' is unknown — no Vulnrichment data")
   are pruned once the field holds a real value — the site renders those
   notes verbatim next to the refreshed chips.
@@ -56,7 +57,8 @@ if KEV not in sys.path:
     sys.path.insert(0, KEV)
 
 import ingest  # noqa: E402 — seam reuse: _vulnrichment_path, _extract_ssvc_from_dict
-from schema import build_index_entry, compute_bod_timeline, index_content_equal, sort_index_entries  # noqa: E402
+from schema import (build_index_entry, compute_bod_timeline, index_content_equal,
+                    is_on_cisa_kev, sort_index_entries)  # noqa: E402
 
 DEFAULT_REPO = os.path.dirname(KEV)          # tia-n-list repo root
 DEFAULT_DELAY = 0.25                          # seconds between raw fetches
@@ -196,7 +198,7 @@ def plan_refresh(repo=None, records_dir=None, fetch=None, now=None,
                 new_triple[RECORD_KEYS.index(rec_key)] = val
         new_triple = tuple(new_triple)
 
-        in_kev = bool(rec.get("kev_date_added"))
+        in_kev = is_on_cisa_kev(rec)
         new_bod = compute_bod_timeline(new_triple[0], new_triple[1], in_kev)
         old_bod = rec.get("bod_26_04") or {}
         bod_same = all(old_bod.get(k) == v for k, v in new_bod.items())

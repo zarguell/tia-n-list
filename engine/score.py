@@ -109,12 +109,14 @@ IN_WILD_RE = re.compile(
     r"\b(?:in-the-wild|in the wild|actively exploited|being exploited|"
     r"exploited in the wild|exploitation (?:has been|is being|was) "
     r"(?:observed|confirmed|detected))\b", re.I)
-# CISA KEV-addition vocabulary (2026-10-23 audit Rec 3, owner decision
-# 2e4fa50d91a0): the KEV catalog add date is the development, so an event whose
-# text announces one — and no prior event did — is never classified as an echo.
+# KEV-addition vocabulary (2026-10-23 audit Rec 3, owner decision
+# 2e4fa50d91a0; EU KEV added with the two-catalogue monitor): the KEV list add
+# date is the development, so an event whose text announces a CISA or EU KEV
+# addition — and no prior event did — is never classified as an echo.
 KEV_ADD_RE = re.compile(
     r"\b(?:known exploited vulnerabilit(?:y|ies)(?: catalog)?"
-    r"|kev (?:catalog|addition|add)|added to (?:the )?kev)\b", re.I)
+    r"|(?:cisa |eu |enisa )?kev (?:catalog|addition|add)"
+    r"|added to (?:the )?(?:cisa |eu |enisa )?kev)\b", re.I)
 
 # Post-hoc CISA KEV addition re-rank (2026-12-19 audit Recommendation 2,
 # owner decision 2d0d114eb82f). KEV_ADD_RE only gates the rereport /
@@ -131,7 +133,7 @@ POST_HOC_KEV_WINDOW_DAYS = 7
 
 
 def _kev_added(title, body=None):
-    """True when the event text announces a CISA KEV catalog addition."""
+    """True when the event text announces a CISA or EU KEV addition."""
     return bool(KEV_ADD_RE.search((title or "") + " "
                                   + (body or "")[:CVE_BODY_CHARS]))
 

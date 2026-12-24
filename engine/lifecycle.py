@@ -188,7 +188,7 @@ def _save_frozen(ids):
 
 
 def _kev_cves():
-    """CVE ids in the CISA KEV catalog (kevrichment index, same source the
+    """CVE ids in the KEV index (CISA KEV or ENISA EU KEV; same source the
     /kev/ pages render). A story touching one is remediation-relevant by
     definition — it anchors hunting and BOD 26-04 timelines — so it never
     enters the cold tier, however quiet its coverage. Missing/corrupt

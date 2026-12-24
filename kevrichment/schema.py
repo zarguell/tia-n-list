@@ -14,6 +14,40 @@ REQUIRED_CVE_FIELDS = [
     "kev_product",
 ]
 
+# KEV list keys. Canonical order is CISA then EU. Raw EUVD source names
+# (cisa_kev / eukev_kev) are accepted as aliases so ingestion can pass either.
+LIST_CISA = "cisa"
+LIST_EU = "eu"
+KEV_LIST_ORDER = (LIST_CISA, LIST_EU)
+_LIST_ALIASES = {
+    "cisa": LIST_CISA, "cisa_kev": LIST_CISA,
+    "eu": LIST_EU, "eu_kev": LIST_EU, "eukev_kev": LIST_EU,
+}
+
+
+def kev_lists_of(obj):
+    """Canonical KEV list keys for a record, index entry or catalog entry.
+
+    Legacy records (and synthetic test entries) predate ``kev_lists``: a
+    truthy ``kev_date_added`` / ``dateAdded`` means CISA KEV. New records
+    always carry an explicit list (possibly empty for non-KEV scan records).
+    """
+    if not isinstance(obj, dict):
+        return []
+    raw = obj.get("kev_lists")
+    if isinstance(raw, (list, tuple)):
+        keys = {_LIST_ALIASES.get(str(x).strip().lower())
+                for x in raw if isinstance(x, str)}
+        return [x for x in KEV_LIST_ORDER if x in keys]
+    if obj.get("kev_date_added") or obj.get("dateAdded"):
+        return [LIST_CISA]
+    return []
+
+
+def is_on_cisa_kev(obj):
+    """True only for CISA KEV membership (the BOD 26-04 trigger)."""
+    return LIST_CISA in kev_lists_of(obj)
+
 
 def build_cve_record(cve_id, kev_entry, nvd_data, vulnrichment_data, research_data, research_meta,
                      in_kev=True, kev_seq=None, kev_catalog_count=None):
@@ -68,12 +102,28 @@ def build_cve_record(cve_id, kev_entry, nvd_data, vulnrichment_data, research_da
                         if cpe.get("vulnerable", False):
                             cpe_affected.append(cpe.get("criteria", ""))
 
+    kev_lists = kev_lists_of(kev_entry)
+    cisa_date = kev_entry.get("cisa_kev_date_added")
+    if cisa_date is None:
+        cisa_date = kev_entry.get("dateAdded", "") if LIST_CISA in kev_lists else ""
+    eu_date = kev_entry.get("eu_kev_date_added", "") or ""
+    eu_id = kev_entry.get("eu_kev_id", "") or ""
+    # BOD 26-04 is CISA's directive: only CISA KEV membership puts a CVE on
+    # its remediation clocks. EU KEV membership is annotated but does not
+    # convert the timeline into the KEV rows; fall back to the caller's
+    # `in_kev` for legacy/non-KEV callers without a kev_lists field.
+    bod_in_kev = (LIST_CISA in kev_lists) if kev_lists else in_kev
+
     record = {
         "schema_version": SCHEMA_VERSION,
         "cve_id": cve_id,
         "last_researched": research_meta.get("timestamp", ""),
         "cve_published": nvd_published,
         "kev_date_added": kev_entry.get("dateAdded", ""),
+        "kev_lists": kev_lists,
+        "cisa_kev_date_added": cisa_date,
+        "eu_kev_date_added": eu_date,
+        "eu_kev_id": eu_id,
         "kev_seq": kev_seq,
         "kev_catalog_count": kev_catalog_count,
         "kev_vendor_project": kev_entry.get("vendorProject", ""),
@@ -95,7 +145,7 @@ def build_cve_record(cve_id, kev_entry, nvd_data, vulnrichment_data, research_da
         "bod_26_04": compute_bod_timeline(
             automatable=vulnrichment_data.get("automatable", "unknown"),
             technical_impact=vulnrichment_data.get("technical_impact", "unknown"),
-            in_kev=in_kev,
+            in_kev=bod_in_kev,
         ),
         "kevrichment_research": research_data,
         "research_meta": research_meta,
@@ -107,9 +157,17 @@ def build_index_entry(cve_record):
     """Build a lightweight index entry from a full CVE record."""
     research = cve_record.get("kevrichment_research", {})
     bod = cve_record.get("bod_26_04", {})
+    lists = kev_lists_of(cve_record)
+    cisa_date = cve_record.get("cisa_kev_date_added")
+    if cisa_date is None:
+        cisa_date = cve_record["kev_date_added"] if LIST_CISA in lists else ""
     return {
         "cve_id": cve_record["cve_id"],
         "kev_date_added": cve_record["kev_date_added"],
+        "kev_lists": lists,
+        "cisa_kev_date_added": cisa_date,
+        "eu_kev_date_added": cve_record.get("eu_kev_date_added", "") or "",
+        "eu_kev_id": cve_record.get("eu_kev_id", "") or "",
         "kev_seq": cve_record.get("kev_seq"),
         "kev_catalog_count": cve_record.get("kev_catalog_count"),
         "cve_published": cve_record.get("cve_published", ""),

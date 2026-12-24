@@ -23,7 +23,7 @@ Decision format (data/triage/decisions-<date>.json):
 
   ``exploitation`` is OPTIONAL, only for events that name CVEs. Statuses:
   exploited — the event reports OBSERVED in-the-wild exploitation (implants,
-  victim counts, campaigns, CISA KEV confirmation); suspected — public exploit
+  victim counts, campaigns, CISA/EU KEV confirmation); suspected — public exploit
   code/PoC or likely-but-unconfirmed exploitation. Attribute only the CVEs you
   can actually tie to the claim (a bulletin's blanket "actively exploited"
   does NOT flag all 200 CVEs). Omit the field entirely when the event makes no
@@ -236,7 +236,7 @@ def collect():
             "the same story (from = fragment, into = the most complete one). "
             "(4) For every kept event that names CVEs, optionally assess exploitation: "
             "exploited = the event reports OBSERVED in-the-wild exploitation (implants, "
-            "victim counts, campaigns, CISA KEV confirmation); suspected = public exploit "
+            "victim counts, campaigns, CISA/EU KEV confirmation); suspected = public exploit "
             "code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to "
             "the claim — a bulletin's blanket 'actively exploited' does NOT flag all its "
             "CVEs. Omit the exploitation field when the event makes no claim.\n"

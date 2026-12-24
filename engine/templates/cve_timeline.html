@@ -23,7 +23,7 @@
     {% if rec.exploit_status == 'exploited' %}<span class="chip kev-status poc">Exploitation reported</span>{% endif %}
     {% if rec.exploit_status == 'suspected' %}<span class="chip kev-status">Exploitation suspected</span>{% endif %}
     {% if rec.nvd_ssvc.get('automatable') == 'yes' %}<span class="chip kev-status">Automatable</span>{% endif %}
-    <span class="chip kev-status kev">{{ 'On KEV' if rec.on_kev else 'KEV candidate' }}</span>
+    {% if rec.on_kev %}{% for l in rec.kev_lists %}<span class="chip kev-status kev">{{ 'CISA KEV' if l == 'cisa' else ('EU KEV' if l == 'eu' else l) }}</span>{% endfor %}{% else %}<span class="chip kev-status kev">KEV candidate</span>{% endif %}
   </div>
 </div>
 
@@ -69,7 +69,7 @@
       <p class="tl-kind">KEV added</p>
       <h3 class="tl-title">{{ rec.kev_date_added or 'not yet' }}</h3>
       <p class="tl-source">
-        {% if rec.on_kev %}CISA listed this CVE on the Known Exploited Vulnerabilities catalog.{% if rec.gap_exploit_kev is not none %} {% if rec.gap_exploit_kev >= 0 %}{{ pl(rec.gap_exploit_kev, 'day') }} after the first exploitation report{% else %}{{ pl(-rec.gap_exploit_kev, 'day') }} before the first exploitation report{% endif %}.{% endif %}{% else %}Not on the CISA KEV catalog yet — this is a live candidate.{% endif %}
+        {% if rec.on_kev %}Listed on {% if 'cisa' in rec.kev_lists %}CISA KEV{% endif %}{% if 'cisa' in rec.kev_lists and 'eu' in rec.kev_lists %} and {% endif %}{% if 'eu' in rec.kev_lists %}ENISA EU KEV{% endif %}.{% if rec.gap_exploit_kev is not none %} {% if rec.gap_exploit_kev >= 0 %}{{ pl(rec.gap_exploit_kev, 'day') }} after the first exploitation report{% else %}{{ pl(-rec.gap_exploit_kev, 'day') }} before the first exploitation report{% endif %}.{% endif %}{% else %}Not on CISA KEV or EU KEV yet — this is a live candidate.{% endif %}
       </p>
     </li>
   </ol>

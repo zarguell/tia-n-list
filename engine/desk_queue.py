@@ -98,7 +98,7 @@ def _save_queue(q, skip_if_unchanged=False):
 
 
 def _kev_dates():
-    """cve -> KEV dateAdded, from the kevrichment index (kev.py's source)."""
+    """cve -> primary KEV listing date, from the kevrichment index (CISA or EU KEV)."""
     out = {}
     idx = os.path.normpath(os.path.join(ENGINE, "..", "kevrichment",
                                         "data", "index.json"))
