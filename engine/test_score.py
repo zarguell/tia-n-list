@@ -585,6 +585,80 @@ def main():
                 score.is_rereport(generic_ev, [old_ev],
                                   subject_echo=False), False)
 
+    # ── single-source count-only breach notice (2026-11-28 audit Rec 2,
+    # decision 169cc755320c). A one-outlet notice whose whole reporting is a
+    # victim/impact count, with no CVE, IOC, ATT&CK id, KEV or CVSS, stays
+    # below the digest's 3.3 gate instead of spending an override slot.
+    def _count_ev(eid, hours_ago, text, host="securityweek.com"):
+        e = ev(eid, iso(hours_ago), text)
+        e["source"] = host
+        e["url"] = f"https://{host}/{eid}"
+        e["title"] = text[:80]
+        return e
+
+    count_title = "100,000 Potentially Impacted by Colorado Data Breach"
+    count_body = ("Colorado officials said approximately 100,000 individuals "
+                  "notified; 2.1 million users of the state app affected.")
+    co_ev = _count_ev("co1", 1, count_body)
+    co_story = story("co-count-only", ["securityweek.com"], [],
+                     count_title, [co_ev], iso(1))
+    co_events = {"co1": co_ev}
+
+    def _co_score(s, evs, factor):
+        saved = score.COUNT_ONLY_FACTOR
+        score.COUNT_ONLY_FACTOR = factor
+        try:
+            return score.hot_score(s, evs, [], now=base, demote_streaks={})
+        finally:
+            score.COUNT_ONLY_FACTOR = saved
+
+    co_baseline = _co_score(co_story, co_events, 1.0)
+    co_hit = _co_score(co_story, co_events, score.COUNT_ONLY_FACTOR)
+    ok &= check("count-only notice would otherwise cross the 3.3 gate",
+                co_baseline["score"] >= 3.3, True)
+    ok &= check("single-source count-only notice loses its override slot",
+                (co_hit["count_only"], co_hit["score"] < 3.3), (True, True))
+    ok &= check("...by a bounded 25% shown in the breakdown",
+                (co_hit["count_only_penalty"], co_hit["score"]),
+                (round(co_baseline["score"] * 0.25, 2),
+                 round(co_baseline["score"] * 0.75, 1)))
+
+    cve_ev = _count_ev("co-cve", 1, count_body)
+    cve_story = story("co-cve-grounded", ["securityweek.com"],
+                      ["CVE-2026-99999"], count_title, [cve_ev], iso(1))
+    cve_hit = _co_score(cve_story, {"co-cve": cve_ev},
+                        score.COUNT_ONLY_FACTOR)
+    ok &= check("single-source CVE-grounded story is unchanged",
+                (cve_hit["count_only"], cve_hit["count_only_penalty"],
+                 cve_hit["score"]),
+                (False, 0.0, cve_hit["score"]))
+    ok &= check("...and keeps its gate-clearing score",
+                cve_hit["score"] >= 3.3, True)
+
+    co_ev_a = _count_ev("co2a", 1, count_body, "securityweek.com")
+    co_ev_b = _count_ev("co2b", 1, count_body, "bleepingcomputer.com")
+    two_story = story("co-two-source", ["securityweek.com",
+                                        "bleepingcomputer.com"], [],
+                      count_title, [co_ev_a, co_ev_b], iso(1))
+    two_hit = _co_score(two_story, {"co2a": co_ev_a, "co2b": co_ev_b},
+                        score.COUNT_ONLY_FACTOR)
+    two_base = _co_score(two_story, {"co2a": co_ev_a, "co2b": co_ev_b}, 1.0)
+    ok &= check("two-source count-only story is unchanged",
+                (two_hit["count_only"], two_hit["score"]),
+                (False, two_base["score"]))
+
+    # No IOC / no ATT&CK id and no CVSS/KEV: any grounded signal disarms it.
+    for name, body in (
+            ("an IOC", count_body + " C2 at 8.8.8.8"),
+            ("an ATT&CK technique", count_body + " technique T1566"),
+            ("a stated CVSS", count_body + " CVSS 9.8")):
+        g_ev = _count_ev("co-g", 1, body)
+        g_story = story("co-grounded", ["securityweek.com"], [],
+                        count_title, [g_ev], iso(1))
+        ok &= check(f"{name} disarms the count-only penalty",
+                    _co_score(g_story, {"co-g": g_ev},
+                              score.COUNT_ONLY_FACTOR)["count_only"], False)
+
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1
 

@@ -348,6 +348,88 @@ def _is_leak_claim(story, authority):
     return bool(LEAK_VOCAB_RE.search(title) and CLAIM_VOCAB_RE.search(title))
 
 
+# ── single-source, count-only breach-notice penalty (2026-11-28 audit Rec 2,
+# decision 169cc755320c). Over the nine digests 2026-11-20..28, 262 items were
+# demoted by hand against 11 promotes; the largest residual cluster is a
+# first-day notice from ONE outlet host whose whole reporting is a victim /
+# impact count ('100,000 Potentially Impacted', '104,000 customers'), with no
+# scope, CVE, IOC or ATT&CK technique. The existing legs do not see it: the
+# leak-claim leg needs a claim marker in the headline, and the zero-delta /
+# repeat-demote legs need echoes or a digest streak.
+#
+# Bounded below the digest's 3.3 gate and conservative by construction:
+#   - exactly ONE distinct source host in the 48h window and no
+#     corroboration anywhere in the story;
+#   - no CVE id (story field OR named in coverage), no CVSS in prose,
+#     no KEV, no IOC (citation hosts stripped before prose_lint._has_ioc),
+#     no ATT&CK technique id, and severity below COUNT_ONLY_EXEMPT_SEV —
+#     so KEV- or CVSS-grounded stories never lose rank;
+#   - the event text is DOMINATED by a victim/impact count: the count phrase
+#     is in the title or appears >= COUNT_ONLY_MIN_PHRASES times;
+#   - at most a 25% cut (COUNT_ONLY_FACTOR), shown as count_only +
+#     count_only_penalty in the breakdown. Replaying the nine days of digest
+#     overrides fires on 4 demotes and ZERO promotes (5 demotes / 0 promotes
+#     with a single count phrase), so the term separates the class cleanly.
+COUNT_ONLY_FACTOR = 0.75
+COUNT_ONLY_MIN_PHRASES = 2
+COUNT_ONLY_EXEMPT_SEV = 4.5
+COUNT_ONLY_PHRASE_RE = re.compile(
+    r"\b\d[\d,.]*\+?\s*(?:million|billion|thousand)?[\s-]+"
+    r"(?:(?:potentially|possibly|approximately|about|over|nearly|up to|"
+    r"estimated)\s+)*"
+    r"(?:affected|impacted|notified|records?|individuals?|customers?|"
+    r"users?|people|victims?|accounts?|patients?|employees?|members?|"
+    r"clients?)\b", re.I)
+
+
+def _is_count_only_notice(story, events, refs, now, text, sev, kev):
+    """True for a single-host, count-dominated notice with no grounded signal.
+
+    Reuses _source_domains / _named_cves here and prose_lint's CVE_RE,
+    ATTACK_RE and _has_ioc — no second rule engine.
+    """
+    from prose_lint import ATTACK_RE, CVE_RE, _has_ioc
+    if kev or sev >= COUNT_ONLY_EXEMPT_SEV or CVSS_TEXT_RE.search(text):
+        return False
+    if story.get("cves") or CVE_RE.search(text):
+        return False
+    if (story.get("n_sources") or len(story.get("sources") or [])) > 1:
+        return False
+    inwin, hosts = [], set()
+    for ref in refs:
+        e = events.get(ref["event_id"])
+        if not e:
+            continue
+        dt = _parse_dt(e.get("published_at") or "")
+        try:
+            in_window = (dt is None
+                         or (now - dt).total_seconds() < VELOCITY_WINDOW_H * 3600)
+        except TypeError:  # naive event timestamp: stay conservative
+            in_window = True
+        if in_window:
+            inwin.append(e)
+            hosts |= _source_domains(e)
+    if not hosts:
+        hosts = {h for s in (story.get("sources") or [])
+                 for h in _source_domains({"source": s})}
+    if len(hosts) != 1:
+        return False
+    parts = [story.get("title") or ""]
+    for e in inwin:
+        parts.append(e.get("title") or "")
+        parts.append((e.get("content_md") or "")[:4000])
+    notice = " ".join(parts)
+    if ATTACK_RE.search(notice) or any(_named_cves(e) for e in inwin):
+        return False
+    clean = notice.lower()
+    for h in hosts:
+        clean = clean.replace(h, " ")
+    if _has_ioc(clean):
+        return False
+    return (bool(COUNT_ONLY_PHRASE_RE.search(story.get("title") or ""))
+            or len(COUNT_ONLY_PHRASE_RE.findall(notice)) >= COUNT_ONLY_MIN_PHRASES)
+
+
 # Keys the SSG "Why this score" template renders from a score breakdown.
 # A story missing any of these raises a jinja UndefinedError that aborts the
 # whole site build, so the store writers (merge / repair_dedupe / triage)
@@ -1236,6 +1318,16 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
     if leak_claim:
         leak_claim_penalty = round(score * (1.0 - LEAK_CLAIM_FACTOR), 2)
         score = round(score * LEAK_CLAIM_FACTOR, 1)
+    # Single-source count-only breach notice (2026-11-28 audit Rec 2, decision
+    # 169cc755320c): a bounded below-gate cut, after zero-delta/leak-claim so
+    # the displayed penalty is the real reduction. KEV/CVSS-grounded stories
+    # are exempt inside _is_count_only_notice.
+    count_only = _is_count_only_notice(
+        story, events, refs, now, text, sev, kev)
+    count_only_penalty = 0.0
+    if count_only:
+        count_only_penalty = round(score * (1.0 - COUNT_ONLY_FACTOR), 2)
+        score = round(score * COUNT_ONLY_FACTOR, 1)
     # Cross-digest repeat demotion (2026-11-19 audit Rec 3, decision
     # 0ecd4d1a7dc8). Apply last so the displayed penalty is the real cut.
     streaks = _demote_streaks() if demote_streaks is None else demote_streaks
@@ -1262,6 +1354,8 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
         "incoherent_penalty": incoherent_penalty,
         "leak_claim": leak_claim,
         "leak_claim_penalty": leak_claim_penalty,
+        "count_only": count_only,
+        "count_only_penalty": count_only_penalty,
         "demote_streak": demote_streak,
         "repeat_demote": repeat_demote,
         "repeat_demote_penalty": repeat_demote_penalty,
