@@ -1,0 +1,1 @@
+IBM ha rilasciato aggiornamenti di sicurezza per sanare numerose vulnerabilità, di cui 8 con gravità "critica" e 16 con gravità "alta", in Security Verify Access e Verify Identity Access, soluzioni per la gestione delle identità e il controllo degli accessi.

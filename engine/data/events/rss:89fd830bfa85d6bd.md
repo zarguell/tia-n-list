@@ -1,0 +1,1 @@
+Rilevate due vulnerabilità, di cui una con gravità “alta”, in Progress Sitefinity, noto CMS utilizzato per creare e gestire siti web. Tale vulnerabilità, qualora sfruttata, potrebbe consentire ad un utente malintenzionato autenticato remoto di eseguire codice arbitrario sui sistemi interessati.
