@@ -1,0 +1,38 @@
+title: yii2-grid ExportController Chosen-Path File Write (CVE-2026-151466)
+id: 4c2e8b71-9a35-4d6c-8f1e-3b7a2c5d9e04
+status: experimental
+description: >
+  Detects POST requests to the kartik-v/yii2-grid gridview/export/download
+  endpoint associated with CVE-2026-151466, CVE-2026-150102 and CVE-2026-150101.
+  The export controller takes its configuration from request data, signs it
+  with a hardcoded default salt, and leaks the valid integrity token on a
+  failed check, allowing unauthenticated chosen-path file writes that can
+  place a PHP file in the web root for code execution. Exploitation of
+  CVE-2026-151466 was reported by CIRCL on 23 December 2026; no fixed release
+  was available. Correlate with the application log message "yii2-grid export
+  seem to be tampered" and new PDF or PHP files under the web root.
+references:
+  - https://cert.pl/en/posts/2026/12/CVE-2026-150101/
+  - https://github.com/kartik-v/yii2-grid/issues/600
+  - https://cve.radio/cve/CVE-2026-151466/
+  - https://cve.radio/fr/cve/CVE-2026-151466/
+author: Tia N. List
+date: 2026/12/24
+tags:
+  - attack.t1190
+  - attack.initial-access
+logsource:
+  category: webserver
+detection:
+  selection_export_post:
+    cs-method: 'POST'
+    cs-uri-stem|endswith: '/gridview/export/download'
+  selection_export_params:
+    cs-uri-query|contains|all:
+      - 'export_filetype=pdf'
+      - 'hash_export_config=0'
+  condition: selection_export_post or selection_export_params
+falsepositives:
+  - Legitimate authorized use of the yii2-grid PDF export endpoint; restrict the route and require authentication
+  - Authorized penetration testing or vulnerability validation against Yii 2 applications
+level: medium
