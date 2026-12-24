@@ -1901,10 +1901,10 @@ def main():
          "The daily threat landscape, one item per day.", "/feeds/feed-daily.xml",
          feed_daily_items(digest_dates, digest_meta), rfc_now),
         ("feeds/feed-kev.xml", "Tia N. List — KEV catalog",
-         "New CISA KEV entries with kevrichment enrichment (90-day window).", "/feeds/feed-kev.xml",
+         "New CISA KEV and ENISA EU KEV entries with kevrichment enrichment (90-day window); items name the list(s).", "/feeds/feed-kev.xml",
          kev_mod.feed_items(kev_mod.load_index()), rfc_now),
         ("feeds/feed-kev-candidates.xml", "Tia N. List — KEV candidates",
-         "Exploited CVEs Tia's reporting is tracking that CISA has not listed on the KEV catalog yet (the live candidate set).", "/feeds/feed-kev-candidates.xml",
+         "Exploited CVEs Tia's reporting is tracking that neither CISA KEV nor ENISA EU KEV has listed yet (the live candidate set).", "/feeds/feed-kev-candidates.xml",
          kev_mod.candidate_feed_items(tl_rows), rfc_now),
     ]
     for rel, title, desc, self_url, items, built in feeds:

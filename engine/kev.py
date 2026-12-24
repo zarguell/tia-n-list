@@ -1,8 +1,9 @@
 """Tia N. List — KEV catalog section (/kev/).
 
 Renders the kevrichment data (kevrichment/data/) as part of the Tia site:
-dashboard, per-CVE detail pages, pipeline runs, schema reference, and the
-kev-index.json consumed by the dashboard's client-side table.
+dashboard for the CISA KEV + ENISA EU KEV union (annotated by list), per-CVE
+detail pages, pipeline runs, schema reference, and the kev-index.json consumed
+by the dashboard's client-side table.
 
 Security contract (2026-08-12 audit, S1-S3):
 - S1: every URL rendered from data (sources_consulted, public_poc_urls,
@@ -37,6 +38,10 @@ ROOT = os.path.dirname(ENGINE)
 KEV_DIR = os.path.normpath(os.path.join(ENGINE, "..", "kevrichment", "data"))
 
 CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,7}$")
+EUVD_ID_RE = re.compile(r"^EUVD-\d{4}-\d+$")
+EUVD_PAGE_URL = "https://euvd.enisa.europa.eu/enisa/{euvd_id}"
+LIST_ORDER = ("cisa", "eu")
+LIST_LABELS = {"cisa": "CISA KEV", "eu": "EU KEV"}
 
 # Enum labels: raw data values mapped to safe display strings. Unknown values
 # fall through to a fixed "unknown" label (S2: never interpolate raw enums).
@@ -63,6 +68,38 @@ def gate_cve(cve_id):
         return None
     c = cve_id.strip().upper()
     return c if CVE_RE.match(c) else None
+
+
+def gate_euvd_id(euvd_id):
+    """Return a normalized EUVD id (EUVD-YYYY-N) or None."""
+    if not isinstance(euvd_id, str):
+        return None
+    value = euvd_id.strip().upper()
+    return value if EUVD_ID_RE.match(value) else None
+
+
+def euvd_url(euvd_id):
+    """Safe link to the EUVD record page, or '' for a malformed id."""
+    gate = gate_euvd_id(euvd_id)
+    return safe_url(EUVD_PAGE_URL.format(euvd_id=gate)) if gate else ""
+
+
+def kev_lists_of(obj):
+    """Canonical KEV list keys for a record/index entry.
+
+    Legacy records have no kev_lists: a truthy kev_date_added means CISA.
+    """
+    if not isinstance(obj, dict):
+        return []
+    raw = obj.get("kev_lists")
+    if isinstance(raw, (list, tuple)):
+        vals = {str(x).strip().lower() for x in raw if isinstance(x, str)}
+        aliases = {"cisa_kev": "cisa", "eukev_kev": "eu", "eu_kev": "eu"}
+        vals = {aliases.get(v, v) for v in vals}
+        return [x for x in LIST_ORDER if x in vals]
+    if obj.get("kev_date_added") or obj.get("dateAdded"):
+        return ["cisa"]
+    return []
 
 
 def load_index():
@@ -158,6 +195,7 @@ def index_rows(index):
         c = gate_cve(e.get("cve_id"))
         if not c:
             continue
+        lists = kev_lists_of(e)
         rows.append({
             "id": c,
             "vendor": (e.get("vendor_project") or "").strip(),
@@ -170,6 +208,8 @@ def index_rows(index):
             "timeline": timeline_label(e.get("timeline_if_publicly_exposed")),
             "dateAdded": fmt_date(e.get("kev_date_added")),
             "published": fmt_date(e.get("cve_published")),
+            "lists": lists,
+            "euId": gate_euvd_id(e.get("eu_kev_id")) or "",
         })
     return rows
 
@@ -344,8 +384,8 @@ def _pub_iso(entry, added):
 
 
 def feed_items(index, days=90, cap=100):
-    """RSS items for the KEV feed: entries with a truthy kev_date_added within
-    the last `days`, newest first, capped. Title/description come from the
+    """RSS items for the KEV feed (CISA + EU KEV union): entries with a truthy
+    kev_date_added within the last `days`, newest first, capped. Title/description come from the
     per-CVE records (kev_vulnerability_name / kevrichment_summary), which the
     index does not carry. Descriptions are PLAIN TEXT (feed.xml autoescapes;
     no |safe). Non-KEV (vulnrichment-scan) entries have empty kev_date_added
@@ -380,6 +420,10 @@ def feed_items(index, days=90, cap=100):
         short = rec.get("kev_short_description") or ""
         desc = summary or short
         status = []
+        lists = kev_lists_of(e)
+        list_label = " + ".join(LIST_LABELS[x] for x in lists if x in LIST_LABELS)
+        if list_label:
+            status.append(list_label)
         if e.get("public_poc_exists") == "yes":
             status.append("PoC: yes")
         if e.get("three_day_qualifying"):
@@ -403,7 +447,7 @@ def rfc2822(iso):
 
 def candidate_feed_items(rows=None, cap=200):
     """RSS items for the KEV-candidates feed: every CVE currently flagged as
-    exploited that is not yet on the CISA KEV catalog, newest exploitation
+    exploited that is not yet on CISA KEV or EU KEV, newest exploitation
     report first. Mirrors the /kev/candidates/ page — the LIVE candidate set,
     so an item drops out when CISA lists the CVE (page and feed entry vanish
     together). Title = CVE + vulnerability name; pub_date = the first
@@ -536,6 +580,13 @@ def cve_view(rec, mentioned, tia_timeline=None):
     meta = rec.get("research_meta") or {}
     qc = rec.get("qc_notes") or []
     c = gate_cve(rec.get("cve_id")) or ""
+    lists = kev_lists_of(rec)
+    on_cisa = "cisa" in lists
+    on_eu = "eu" in lists
+    eu_id = gate_euvd_id(rec.get("eu_kev_id")) or ""
+    cisa_date = fmt_date(rec.get("cisa_kev_date_added") or
+                         (rec.get("kev_date_added") if on_cisa else ""))
+    eu_date = fmt_date(rec.get("eu_kev_date_added"))
     sources = [u for u in (meta.get("sources_consulted") or [])
                if isinstance(u, str) and safe_url(u)]
     poc_urls = [u for u in (research.get("public_poc_urls") or [])
@@ -547,6 +598,13 @@ def cve_view(rec, mentioned, tia_timeline=None):
     return {
         "cve_id": c,
         "cisa_url": cisa_catalog_url(c),
+        "kev_lists": lists,
+        "on_cisa": on_cisa,
+        "on_eu": on_eu,
+        "cisa_date_added": cisa_date,
+        "eu_date_added": eu_date,
+        "eu_id": eu_id,
+        "eu_url": euvd_url(eu_id),
         "schema_version": rec.get("schema_version", ""),
         "cvss": rec.get("cvss_v3_base_score"),
         "cvss_vector": rec.get("cvss_v3_vector", ""),
@@ -609,6 +667,7 @@ def candidate_view(row):
         "name": row.get("name", ""),
         "exploit_status": row["exploit_status"],
         "on_kev": row["on_kev"],
+        "kev_lists": row.get("kev_lists") or (["cisa"] if row["on_kev"] else []),
         "disclose": row["disclose"] or "",
         "nvd_desc": row.get("nvd_desc", ""),
         "nvd_last_modified": row.get("nvd_last_modified", ""),
@@ -659,6 +718,9 @@ def render_site(env, write, cards, timeline_rows=None):
     active = sum(1 for r in rows if r["exploit"] == "active")
     three_day = sum(1 for r in rows if r["threeDay"])
     automatable = sum(1 for r in rows if r["auto"] == "yes")
+    cisa_count = sum(1 for r in rows if "cisa" in r["lists"])
+    eu_count = sum(1 for r in rows if "eu" in r["lists"])
+    both_count = sum(1 for r in rows if "cisa" in r["lists"] and "eu" in r["lists"])
     generated = fmt_date(index.get("last_updated")) or ""
 
     # cve -> [story ids] (Mentioned-in join; story cves are CVE_RE-validated at
@@ -686,6 +748,7 @@ def render_site(env, write, cards, timeline_rows=None):
         active="kev", kev_section="catalog", og_url=site_url("kev/"),
         total=total, active_exploit=active, three_day=three_day,
         automatable=automatable, generated=generated,
+        cisa_count=cisa_count, eu_count=eu_count, both_count=both_count,
         due_overdue=deadlines["overdue"], due_urgent=deadlines["urgent"]))
 
     # Remediation deadline board: every KEV entry counting down to CISA's due

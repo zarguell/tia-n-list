@@ -8,7 +8,7 @@
 <meta property="og:url" content="{{ site_url('kev/cves/' + rec.cve_id + '/') }}">
 {% endblock %}
 {% block content %}
-<p class="eyebrow">KEV catalog · CISA Known Exploited Vulnerabilities</p>
+<p class="eyebrow">KEV catalog · CISA KEV + ENISA EU KEV</p>
 {% include "_kev_nav.html" %}
 
 <div class="kev-hero">
@@ -17,13 +17,14 @@
   </div>
   <div class="kev-hero-meta">
     <span>{{ rec.vendor }}</span> · <span>{{ rec.product }}</span>
-    {% if rec.date_added %} · <span>Added {{ rec.date_added }}</span>{% endif %}
+    {% if rec.date_added %} · <span>First KEV listing {{ rec.date_added }}</span>{% endif %}
     {% if rec.published %} · <span>Published {{ rec.published }}</span>{% endif %}
   </div>
   <div class="kev-hero-badges">
-    {% if rec.three_day %}<span class="chip kev-status three">3-Day Required</span>{% endif %}
+    {% if rec.three_day %}<span class="chip kev-status three">3-Day Qualifying</span>{% endif %}
     {% if rec.poc == 'yes' %}<span class="chip kev-status poc">PoC Available</span>{% endif %}
-    <span class="chip kev-status kev">KEV</span>
+    {% if rec.on_cisa %}<span class="chip kev-status kev">CISA KEV</span>{% endif %}
+    {% if rec.on_eu %}<span class="chip kev-status kev">EU KEV</span>{% endif %}
     {% if rec.automatable == 'yes' %}<span class="chip kev-status">Automatable</span>{% endif %}
     {% if rec.exploitation == 'active' %}<span class="chip kev-status">Active Exploitation</span>{% endif %}
   </div>
@@ -36,9 +37,12 @@
       {% if rec.vuln_name %}<div class="kev-row"><span class="kev-label">Vulnerability</span><span class="kev-value">{{ rec.vuln_name }}</span></div>{% endif %}
       <div class="kev-row"><span class="kev-label">Vendor</span><span class="kev-value">{{ rec.vendor }}</span></div>
       <div class="kev-row"><span class="kev-label">Product</span><span class="kev-value">{{ rec.product }}</span></div>
-      {% if rec.date_added %}<div class="kev-row"><span class="kev-label">Date added</span><span class="kev-value">{{ rec.date_added }}</span></div>{% endif %}
-      {% if rec.due_date %}<div class="kev-row"><span class="kev-label">Due date</span><span class="kev-value">{{ rec.due_date }}</span></div>{% endif %}
-      {% if rec.cisa_url %}<div class="kev-row"><span class="kev-label">CISA catalog</span><span class="kev-value"><a href="{{ rec.cisa_url }}" target="_blank" rel="noopener noreferrer">View on CISA KEV catalog</a></span></div>{% endif %}
+      {% if rec.date_added %}<div class="kev-row"><span class="kev-label">First KEV listing</span><span class="kev-value">{{ rec.date_added }}</span></div>{% endif %}
+      {% if rec.cisa_date_added %}<div class="kev-row"><span class="kev-label">CISA KEV added</span><span class="kev-value">{{ rec.cisa_date_added }}</span></div>{% endif %}
+      {% if rec.eu_date_added %}<div class="kev-row"><span class="kev-label">EU KEV added</span><span class="kev-value">{{ rec.eu_date_added }}</span></div>{% endif %}
+      {% if rec.due_date %}<div class="kev-row"><span class="kev-label">CISA due date</span><span class="kev-value">{{ rec.due_date }}</span></div>{% endif %}
+      {% if rec.on_cisa and rec.cisa_url %}<div class="kev-row"><span class="kev-label">CISA catalog</span><span class="kev-value"><a href="{{ rec.cisa_url }}" target="_blank" rel="noopener noreferrer">View on CISA KEV catalog</a></span></div>{% endif %}
+      {% if rec.on_eu and rec.eu_url %}<div class="kev-row"><span class="kev-label">EUVD record</span><span class="kev-value"><a href="{{ rec.eu_url }}" target="_blank" rel="noopener noreferrer">{{ rec.eu_id }} on EUVD</a></span></div>{% endif %}
       {% if rec.required_action %}<div class="kev-row"><span class="kev-label">Required action</span><span class="kev-value">{{ rec.required_action }}</span></div>{% endif %}
       {% if rec.cwes %}<div class="kev-row"><span class="kev-label">CWE</span><span class="kev-value">{% for w in rec.cwes %}<span class="chip">{{ w }}</span> {% endfor %}</span></div>{% endif %}
       {% if rec.cvss_vector %}<div class="kev-row"><span class="kev-label">CVSS vector</span><span class="kev-value mono">{{ rec.cvss_vector }}</span></div>{% endif %}
@@ -76,7 +80,7 @@
       {% if rec.kev_desc or rec.nvd_desc %}
       <details class="kev-collapse" {% if rec.kev_desc %}open{% endif %}>
         <summary>Descriptions</summary>
-        {% if rec.kev_desc %}<p class="kev-desc"><strong>KEV:</strong> {{ rec.kev_desc }}</p>{% endif %}
+        {% if rec.kev_desc %}<p class="kev-desc"><strong>Catalog:</strong> {{ rec.kev_desc }}</p>{% endif %}
         {% if rec.nvd_desc %}<p class="kev-desc"><strong>NVD:</strong> {{ rec.nvd_desc }}</p>{% endif %}
       </details>
       {% endif %}
@@ -92,6 +96,7 @@
       <div class="kev-row"><span class="kev-label">Non-public timeline</span><span class="kev-value">{{ rec.timeline_nonpublic or 'unknown' }}</span></div>
       <div class="kev-row"><span class="kev-label">Forensic (public)</span><span class="kev-value">{{ 'Required' if rec.forensic_public else 'Not required' }}</span></div>
       <div class="kev-row"><span class="kev-label">Forensic (non-public)</span><span class="kev-value">{{ 'Required' if rec.forensic_nonpublic else 'Not required' }}</span></div>
+      <p class="kev-desc">BOD 26-04 timelines key on CISA KEV membership only. EU KEV listing is annotated but does not itself create a CISA remediation due date.</p>
     </section>
 
     <section class="kev-panel">

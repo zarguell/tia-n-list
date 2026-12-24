@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% block title %}KEV catalog — Tia N. List{% endblock %}
 {% block content %}
-<p class="eyebrow">{{ total }} CVEs in the CISA KEV catalog</p>
+<p class="eyebrow">{{ total }} CVEs on CISA KEV and/or ENISA EU KEV</p>
 <h1 class="page-title">KEV catalog</h1>
-<p class="lead">Enriched Known Exploited Vulnerabilities: PoC availability, exploitation preconditions, BOD 26-04 remediation timelines, hunting hypotheses. Updated {{ generated or 'recently' }}.</p>
+<p class="lead">Enriched Known Exploited Vulnerabilities from the CISA KEV catalog and ENISA's EU KEV list ({{ cisa_count }} CISA · {{ eu_count }} EU · {{ both_count }} on both): PoC availability, exploitation preconditions, BOD 26-04 remediation timelines, hunting hypotheses. BOD 26-04 deadlines key on CISA KEV membership only. Updated {{ generated or 'recently' }}.</p>
 {% include "_kev_nav.html" %}
 
 <div class="kev-stats">
-  <div class="kev-stat"><span class="kev-stat-value">{{ total }}</span><span class="kev-stat-label">Total CVEs</span></div>
+  <div class="kev-stat"><span class="kev-stat-value">{{ total }}</span><span class="kev-stat-label">Total on either KEV</span></div>
+  <div class="kev-stat"><span class="kev-stat-value">{{ cisa_count }}</span><span class="kev-stat-label">On CISA KEV</span></div>
+  <div class="kev-stat"><span class="kev-stat-value">{{ eu_count }}</span><span class="kev-stat-label">On EU KEV</span></div>
+  <div class="kev-stat"><span class="kev-stat-value">{{ both_count }}</span><span class="kev-stat-label">On both lists</span></div>
   <div class="kev-stat"><span class="kev-stat-value sev-crit">{{ active_exploit }}</span><span class="kev-stat-label">Active exploitation</span></div>
   <div class="kev-stat"><span class="kev-stat-value sev-high">{{ three_day }}</span><span class="kev-stat-label">3-day qualifying</span></div>
   <div class="kev-stat"><span class="kev-stat-value">{{ automatable }}</span><span class="kev-stat-label">Automatable</span></div>
@@ -23,6 +26,8 @@
   <button class="chip" data-filter="exploit" data-value="active" type="button">Active exploit</button>
   <button class="chip" data-filter="threeDay" data-value="true" type="button">3-Day</button>
   <button class="chip" data-filter="poc" data-value="yes" type="button">Has PoC</button>
+  <button class="chip" data-filter="lists" data-value="cisa" type="button">CISA KEV</button>
+  <button class="chip" data-filter="lists" data-value="eu" type="button">EU KEV</button>
   <span class="f-count" id="f-count"></span>
 </div>
 <div id="stack-panel"></div>
@@ -32,6 +37,7 @@
     <thead>
       <tr>
         <th data-key="id" scope="col">CVE ID</th>
+        <th data-key="lists" scope="col">KEV lists</th>
         <th data-key="vendor" scope="col">Vendor</th>
         <th data-key="product" scope="col">Product</th>
         <th data-key="cvss" scope="col">CVSS</th>
@@ -58,7 +64,7 @@
 (function () {
   var ROWS = [];
   var currentPage = 1, pageSize = 50, sortCol = 'dateAdded', sortAsc = false;
-  var filters = { auto: 'all', exploit: 'all', threeDay: 'all', poc: 'all' };
+  var filters = { auto: 'all', exploit: 'all', threeDay: 'all', poc: 'all', lists: 'all' };
   var q = document.getElementById('f-q');
   var tbody = document.getElementById('kev-tbody');
   var count = document.getElementById('f-count');
@@ -83,6 +89,7 @@
     if (filters.exploit !== 'all' && r.exploit !== filters.exploit) return false;
     if (filters.threeDay !== 'all' && !r.threeDay) return false;
     if (filters.poc !== 'all' && r.poc !== filters.poc) return false;
+    if (filters.lists !== 'all' && (r.lists || []).indexOf(filters.lists) === -1) return false;
     var query = q.value.toLowerCase().trim();
     if (query && r.id.toLowerCase().indexOf(query) === -1 &&
         r.vendor.toLowerCase().indexOf(query) === -1 &&
@@ -96,6 +103,7 @@
       return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : [0, 0];
     }
     if (key === 'cvss') return r.cvss == null ? -1 : Number(r.cvss);
+    if (key === 'lists') return (r.lists || []).join(' ').toLowerCase();
     return r[key] == null ? '' : String(r[key]).toLowerCase();
   }
 
@@ -122,6 +130,14 @@
       a.href = 'kev/cves/' + r.id + '/';
       idTd.appendChild(a);
       tr.appendChild(idTd);
+      var listTd = el('td');
+      (r.lists || []).forEach(function (l) {
+        var chip = el('span', l === 'cisa' ? 'CISA' : (l === 'eu' ? 'EU' : String(l).toUpperCase()));
+        chip.className = 'chip kev-status kev';
+        listTd.appendChild(chip);
+        listTd.appendChild(document.createTextNode(' '));
+      });
+      tr.appendChild(listTd);
       tr.appendChild(el('td', r.vendor));
       tr.appendChild(el('td', r.product));
       tr.appendChild(el('td', r.cvss == null ? 'N/A' : Number(r.cvss).toFixed(1)));
@@ -159,7 +175,7 @@
       // chips set meant the catalog stayed filtered with "All" highlighted
       // (2026-11-13).
       if (f === 'auto' && v === 'all') {
-        filters = { auto: 'all', exploit: 'all', threeDay: 'all', poc: 'all' };
+        filters = { auto: 'all', exploit: 'all', threeDay: 'all', poc: 'all', lists: 'all' };
         document.querySelectorAll('[data-filter]').forEach(function (x) { x.classList.remove('active'); });
       } else {
         if (filters[f] === v) return;

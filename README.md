@@ -15,9 +15,9 @@ data on every push, and GitHub Pages serves it.
 |---|---|
 | `/` `/stories/` | Hot ranking, then the full archive — every story with its timeline |
 | `/daily/` | Daily briefs: landscape analysis plus the stories that moved |
-| `/kev/` | CISA KEV catalog, enriched per CVE (PoC, exploitation preconditions, SSVC, BOD 26-04 timelines, hunting hypotheses) |
-| `/kev/deadlines/` | Remediation deadline board — every KEV entry counting down to CISA's due date, bucketed past-due / ≤2d / ≤7d / ≤30d |
-| `/kev/candidates/` | Exploited CVEs CISA has not listed yet |
+| `/kev/` | CISA KEV + ENISA EU KEV catalog, enriched per CVE (PoC, exploitation preconditions, SSVC, BOD 26-04 timelines, hunting hypotheses), annotated with which list(s) each CVE is on |
+| `/kev/deadlines/` | Remediation deadline board — every KEV entry counting down to CISA's due date (EU-only entries have no CISA due date), bucketed past-due / ≤2d / ≤7d / ≤30d |
+| `/kev/candidates/` | Exploited CVEs neither CISA KEV nor EU KEV has listed yet |
 | `/cti/` | ATT&CK coverage matrix, per-case detections (Sigma/SPL/KQL/YARA), IOC sets and immutable daily STIX snapshots |
 | `/megapatch/` | Vendor patch trackers (Microsoft, Adobe, Oracle, Cisco, Red Hat, SUSE, Siemens): per-release CVE tables with filtering, vendor-advisory links and an all-fields CSV export |
 | `/feeds/sources/` | Every publication feed we poll, with 30-day activity — and the list itself as a downloadable OPML |
@@ -41,7 +41,8 @@ Data lives beside the code:
 - `engine/data/events/<id>.json` + `<id>.md` — the article store (markdown body, JSON metadata)
 - `engine/data/stories/<id>.json` — story metadata and ordered event refs
 - `engine/data/{analysis,digests,cti,audit}…` — analyst prose, daily briefs, CTI records, audit reports
-- `kevrichment/data/cves/CVE-*.json` — per-CVE enrichment; `index.json` feeds the dashboard;
+- `kevrichment/data/cves/CVE-*.json` — per-CVE enrichment (CISA KEV + EU KEV membership in
+  `kev_lists`, `eu_kev_id`, per-list dates); `index.json` feeds the dashboard;
   `epss-history.json` is the compact 21-day EPSS series the CVE pages chart
 - `engine/data/megapatch/<track>/<release>.json` — normalized vendor releases
 

@@ -18,7 +18,7 @@ is a coverage-delta brief, not a "today's articles" dump:
 WHAT COUNTS AS A DEVELOPMENT (the "is this actually new?" check):
 
 A story evolves only when something *happened* since the last digest boundary:
-a new event that is a genuine development, or a CISA KEV add. Two freshness
+a new event that is a genuine development, or a CISA/EU KEV add. Two freshness
 traps are handled deterministically:
 
 1. RECAP ARTICLES: outlets re-report older developments for days. An event is
@@ -174,8 +174,9 @@ def digest_dates(digests_dir=DIGESTS_DIR):
 
 
 def kev_date_map(kev_data_dir):
-    """cve_id -> kev_date_added (date) for KEV-listed CVEs, from the kevrichment
-    index (the same source kev.py renders). Missing dir/index -> {}."""
+    """cve_id -> kev_date_added (date) for CVEs on CISA KEV or EU KEV, from
+    the kevrichment index (the same source kev.py renders). For EU-only entries
+    this is the EUVD add date. Missing dir/index -> {}."""
     out = {}
     path = os.path.join(kev_data_dir, "index.json")
     if not os.path.exists(path):

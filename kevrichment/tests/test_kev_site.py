@@ -374,3 +374,74 @@ def test_epss_view_joins_record_and_history(monkeypatch):
     assert v["trend"]["from_date"] == "2026-11-10"
     # a record with no EPSS at all renders nothing (no empty panel)
     assert kev._epss_view({"cve_id": "CVE-2026-0002"}) is None
+
+
+# ---------------------------------------------------------------------------
+# CISA + EU KEV list annotations (EUVD)
+# ---------------------------------------------------------------------------
+
+def test_kev_lists_of_legacy_and_explicit():
+    assert kev.kev_lists_of({"kev_date_added": "2026-12-16"}) == ["cisa"]
+    assert kev.kev_lists_of({"kev_date_added": ""}) == []
+    assert kev.kev_lists_of({"kev_lists": ["eu"]}) == ["eu"]
+    assert kev.kev_lists_of({"kev_lists": ["eukev_kev", "cisa_kev"]}) == ["cisa", "eu"]
+
+
+def test_euvd_id_gate_and_url():
+    assert kev.gate_euvd_id("euvd-2026-155652") == "EUVD-2026-155652"
+    assert kev.gate_euvd_id("EUVD-2026-155652") == "EUVD-2026-155652"
+    for bad in ("", "EUVD-2026", "../EUVD-1", "EUVD-2026-1/x", None, 123):
+        assert kev.gate_euvd_id(bad) is None, bad
+    assert kev.euvd_url("EUVD-2026-155652") == (
+        "https://euvd.enisa.europa.eu/enisa/EUVD-2026-155652")
+    assert kev.euvd_url("bad") == ""
+
+
+def test_index_rows_include_kev_lists_and_euvd_id():
+    index = {"cves": [
+        {"cve_id": "CVE-2026-107101", "kev_date_added": "2026-12-16",
+         "kev_lists": ["eu"], "eu_kev_id": "EUVD-2026-155652",
+         "vendor_project": "Trellix", "product": "HX Console"},
+        {"cve_id": "CVE-2026-0002", "kev_date_added": "2026-12-20",
+         "kev_lists": ["cisa", "eu"], "eu_kev_id": "EUVD-2026-77"},
+        {"cve_id": "CVE-2026-0003", "kev_date_added": "2026-12-20"},  # legacy
+    ]}
+    rows = {r["id"]: r for r in kev.index_rows(index)}
+    assert rows["CVE-2026-107101"]["lists"] == ["eu"]
+    assert rows["CVE-2026-107101"]["euId"] == "EUVD-2026-155652"
+    assert rows["CVE-2026-0002"]["lists"] == ["cisa", "eu"]
+    assert rows["CVE-2026-0003"]["lists"] == ["cisa"]
+
+
+def test_cve_view_surfaces_lists_and_euvd_link():
+    eu = {"cve_id": "CVE-2026-107101", "kev_date_added": "2026-12-16",
+          "kev_lists": ["eu"], "eu_kev_date_added": "2026-12-16",
+          "eu_kev_id": "EUVD-2026-155652"}
+    v = kev.cve_view(eu, [])
+    assert v["on_cisa"] is False and v["on_eu"] is True
+    assert v["eu_url"] == "https://euvd.enisa.europa.eu/enisa/EUVD-2026-155652"
+    assert v["eu_date_added"] == "2026-12-16"
+    assert v["cisa_date_added"] == ""
+
+    both = {"cve_id": "CVE-2026-0002", "kev_date_added": "2026-12-20",
+            "kev_lists": ["cisa", "eu"], "cisa_kev_date_added": "2026-12-20",
+            "eu_kev_id": "EUVD-2026-77"}
+    v2 = kev.cve_view(both, [])
+    assert v2["on_cisa"] and v2["on_eu"]
+    assert v2["cisa_date_added"] == "2026-12-20"
+
+
+def test_feed_items_name_the_kev_list(monkeypatch):
+    monkeypatch.setattr(kev, "load_cve", lambda cid: {"cve_id": cid})
+
+    def item(entry):
+        monkeypatch.setattr(kev, "load_cve", lambda cid: {"cve_id": cid})
+        idx = {"cves": [dict(entry, vendor_project="V", product="P",
+                             kev_date_added=_days_ago(30))]}
+        return kev.feed_items(idx, days=90)[0]
+
+    assert "EU KEV" in item({"cve_id": "CVE-2026-107101", "kev_lists": ["eu"]})["description"]
+    both = item({"cve_id": "CVE-2026-0002", "kev_lists": ["cisa", "eu"]})["description"]
+    assert "CISA KEV + EU KEV" in both
+    legacy = item({"cve_id": "CVE-2026-0003"})["description"]
+    assert "CISA KEV" in legacy

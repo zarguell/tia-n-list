@@ -1,5 +1,5 @@
 """
-Ingest CISA KEV catalog, CISA Vulnrichment (SSVC), and NVD API data.
+Ingest CISA KEV + ENISA EU KEV catalogs, CISA Vulnrichment (SSVC), and NVD API data.
 """
 
 import json
@@ -9,6 +9,8 @@ import time
 import requests
 
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+EUVD_KEV_URL = "https://euvdservices.enisa.europa.eu/api/kev/dump"
+EUVD_DETAIL_URL = "https://euvdservices.enisa.europa.eu/api/enisaid"
 VULNRICHMENT_RAW = "https://raw.githubusercontent.com/cisagov/vulnrichment/develop"
 VULNRICHMENT_API = "https://api.github.com/repos/cisagov/vulnrichment/contents"
 NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
@@ -34,6 +36,53 @@ def fetch_kev():
     resp = requests.get(KEV_URL, headers=_headers(), timeout=30)
     resp.raise_for_status()
     return resp.json()
+
+
+# ---------------------------------------------------------------------------
+# ENISA EU KEV (EUVD consolidated dump)
+# ---------------------------------------------------------------------------
+
+def fetch_euvd_kev():
+    """Fetch ENISA's consolidated KEV dump (CISA + EU KEV sources).
+
+    The endpoint is public (no auth), updated daily at 07:00 UTC, and returns
+    a JSON list of ``{cveId, euvdId, dateAdded, sources, ...}`` rows where
+    ``sources`` lists ``cisa_kev`` and/or ``eukev_kev``. ``dateAdded`` is the
+    earliest add across sources. Raises on HTTP/shape failure.
+    """
+    resp = requests.get(EUVD_KEV_URL, headers=_headers(), timeout=60)
+    resp.raise_for_status()
+    data = resp.json()
+    if not isinstance(data, list) or not data:
+        raise ValueError("EUVD KEV dump is not a non-empty JSON list")
+    if not any(isinstance(r, dict) and "eukev_kev" in (r.get("sources") or [])
+               for r in data):
+        raise ValueError("EUVD KEV dump has no eukev_kev rows")
+    return data
+
+
+def fetch_euvd_detail(cve_id, euvd_id=None):
+    """Fetch one EUVD record for an EU-only KEV entry (best-effort).
+
+    Returns a dict with description/vendor/product/CVSS when available, or
+    ``{}`` on 404/network/JSON failure (NVD + deterministic research remain
+    the fallback). Only called for entries that need new research, not for
+    the whole catalogue.
+    """
+    ident = euvd_id or cve_id
+    if not ident:
+        return {}
+    try:
+        resp = requests.get(EUVD_DETAIL_URL, params={"id": ident},
+                            headers=_headers(), timeout=20)
+        if resp.status_code == 404:
+            return {}
+        resp.raise_for_status()
+        data = resp.json()
+        return data if isinstance(data, dict) else {}
+    except (requests.RequestException, json.JSONDecodeError, ValueError) as e:
+        print(f"    [WARN] EUVD detail fetch failed for {ident}: {e}")
+        return {}
 
 
 def get_latest_kev_entries(kev_data, count=5):

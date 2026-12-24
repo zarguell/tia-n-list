@@ -10,8 +10,9 @@ one row per CVE that appears in the story store:
     first_exploit_report min event published_at with an exploited flag
     exploit_events      [event refs with status/evidence, sorted by date]
     disclose            NVD published date (or kevrichment cve_published)
-    on_kev              bool — present in the kevrichment KEV index
-    kev_date_added      YYYY-MM-DD when on KEV
+    on_kev              bool — present in the kevrichment KEV index (CISA or EU)
+    kev_lists           ["cisa", "eu"] subset present on KEV lists
+    kev_date_added      YYYY-MM-DD primary KEV listing date
     kev_delta_days      signed days (KEV added - first_reported); COVERAGE
                         timing only — never presented as exploitation lead
                         time (see exploit_to_kev_days)
@@ -227,6 +228,11 @@ def build(events=None, stories=None, kev_index=None, nvd=None, today=None):
         krec = kev_by_id.get(c)
         on_kev = krec is not None
         kev_added = (krec or {}).get("kev_date_added") or ""
+        raw_lists = (krec or {}).get("kev_lists")
+        if isinstance(raw_lists, list):
+            kev_lists = [x for x in ("cisa", "eu") if x in raw_lists]
+        else:
+            kev_lists = ["cisa"] if on_kev else []
         first_reported = _min_iso(*(r["first_seen"] for r in refs))
         ex_refs = ev_refs.get(c, [])
         first_exploit = _min_iso(
@@ -254,6 +260,7 @@ def build(events=None, stories=None, kev_index=None, nvd=None, today=None):
             "first_exploit_report": first_exploit or "",
             "disclose": (disclose or "")[:10],
             "on_kev": on_kev,
+            "kev_lists": kev_lists,
             "kev_date_added": kev_added,
             "kev_delta_days": _days_between(first_reported, kev_added),
             "exploit_to_kev_days": _days_between(first_exploit, kev_added),
@@ -333,6 +340,7 @@ def index_rows(rows):
             "firstExploit": r["first_exploit_report"],
             "disclose": r["disclose"],
             "onKev": r["on_kev"],
+            "lists": r.get("kev_lists") or (["cisa"] if r["on_kev"] else []),
             "kevAdded": r["kev_date_added"],
             "exploitToKev": r["exploit_to_kev_days"],
             "status": r["exploit_status"] or "",

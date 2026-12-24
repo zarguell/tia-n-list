@@ -17,7 +17,8 @@ renders the `/kev/` section (dashboard, per-CVE pages, pipeline, schema) and
 committed data on every push to `main`.
 
 - **Data**: `kevrichment/data/cves/CVE-*.json` (per-CVE enriched records),
-  `kevrichment/data/index.json` (lightweight filter manifest),
+  `kevrichment/data/index.json` (lightweight filter manifest; entries carry
+  `kev_lists` plus per-list dates / `eu_kev_id`),
   `kevrichment/data/runs/*.json` (per-run stats). `latest.json` is gitignored
   (dead feature, dropped).
 - **Schema**: see `README.md` (root) + `kev/schema.html` on the site. Key
@@ -43,7 +44,7 @@ cd /home/coder/workspace/tia-n-list/kevrichment
 python main.py --cve-count 2000 --qc 2>&1
 ```
 
-- Fetches KEV + NVD + Vulnrichment, processes the newest KEV entries, runs QC.
+- Fetches CISA KEV + ENISA EU KEV (EUVD `/api/kev/dump`) + NVD + Vulnrichment, processes the newest entries from the union (CISA + EU-only), runs QC. EU-only entries carry `kev_lists: ["eu"]` and `eu_kev_id`; BOD 26-04 timelines key on CISA membership only.
 - **Newly processed CVEs** (not `SKIP`) are the ones listed in the `Processing`
   section and counted in `Processed: N`. These are your research targets.
 - Usually 0–2 CVEs/day; most entries skip because their KEV date is unchanged.
