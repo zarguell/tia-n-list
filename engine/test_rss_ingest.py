@@ -275,9 +275,10 @@ def test_date_only_iso_parses_as_utc():
 
 def test_opml_covers_major_cert_feeds():
     # Curated coverage contract: the checked-in OPML must keep the national
-    # CERT/agency advisory feeds (CISA, Canada, Australia, Netherlands, EU,
-    # UK, Germany, France, Japan, Italy, Spain, Nordics, Hong Kong, Ireland,
-    # Switzerland and Belgium), not just vendor blogs.
+    # CERT/agency advisory feeds (CISA, Canada, Netherlands, EU, UK, Germany,
+    # France, Japan, Italy, Spain, Nordics, Hong Kong, Ireland, Switzerland
+    # and Belgium), not just vendor blogs. Australia's ACSC feed is omitted:
+    # its RSS endpoints sit behind Akamai and time out from this host.
     import re
     import xml.etree.ElementTree as ET
     opml = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -290,7 +291,7 @@ def test_opml_covers_major_cert_feeds():
         if m:
             hosts.add(m.group(1).lower())
     expected = {
-        "cisa.gov", "cyber.gc.ca", "cyber.gov.au", "advisories.ncsc.nl",
+        "cisa.gov", "cyber.gc.ca", "advisories.ncsc.nl",
         "cert.europa.eu", "ncsc.gov.uk", "wid.cert-bund.de",
         "cert.cyber.gouv.fr", "jpcert.or.jp", "acn.gov.it", "incibe.es",
         "kyberturvallisuuskeskus.fi", "cert.pl", "cert.se", "nsm.no",
