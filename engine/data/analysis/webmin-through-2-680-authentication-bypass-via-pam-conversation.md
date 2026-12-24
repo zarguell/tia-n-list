@@ -1,0 +1,5 @@
+The NVD entry for Webmin through version 2.680 describes a severe authentication bypass in miniserv full PAM conversation login, scored CVSS v3.1 at 9.3. An unauthenticated attacker can forge a successful login through whitespace field injection, inserting spaces and extra fields into the Host header or username so that a failed PAM login is parsed as a success.
+
+The consequence in the entry is a root session and OS command execution, reached without valid credentials. The entry classifies the solution as an official fix and exploit maturity as not defined, and its summary text lists no CVE identifier. That combination, a login parser that treats malformed fields as success, is more serious than a credential guessing issue because the bypass is deterministic once the injection is delivered.
+
+Any internet-facing Webmin instance at or below 2.680 should be treated as exposed until the official fix is applied. Watch for vendor guidance naming the fixed release, and check authentication logs for logins carrying whitespace-padded usernames or unusual Host headers. Systems that do not need remote Webmin access should not carry the risk at all.
