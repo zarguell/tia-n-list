@@ -1,0 +1,5 @@
+The City of Omaha and Douglas County, Nebraska, confirmed on 23 December that data was stolen during a ransomware attack on their systems. Search coverage of the city and county statements dates the attack itself to 13 December, with restoration work still under way as officials confirmed the theft. Neither confirmation in the available reporting gives a scope for the stolen data, a ransom demand, or a timetable for full restoration.
+
+Breach trackers linked the incident to a dark web claim attributed to INC Ransom, but that attribution remains unverified in the reporting checked on 24 December. Contemporary local coverage said some sheriff's services had returned online and that the Douglas County Treasurer's Office was again able to accept property tax payments online, which points to partial restoration rather than a closed incident.
+
+Watch for a city or county statement naming the affected systems and data types, verification or denial of the ransomware group's claim, and breach notifications if personal information was taken. Until officials publish that scope, the confirmed facts are ransomware, data theft, and a 13 December start date.
