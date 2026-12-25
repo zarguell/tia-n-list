@@ -1,0 +1,3 @@
+A leak site posting states "Today, we are leaking the following data" under the name of a hospital group operating in Dubai and Sharjah, indicating that a ransomware or extortion group claims to have stolen data from the organization. The available reporting is limited to that notice, so the group name, the volume and type of data, and whether the claim is verified remain unconfirmed.
+
+What to watch is confirmation from the hospital group or regulators, the specific data categories involved, and whether the leak site publishes samples. Until the victim confirms the breach, the claim should be treated as unverified.
