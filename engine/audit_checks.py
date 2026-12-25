@@ -1164,3 +1164,46 @@ def automation_status(path, now, *, stale_hours=24, live_check=None):
     except ValueError:
         pass
     return status, f"{status.lower()} {ts[:16]}"
+
+
+def attack_table_drift(techniques_path, snapshot_path):
+    """(ok, detail): compare techniques.json against the pinned ATT&CK release.
+
+    2026-12-04 audit Issue 3 (prevention half) / Rec 3, 2026-12-03 Rec 5:
+    nothing verified the whitelist against a published ATT&CK release, so a
+    retired or invented id (T1503, T1192/T1193/T1194/T1200) could sit in the
+    table forever. The pinned ids+names+tactics snapshot is vendored under
+    engine/data/attack/ (no runtime fetch); a phantom/retired id, a renamed
+    technique or a tactic mismatch is a FAIL with the offending row named.
+    """
+    try:
+        snap = json.load(open(snapshot_path))
+        ref = snap.get("techniques") or {}
+        rows = (json.load(open(techniques_path)) or {}).get("techniques") or []
+    except Exception as e:  # noqa: BLE001 - a broken check must not crash the audit
+        return False, f"attack drift: load error ({e})"
+    problems = []
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            problems.append("non-object row")
+            continue
+        tid = str(row.get("id") or "").strip()
+        name = str(row.get("name") or "").strip()
+        tactic = str(row.get("tactic") or "").strip()
+        if tid in seen:
+            problems.append(f"duplicate id {tid}")
+        seen.add(tid)
+        want = ref.get(tid)
+        if not isinstance(want, dict):
+            problems.append(f"unpublished id {tid} ({name})")
+            continue
+        if name != want.get("name"):
+            problems.append(f"{tid} name {name!r} != release {want.get('name')!r}")
+        if tactic not in (want.get("tactics") or []):
+            problems.append(f"{tid} tactic {tactic!r} not in release "
+                            f"{want.get('tactics')}")
+    prefix = (f"ATT&CK v{snap.get('release', '?')} "
+              f"({snap.get('release_date', '?')}): {len(rows)} techniques")
+    return (not problems), (prefix + "; " +
+                            ("; ".join(problems[:8]) if problems else "no drift"))

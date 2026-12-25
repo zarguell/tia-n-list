@@ -128,6 +128,57 @@ ok, detail = jc.id_hygiene(_hyg_dir([("slug-a", "shared"),
 check("duplicate ids detected", ok, False)
 check("duplicate detail names the id", "shared" in detail, True)
 
+# ── 1d. attack_drift (2026-12-04 Issue 3 / Rec 3, 2026-12-03 Rec 5) ──────────
+# techniques.json must match the pinned ATT&CK release snapshot: a phantom or
+# retired id, a renamed technique or a wrong tactic fails the deterministic
+# check instead of sitting in the whitelist indefinitely (T1503, T1192..T1200).
+def _drift_dirs(rows):
+    d = tempfile.mkdtemp()
+    table = os.path.join(d, "techniques.json")
+    snap = os.path.join(d, "release-snapshot.json")
+    json.dump({"release": "20.2", "release_date": "2026-12-23",
+               "techniques": {
+                   "T1566": {"name": "Phishing", "tactics": ["initial-access"]},
+                   "T1566.001": {"name": "Spearphishing Attachment",
+                                  "tactics": ["initial-access"]},
+               }}, open(snap, "w"))
+    json.dump({"generated": "2026-12-25", "techniques": rows},
+              open(table, "w"))
+    return table, snap
+
+
+_CLEAN = [
+    {"id": "T1566", "name": "Phishing", "tactic": "initial-access"},
+    {"id": "T1566.001", "name": "Spearphishing Attachment",
+     "tactic": "initial-access"},
+]
+ok, detail = jc.attack_table_drift(*_drift_dirs(_CLEAN))
+check("clean ATT&CK table passes attack_drift", (ok, "no drift" in detail),
+      (True, True))
+
+ok, detail = jc.attack_table_drift(*_drift_dirs(
+    _CLEAN + [{"id": "T1503", "name": "Credentials from Web Browsers",
+               "tactic": "credential-access"}]))
+check("phantom id fails attack_drift", (ok, "T1503" in detail), (False, True))
+
+ok, detail = jc.attack_table_drift(*_drift_dirs([
+    {"id": "T1566", "name": "Renamed Phishing", "tactic": "initial-access"}]))
+check("renamed technique fails attack_drift", (ok, "T1566" in detail,
+                                                "name" in detail),
+      (False, True, True))
+
+ok, detail = jc.attack_table_drift(*_drift_dirs([
+    {"id": "T1566", "name": "Phishing", "tactic": "execution"}]))
+check("tactic mismatch fails attack_drift", (ok, "tactic" in detail),
+      (False, True))
+
+_engine = os.path.dirname(os.path.abspath(__file__))
+ok, detail = jc.attack_table_drift(
+    os.path.join(_engine, "data", "attack", "techniques.json"),
+    os.path.join(_engine, "data", "attack", "release-snapshot.json"))
+check("vendored techniques.json matches vendored release snapshot",
+      (ok, "v20.2" in detail), (True, True))
+
 # ── 2. duplicate_suspects ────────────────────────────────────────────────────
 stories = {
     "chrome-151-a": story("chrome-151-a", ["e1"], title="Google Chrome 151 Update Fixes 5 High Severity Flaws"),
