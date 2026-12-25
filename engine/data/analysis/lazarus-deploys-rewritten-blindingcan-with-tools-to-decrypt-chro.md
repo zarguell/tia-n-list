@@ -1,0 +1,3 @@
+Gen Digital describes a newly written BLINDINGCAN backdoor used by the Lazarus Group, with downloaded tools that among other things go after passwords. The reporting names tools to decrypt Chrome and Edge passwords, so the rewritten implant is paired with browser credential theft as part of its post-compromise toolkit.
+
+A rewritten BLINDINGCAN matters because detections built against the earlier implant may not carry over to the new code, while the password-decryption capability targets credentials stored in the two most common browsers. What to watch is Gen Digital publishing indicators for the rewritten backdoor and the credential tools, and whether Lazarus intrusions start yielding decrypted browser passwords rather than only network access.

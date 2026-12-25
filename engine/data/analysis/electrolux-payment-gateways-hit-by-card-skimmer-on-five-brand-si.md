@@ -1,0 +1,3 @@
+Electrolux shut its payment gateways after cybersecurity specialists confirmed a card skimmer on five Electrolux brand sites. Card-stealing code was live at the checkouts of Electrolux Australia, Westinghouse, and AEG, with payments halted on the affected stores. Dvuln was cited in the reporting on the malicious checkout code.
+
+Halting the payment gateways stops further card capture through those checkouts, but the posts read so far do not state how long the skimming code was live or how many cards were exposed. What to watch is Electrolux naming all five affected brand sites and giving the exposure window, since checkouts that processed cards while the skimmer was present are the population that needs card replacement advice.
