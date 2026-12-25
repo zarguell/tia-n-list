@@ -1,0 +1,3 @@
+Chicago Public Schools notified families on December 22, 2026 that a data breach at former telehealth provider Hazel Health compromised personal information belonging to about 115,000 current and former students. The incident occurred at the vendor between September 4 and 9, 2026, not within CPS systems, and similar notifications are possible in other districts using Hazel Health.
+
+Families should follow CPS breach notification guidance and monitor for identity theft. Because the breach originated at a third-party vendor serving more than 200 school districts, the impact extends beyond Chicago.
