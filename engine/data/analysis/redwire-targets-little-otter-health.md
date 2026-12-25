@@ -1,0 +1,5 @@
+RedWire claimed responsibility on December 25, 2026 for a cyberattack on Little Otter Health (littleotterhealth.com), a US pediatric mental health practice providing virtual care for children and families. Its statement says it is leaking 160,788 patient records covering what it calls the complete child and family client base, with children's names, dates of birth, and family caregiver details.
+
+The sensitivity here comes from who the records describe: children receiving mental health care, identified by name and date of birth and linked to their caregivers. Even without diagnoses or treatment notes in the claimed listing, exposure of a pediatric patient list carries privacy and safety risks that ordinary customer data does not, and families may not learn of it quickly.
+
+Little Otter Health has not been quoted in the report, and the counts are RedWire's claim. Watch for a practice statement, parent notification, and any evidence about whether clinical records beyond names and dates of birth were taken.

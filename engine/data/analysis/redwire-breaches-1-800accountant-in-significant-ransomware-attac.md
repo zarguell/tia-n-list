@@ -1,0 +1,5 @@
+RedWire claimed responsibility on December 25, 2026 for a cyberattack on 1-800Accountant (1800accountant.com), a US online accounting firm providing tax preparation and bookkeeping. Its statement says it is leaking 39 GB comprising 2,049,534 invoice records from the ChargeOver billing platform, 5,854 invoice PDFs, 287,740 client records, 57,494 customer file center documents including business, engagement, and tax plans, and 1,828 Lacerte tax return files.
+
+The claimed contents pair financial records with tax material: billing addresses, invoice amounts and status, lifetime billing totals, names and email addresses where provided, plus business and tax plans and actual tax returns. That combination supports both client impersonation and fraud against the businesses 1-800Accountant serves, and 1,828 tax returns is the kind of specific figure that can be checked quickly if the firm responds.
+
+No statement from 1-800Accountant is included and no samples are shown, so these counts remain the group's claim. Watch for firm or ChargeOver confirmation, client notification, and whether affected businesses report misuse of leaked invoices or tax files.

@@ -1,0 +1,5 @@
+RedWire claimed responsibility on December 25, 2026 for a cyberattack on Protective Life (protective.com), a century-old US life insurance company, and posted an extortion notice threatening a leak unless negotiations were initiated. Its statement lists 30,309 agent records with names, license numbers, titles, and contact details, and 20,243 insurance case records with client references, products, and plan information.
+
+Agent license numbers and contact details are a practical impersonation kit: they can be used to pose as a licensed agent to clients named through case references, products, and plan information. The claimed data is business and case metadata rather than, on this listing, medical or payment records, but it still connects identifiable clients to their insurance arrangements.
+
+Protective Life has not been quoted in the report, and the figures are RedWire's claim. Watch for a company statement, agent or client notification, and reports of impersonation attempts using license numbers or case details matching this listing.

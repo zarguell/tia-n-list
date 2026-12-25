@@ -1,0 +1,699 @@
+{
+ "date": "2026-12-25",
+ "decisions_path": "engine/data/triage/decisions-2026-12-25T0505.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA/EU KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "masto:117845015804690182",
+   "title": "The Australian Taxation Office will suspend certain online systems from 24 December to 4 January, following government security warnings abo",
+   "source": "financialregister.com.au",
+   "published_at": "2026-12-25T04:17:18.244Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The Australian Taxation Office will suspend certain online systems from 24 December to 4 January, following government security warnings abo  via Mastodon https://financialregister.com.au/news/ato-to-take-select-services"
+  },
+  {
+   "id": "masto:117844956352627409",
+   "title": "Journal digest #11, nine stories from 19 to 25 December. EOS MAX, TronWow, EOSCast, DEOSGames and Rubixi, each rebuilt from its transactions",
+   "source": "betkyo.substack.com",
+   "published_at": "2026-12-25T04:02:11.074Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Journal digest #11, nine stories from 19 to 25 December. EOS MAX, TronWow, EOSCast, DEOSGames and Rubixi, each rebuilt from its transactions  via Mastodon https://betkyo.substack.com/p/a-player-who-had-already-seen-the "
+  },
+  {
+   "id": "masto:117844929497964522",
+   "title": "\ud83e\udd16 Unpatched SMB flaw CVE-2026-126983: nonce reuse in AES-GMAC signing lets a MitM forge valid SMB signatures, then read, modify or delete an",
+   "source": "www.bleepingcomputer.com",
+   "published_at": "2026-12-25T03:55:20.000Z",
+   "cves": [
+    "CVE-2026-126983"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83e\udd16 Unpatched SMB flaw CVE-2026-126983: nonce reuse in AES-GMAC signing lets a MitM forge valid SMB signatures, then read, modify or delete an  via Mastodon https://www.bleepingcomputer.com/news/security/microsoft-shares-m"
+  },
+  {
+   "id": "masto:117844925205433731",
+   "title": "Debian anacron: a hidden root backdoor shipped for a year Google Security says it found a backdoor in the anacron job scheduler while auditi",
+   "source": "www.openwall.com",
+   "published_at": "2026-12-25T03:54:15.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Debian anacron: a hidden root backdoor shipped for a year Google Security says it found a backdoor in the anacron job scheduler while auditi  via Mastodon https://www.openwall.com/lists/oss-security/2026/12/24/12 "
+  },
+  {
+   "id": "masto:117844849540850529",
+   "title": "Cloudflare Autonomous WAF enters closed beta, using AI to analyze 10-minute traffic windows, spot hidden attacks, and suggest firewall rules",
+   "source": "securityonline.info",
+   "published_at": "2026-12-25T03:34:59.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Cloudflare Autonomous WAF enters closed beta, using AI to analyze 10-minute traffic windows, spot hidden attacks, and suggest firewall rules  via Mastodon https://securityonline.info/cloudflare-autonomous-waf-ai-beta/?ut"
+  },
+  {
+   "id": "masto:117844844026085116",
+   "title": "# CYBERSECURITY & # CYBERWAR 2026 https:// flipboard.com/@insights2016/cy bersecurity-cyberwar-2026-5mqokqukz?from=share&utm_source=flipboar",
+   "source": "flipboard.com",
+   "published_at": "2026-12-25T03:33:37.108Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "# CYBERSECURITY & # CYBERWAR 2026 https:// flipboard.com/@insights2016/cy bersecurity-cyberwar-2026-5mqokqukz?from=share&utm_source=flipboar  via Mastodon https://flipboard.com/@insights2016/cybersecurity-cyberwar-2026-5"
+  },
+  {
+   "id": "masto:117844842952520580",
+   "title": "\u5fae\u8f6f\u8b66\u544a Windows SMB \u7b7e\u540d\u4f2a\u9020\u6f0f\u6d1e\uff08CVE-2026-126983\uff09\u6682\u65e0\u8865\u4e01\uff0c\u53ef\u8bfb\u53d6\u3001\u4fee\u6539\u6216\u5220\u9664\u5171\u4eab\u6587\u4ef6 https:// fasheng.ing/post/1421970",
+   "source": "www.bleepingcomputer.com",
+   "published_at": "2026-12-25T03:33:13.009Z",
+   "cves": [
+    "CVE-2026-126983"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\u5fae\u8f6f\u8b66\u544a Windows SMB \u7b7e\u540d\u4f2a\u9020\u6f0f\u6d1e\uff08CVE-2026-126983\uff09\u6682\u65e0\u8865\u4e01\uff0c\u53ef\u8bfb\u53d6\u3001\u4fee\u6539\u6216\u5220\u9664\u5171\u4eab\u6587\u4ef6 https:// fasheng.ing/post/1421970  via Mastodon https://www.bleepingcomputer.com/news/security/microsoft-shares-mitigations-for-unpatched-windows-smb-flaw/ "
+  },
+  {
+   "id": "masto:117844835861214424",
+   "title": "Falha de autoriza\u00e7\u00e3o no Grafana permite publicar e excluir snapshots A CVE-2026-33379 permite a\u00e7\u00f5es n\u00e3o autorizadas sobre snapshots no Grafa",
+   "source": "guiadeti.com.br",
+   "published_at": "2026-12-25T03:31:24.000Z",
+   "cves": [
+    "CVE-2026-33379"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Falha de autoriza\u00e7\u00e3o no Grafana permite publicar e excluir snapshots A CVE-2026-33379 permite a\u00e7\u00f5es n\u00e3o autorizadas sobre snapshots no Grafa  via Mastodon https://guiadeti.com.br/noticias/falha-grafana-cve-2026-33379-sna"
+  },
+  {
+   "id": "rss:2afa2d4af7967c7d",
+   "title": "Falcon Ransomware Strikes AAR CORP",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:26:08Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group Falcon claimed responsibility for a cyberattack against AAR CORP ( aarcorp.com ), a prominent aerospace company based in the USA. The group has threatened to leak sensi"
+  },
+  {
+   "id": "rss:81bd43020916291d",
+   "title": "RedWire Ransomware Targets Freedom Mortgage",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:26:03Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the notorious ransomware group RedWire claimed responsibility for a cyberattack on Freedom Mortgage ( freedommortgage.com ), one of the largest mortgage lenders in the USA. The attackers ha"
+  },
+  {
+   "id": "rss:511e191384758784",
+   "title": "RedWire Ransomware Attack on Saia Freight Carrier",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:26:01Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group RedWire claimed responsibility for a cyberattack on Saia ( saia.com ), a leading US freight carrier. The attack resulted in a significant data leak involving cargo clai"
+  },
+  {
+   "id": "rss:a3f42dfdb65e08e3",
+   "title": "RedWire Ransomware Strikes MeUndies",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:58Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the notorious ransomware group RedWire announced a successful cyberattack on MeUndies ( meundies.com ), a well-known U.S. underwear and loungewear brand. The attackers released sensitive in"
+  },
+  {
+   "id": "rss:88d09fda1ca4dc06",
+   "title": "RedWire Targets Protective Life in Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:56Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group RedWire publicly claimed responsibility for a cyberattack against Protective Life ( protective.com ), a prominent US insurance company. The group posted an extortion no"
+  },
+  {
+   "id": "rss:05d18e96737ed81a",
+   "title": "Redwire Strikes UAE Healthcare Leader Medcare",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:54Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group Redwire claimed responsibility for a cyberattack on Medcare ( medcare.ae ), a prominent healthcare organization in the UAE. The attackers have reportedly accessed and a"
+  },
+  {
+   "id": "rss:3480692a3355abc4",
+   "title": "Vexy Strikes Thailand\u2019s UniNet",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:52Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group Vexy claimed responsibility for a cyberattack targeting UniNet ( uni.net.th ), the national education and research network for universities and colleges in Thailand. Th"
+  },
+  {
+   "id": "rss:313d35e73d8863fa",
+   "title": "RedWire Targets Little Otter Health",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:49Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group RedWire claimed responsibility for a cyberattack against Little Otter Health ( littleotterhealth.com ), a U.S. pediatric mental health practice. The attack resulted in "
+  },
+  {
+   "id": "rss:275a45708b26afc9",
+   "title": "RedWire Targets Wellthy in Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:47Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group RedWire claimed responsibility for a cyberattack against Wellthy ( wellthy.com ), a US-based care-coordination platform. The group has leaked sensitive data, including "
+  },
+  {
+   "id": "rss:02c6336f1b78d7c1",
+   "title": "Redwire Ransomware Strikes Aster DM Healthcare",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:45Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group Redwire announced a significant cyberattack against Aster DM Healthcare ( asterdmhealthcare.com ), a major healthcare provider in the UAE. The attack exposed millions o"
+  },
+  {
+   "id": "rss:c7a63f90b9559528",
+   "title": "RedWire Breaches 1-800Accountant in Significant Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:43Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the notorious ransomware group RedWire announced a major cyberattack against 1-800Accountant ( 1800accountant.com ), a leading online accounting firm in the United States. The attackers hav"
+  },
+  {
+   "id": "rss:1c8e15654bc71a05",
+   "title": "WhiteArmor Strikes CSX Group in Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-25T03:25:40Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 25, 2026 , the ransomware group WhiteArmor publicly claimed responsibility for a cyberattack against CSX Group ( csx.com ), a major U.S. railroad corporation. The group has demanded a ransom of $2,000"
+  },
+  {
+   "id": "masto:117844790948283196",
+   "title": "Zerotier Data Security Incident https:// status.zerotier.com/posts/deta ils/PEAUZTB Comments: https:// news.ycombinator.com/item?id=5 104555",
+   "source": "status.zerotier.com",
+   "published_at": "2026-12-25T03:20:07.194Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Zerotier Data Security Incident https:// status.zerotier.com/posts/deta ils/PEAUZTB Comments: https:// news.ycombinator.com/item?id=5 104555  via Mastodon https://status.zerotier.com/posts/details/PEAUZTB "
+  },
+  {
+   "id": "masto:117844714378698201",
+   "title": "CVE-2026-159612 \u2013 Ops Manager public admin backup API (CRITICAL, CVSS 9.6): Info exposure bug returns DB creds in cleartext to global read-o",
+   "source": "radar.offseq.com",
+   "published_at": "2026-12-25T03:00:36.000Z",
+   "cves": [
+    "CVE-2026-159612"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "CVE-2026-159612 \u2013 Ops Manager public admin backup API (CRITICAL, CVSS 9.6): Info exposure bug returns DB creds in cleartext to global read-o  via Mastodon https://radar.offseq.com/threat/an-information-exposure-weakness-"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "falcon-ransomware-strikes-aar-corp",
+   "title": "Falcon Ransomware Strikes AAR CORP",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:26:08Z",
+   "first_event_title": "Falcon Ransomware Strikes AAR CORP"
+  },
+  {
+   "id": "redwire-ransomware-targets-freedom-mortgage",
+   "title": "RedWire Ransomware Targets Freedom Mortgage",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:26:03Z",
+   "first_event_title": "RedWire Ransomware Targets Freedom Mortgage"
+  },
+  {
+   "id": "redwire-ransomware-attack-on-saia-freight-carrier",
+   "title": "RedWire Ransomware Attack on Saia Freight Carrier",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:26:01Z",
+   "first_event_title": "RedWire Ransomware Attack on Saia Freight Carrier"
+  },
+  {
+   "id": "redwire-ransomware-strikes-meundies",
+   "title": "RedWire Ransomware Strikes MeUndies",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:58Z",
+   "first_event_title": "RedWire Ransomware Strikes MeUndies"
+  },
+  {
+   "id": "redwire-targets-protective-life-in-ransomware-attack",
+   "title": "RedWire Targets Protective Life in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:56Z",
+   "first_event_title": "RedWire Targets Protective Life in Ransomware Attack"
+  },
+  {
+   "id": "redwire-ransomware-strikes-aster-dm-healthcare",
+   "title": "Redwire Ransomware Strikes Aster DM Healthcare",
+   "n_events": 2,
+   "last_seen": "2026-12-25T03:25:54Z",
+   "first_event_title": "Redwire Ransomware Strikes Aster DM Healthcare"
+  },
+  {
+   "id": "vexy-strikes-thailand-s-uninet",
+   "title": "Vexy Strikes Thailand\u2019s UniNet",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:52Z",
+   "first_event_title": "Vexy Strikes Thailand\u2019s UniNet"
+  },
+  {
+   "id": "redwire-targets-wellthy-in-ransomware-attack",
+   "title": "RedWire Targets Wellthy in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:47Z",
+   "first_event_title": "RedWire Targets Wellthy in Ransomware Attack"
+  },
+  {
+   "id": "redwire-breaches-1-800accountant-in-significant-ransomware-attac",
+   "title": "RedWire Breaches 1-800Accountant in Significant Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:43Z",
+   "first_event_title": "RedWire Breaches 1-800Accountant in Significant Ransomware Attack"
+  },
+  {
+   "id": "whitearmor-strikes-csx-group-in-ransomware-attack",
+   "title": "WhiteArmor Strikes CSX Group in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:40Z",
+   "first_event_title": "WhiteArmor Strikes CSX Group in Ransomware Attack"
+  },
+  {
+   "id": "cve-2026-159154-webmin-privilege-escalation-fixed-in-2-680",
+   "title": "CVE-2026-159154: Webmin fixes privilege elevation in version 2.680",
+   "n_events": 10,
+   "last_seen": "2026-12-25T03:00:08Z",
+   "first_event_title": "CVE-2026-159154: Webmin fixes privilege elevation in version 2.680"
+  },
+  {
+   "id": "critical-mongodb-ops-manager-flaw-lets-unauthenticated-attackers",
+   "title": "Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords",
+   "n_events": 19,
+   "last_seen": "2026-12-25T03:00:07Z",
+   "first_event_title": "Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords"
+  },
+  {
+   "id": "security-update-for-dell-system-update-dsu-vulnerabilities",
+   "title": "Security update for Dell System Update (DSU) Vulnerabilities",
+   "n_events": 8,
+   "last_seen": "2026-12-25T03:00:06Z",
+   "first_event_title": "Security update for Dell System Update (DSU) Vulnerabilities"
+  },
+  {
+   "id": "multible-vulnerabilities-in-apache-artemis",
+   "title": "Multible vulnerabilities in Apache Artemis",
+   "n_events": 4,
+   "last_seen": "2026-12-25T03:00:05Z",
+   "first_event_title": "Multible vulnerabilities in Apache Artemis"
+  },
+  {
+   "id": "open-webui-previewed-pages-can-reach-the-terminal-server-api-via",
+   "title": "Open WebUI: Previewed pages can reach the terminal server API via parent segments in the browser preview path",
+   "n_events": 5,
+   "last_seen": "2026-12-25T03:00:04Z",
+   "first_event_title": "Open WebUI: Previewed pages can reach the terminal server API via parent segments in the browser preview path"
+  },
+  {
+   "id": "vulnerability-in-forgejo",
+   "title": "Vulnerability in Forgejo",
+   "n_events": 4,
+   "last_seen": "2026-12-25T03:00:03Z",
+   "first_event_title": "Vulnerability in Forgejo"
+  },
+  {
+   "id": "zerotier-confirms-breach-of-its-systems-urges-customer-action",
+   "title": "ZeroTier confirms breach of its systems, urges customer action",
+   "n_events": 1,
+   "last_seen": "2026-12-25T02:32:15.000Z",
+   "first_event_title": "ZeroTier has confirmed attackers accessed its systems, and its Christmas Day announcement includes action for customers. Businesses and IT p"
+  },
+  {
+   "id": "exposed-servers-reveal-how-ai-agents-are-going-after-the-us-gove",
+   "title": "Exposed servers reveal how AI agents are going after the US government",
+   "n_events": 4,
+   "last_seen": "2026-12-25T02:20:18.035Z",
+   "first_event_title": "Exposed servers reveal how AI agents are going after the US government"
+  },
+  {
+   "id": "singapore-health-group-investigates-cyberattack",
+   "title": "Singapore Health Group Investigates Cyberattack",
+   "n_events": 7,
+   "last_seen": "2026-12-25T02:20:08.123Z",
+   "first_event_title": "Singapore Health Group Investigates Cyberattack"
+  },
+  {
+   "id": "three-critical-trellix-hx-console-flaws-include-unauthenticated",
+   "title": "Three critical vulnerabilities in Trellix HX Console: CVE-2026-13403 (CVSS 10.0) allows unauthenticated command execution",
+   "n_events": 17,
+   "last_seen": "2026-12-25T01:52:46.000Z",
+   "first_event_title": "Three critical vulnerabilities in Trellix HX Console: CVE-2026-13403 (CVSS 10.0) allows unauthenticated command execution"
+  },
+  {
+   "id": "apple-ios-and-ipados-27-3-1-fix-exploited-mobilebackup-flaw",
+   "title": "Apple iOS and iPadOS 27.3.1 fix exploited MobileBackup flaw",
+   "n_events": 42,
+   "last_seen": "2026-12-25T01:43:23.000Z",
+   "first_event_title": "About the security content of iOS 27.3.1 and iPadOS 27.3.1 - Apple Support"
+  },
+  {
+   "id": "chainbot-linux-worm-written-in-go-steals-ssh-ai-cloud-and-github",
+   "title": "Chainbot Linux worm written in Go steals SSH, AI, cloud and GitHub secrets",
+   "n_events": 2,
+   "last_seen": "2026-12-25T01:20:08.000Z",
+   "first_event_title": "LIVE: chainbot, a new Linux worm written in Go. It can steal SSH, AI, cloud, and GitHub secrets, and use infected servers to attack others. "
+  },
+  {
+   "id": "debian-anacron-package-contained-a-backdoor-since-2025",
+   "title": "Debian anacron package contained a backdoor since 2025",
+   "n_events": 9,
+   "last_seen": "2026-12-25T01:00:35.000Z",
+   "first_event_title": "# Anacron has contained a backdoor since 2025. The backdoor allows an attacker to run a 4KB payload matching a specific sha256 hash as root."
+  },
+  {
+   "id": "samba-fixes-flaws-allowing-domain-takeover",
+   "title": "Samba fixes flaws allowing domain takeover",
+   "n_events": 14,
+   "last_seen": "2026-12-25T00:31:31.000Z",
+   "first_event_title": "Samba Fixes Flaws Allowing Domain Takeover, Some Without a Login Samba fixed a long list of flaws on December 17, 2026, several allowing Act"
+  },
+  {
+   "id": "booba-team-strikes-los-angeles-homeless-services-authority",
+   "title": "Booba Team Strikes Los Angeles Homeless Services Authority",
+   "n_events": 1,
+   "last_seen": "2026-12-25T00:00:51Z",
+   "first_event_title": "Booba Team Strikes Los Angeles Homeless Services Authority"
+  },
+  {
+   "id": "papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks",
+   "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
+   "n_events": 12,
+   "last_seen": "2026-12-24T23:51:01.000Z",
+   "first_event_title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks"
+  },
+  {
+   "id": "guitar-center-breach-exposes-4-37-million-payment-card-records",
+   "title": "Guitar Center breach exposes 4.37 million payment card records",
+   "n_events": 0,
+   "last_seen": "2026-12-24T23:25:27.634Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "australia-says-criminal-groups-not-state-actors-are-behind-a-wav",
+   "title": "Australia Attributes Breach Wave to Offshore Criminal Syndicates",
+   "n_events": 10,
+   "last_seen": "2026-12-24T23:15:18.000Z",
+   "first_event_title": "Australia Says Criminal Groups, Not State Actors, Are Behind a Wave of Cyberattacks"
+  },
+  {
+   "id": "548-linux-kernel-cves-land-in-one-day-led-by-14-year-old-local-k",
+   "title": "548 Linux Kernel CVEs Land in One Day, Led by 14-Year-Old Local Kernel Memory Read Vulnerability",
+   "n_events": 7,
+   "last_seen": "2026-12-24T23:01:44.000Z",
+   "first_event_title": "548 Linux Kernel CVEs Land in One Day, Led by 14-Year-Old Local Kernel Memory Read Vulnerability"
+  },
+  {
+   "id": "the-case-for-boring-cybersecurity-why-the-basics-still-do-the-he",
+   "title": "The Case for Boring Cybersecurity: Why the Basics Still Do the Heavy Lifting",
+   "n_events": 0,
+   "last_seen": "2026-12-24T22:36:56.699Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "a-christmas-present-headless-for-non-commercial",
+   "title": "A Christmas Present: Headless for Non-Commercial",
+   "n_events": 0,
+   "last_seen": "2026-12-24T21:41:16Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "broadcom-patches-13-vmware-flaws-including-three-critical-vm-esc",
+   "title": "Broadcom patches 13 VMware flaws including three critical VM escape bugs",
+   "n_events": 1,
+   "last_seen": "2026-12-24T21:36:25.000Z",
+   "first_event_title": "Broadcom patches 13 VMware flaws, including three critical VM escape bugs https:// cyberwaypoint.io/brief/2026-12 -20-vmware-vmsa-2026-0012-"
+  },
+  {
+   "id": "kfc-japan-warns-of-data-breach-affecting-up-to-17-45-million-cus",
+   "title": "KFC Japan warns of data breach affecting up to 17.45 million customers",
+   "n_events": 12,
+   "last_seen": "2026-12-24T20:45:19.000Z",
+   "first_event_title": "KFC Japan warns of data breach affecting up to 17.45 million customers"
+  },
+  {
+   "id": "casio-says-yotpo-breach-exposed-1-35-million-customer-records",
+   "title": "Casio says Yotpo breach exposed 1.35 million customer records",
+   "n_events": 9,
+   "last_seen": "2026-12-24T20:30:04.000Z",
+   "first_event_title": "Casio says Yotpo breach exposed 1.35 million customer records"
+  },
+  {
+   "id": "carnegie-mellon-duke-face-ai-assisted-cyberattacks",
+   "title": "Carnegie Mellon, Duke Face AI-Assisted Cyberattacks",
+   "n_events": 11,
+   "last_seen": "2026-12-24T20:07:12.377Z",
+   "first_event_title": "Carnegie Mellon, Duke Face AI-Assisted Cyberattacks"
+  },
+  {
+   "id": "yazio-data-breach-exposes-personal-data-of-26-5-million-users",
+   "title": "Yazio data breach exposes personal data of 26.5 million users",
+   "n_events": 15,
+   "last_seen": "2026-12-24T20:01:32.000Z",
+   "first_event_title": "Yazio data breach exposes personal data of 26.5 million users"
+  },
+  {
+   "id": "australian-agencies-pause-online-services-over-holidays-to-thwar",
+   "title": "Australian agencies pause online services over holidays to thwart hackers",
+   "n_events": 4,
+   "last_seen": "2026-12-24T20:00:03.000Z",
+   "first_event_title": "Australian agencies pause online services over holidays to thwart hackers"
+  },
+  {
+   "id": "hackers-plant-card-skimming-loaders-on-300-payment-pages-includi",
+   "title": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals",
+   "n_events": 10,
+   "last_seen": "2026-12-24T19:46:42.000Z",
+   "first_event_title": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals"
+  },
+  {
+   "id": "muziker-data-breach-exposes-customer-records-and-bank-details",
+   "title": "Muziker data breach exposes customer records and bank details",
+   "n_events": 1,
+   "last_seen": "2026-12-24T19:01:32.000Z",
+   "first_event_title": "Muziker Reports Data Breach Exposing Customer Records and Bank Details Muziker confirmed that an unauthorized person accessed its systems on"
+  },
+  {
+   "id": "a-requiem-for-cryptography-research",
+   "title": "A requiem for cryptography research",
+   "n_events": 0,
+   "last_seen": "2026-12-24T18:35:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "2-2",
+   "title": "[\uc77c\ubcf8 \uc560\ub2c8\uba54\uc774\uc158]\u8ee2\u751f\u8cb4\u65cf\u3001\u9451\u5b9a\u30b9\u30ad\u30eb\u3067\u6210\u308a\u4e0a\u304c\u308b 2\uae30(\uc804\uc0dd \uadc0\uc871, \uac10\uc815 \uc2a4\ud0ac\ub85c \uc131\uacf5\ud558\ub2e4.2\uae30)",
+   "n_events": 0,
+   "last_seen": "2026-12-24T15:06:14Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1300",
+   "title": "Adobe security advisory (AV26-1300)",
+   "n_events": 2,
+   "last_seen": "2026-12-23T15:53:14Z",
+   "first_event_title": "Adobe security advisory (AV26-1300)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "compromised-credentials-how-to-find-them-across-your-developer-f-13753",
+   "title": "Compromised Credentials: How to Find Them Across Your Developer Fleet Before Attackers Do",
+   "n_events": 1,
+   "last_seen": "2026-12-22T16:00:00Z",
+   "first_event_title": "Compromised Credentials: How to Find Them Across Your Developer Fleet Before Attackers Do"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 37,
+   "last_seen": "2026-12-24T04:00:00Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 4,
+   "last_seen": "2026-12-23T08:35:04.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "cve-2026-126983-nonce-reuse-weakness-in-smb-3-1-1",
+   "title": "CVE-2026-126983: nonce reuse weakness in SMB 3.1.1",
+   "n_events": 11,
+   "last_seen": "2026-12-24T18:30:07.000Z",
+   "first_event_title": "Microsoft is aware of CVE-2026-126983, a nonce reuse weakness in SMB 3.1.1 that impacts many SMB implementations including Windows. An attac"
+  },
+  {
+   "id": "redwire-ransomware-group-targets-u-s-health-systems",
+   "title": "RedWire ransomware group targets U.S. health systems",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:17:57.000Z",
+   "first_event_title": "NEW by me: RedWire: a new group that has been hitting health systems So far this month, they have listed 5 U.S. health-related entities and "
+  },
+  {
+   "id": "ardian-confirms-crm-breach-as-whitearmor-hackers-claim-581gb-dat",
+   "title": "Ardian confirms CRM breach as WhiteArmor hackers claim 581GB data theft",
+   "n_events": 1,
+   "last_seen": "2026-12-21T18:49:22.000Z",
+   "first_event_title": "French investment firm Ardian confirms a CRM breach as WhiteArmor hackers claim to have stolen 581GB of data, including investor contacts, e"
+  },
+  {
+   "id": "maersk-confirms-data-breach-as-whitearmor-ransomware-demands-5-m",
+   "title": "Maersk confirms data breach as WhiteArmor ransomware demands $5 million",
+   "n_events": 20,
+   "last_seen": "2026-11-13T19:46:38.593Z",
+   "first_event_title": "Maersk confirms data breach as WhiteArmor ransomware demands $5 million"
+  },
+  {
+   "id": "cloudsek-allegedly-hit-by-cyberattack-whitearmor-hackers-claim-d",
+   "title": "CloudSEK allegedly hit by cyberattack, WhiteArmor hackers claim data theft",
+   "n_events": 0,
+   "last_seen": "2026-12-23T12:40:46Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "vexy-ransomware-attack-on-german-organization",
+   "title": "Vexy Ransomware Attack on German Organization",
+   "n_events": 1,
+   "last_seen": "2026-12-01T00:05:45Z",
+   "first_event_title": "Vexy Ransomware Attack on German Organization"
+  }
+ ]
+}

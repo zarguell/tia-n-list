@@ -1,0 +1,5 @@
+RedWire claimed responsibility on December 25, 2026 for a cyberattack on Saia (saia.com), a US less-than-truckload freight carrier, and said it was leaking stolen data. Its statement lists 447 MB compressed containing 201,000 cargo claim records with claimant and customer names, pay-to addresses, claim amounts, adjusters, and shipper and consignee details, plus 7,088 shipment records and 2,023 bills of lading.
+
+Cargo claim records with pay-to addresses and amounts are useful raw material for payment diversion fraud, even apart from privacy exposure, because they show who gets paid, how much, and in connection with which shipments. The shipment and bill of lading records add consignee and routing detail that could support narrower, more convincing fraud attempts against Saia customers.
+
+Saia has not been quoted in the report, so the leak contents remain RedWire's claim. Watch for a Saia statement, notification to affected claimants or shippers, and any evidence that the posted data matches real claims rather than an inflated listing.
