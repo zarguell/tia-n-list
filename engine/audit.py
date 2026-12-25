@@ -325,6 +325,10 @@ _ok, _detail, _ghosts = jc.dedup_invariants(_all_stories)
 check("dedup_invariants", _ok, _detail)
 _hok, _hdetail = jc.id_hygiene(DATA)
 check("id_hygiene", _hok, _hdetail)
+_atk_ok, _atk_detail = jc.attack_table_drift(
+    os.path.join(DATA, "attack", "techniques.json"),
+    os.path.join(DATA, "attack", "release-snapshot.json"))
+check("attack_drift", _atk_ok, _atk_detail)
 _tel_problems, _tel_info = jc.triage_telemetry(
     os.path.join(LOG_ROOT, "cronman"), os.path.join(DATA, "triage"), NOW)
 check("triage_drift", not _tel_problems, "; ".join(_tel_problems) or _tel_info)
