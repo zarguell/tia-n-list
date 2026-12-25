@@ -1,0 +1,3 @@
+France has suspended online fine payments after ANSSI confirmed a compromise, in a development reported on 25 December through hol.org posts linking to its account of the ANTAI fine-payment service. The available posts give the suspension and the ANSSI confirmation but no technical detail on the intrusion, its timing, or the systems reached.
+
+What to watch is whether French authorities publish the ANSSI findings, confirm whether payment or personal data was accessed, and say when online fine payment will resume. Until that scope is confirmed, the suspension itself is the operational fact: people who pay fines online in France lose that channel while the compromise is being assessed.
