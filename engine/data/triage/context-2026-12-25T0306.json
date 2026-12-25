@@ -1,0 +1,879 @@
+{
+ "date": "2026-12-25",
+ "decisions_path": "engine/data/triage/decisions-2026-12-25T0306.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA/EU KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:65699e776b796a6b",
+   "title": "Webmin",
+   "source": "nvd.nist.gov",
+   "published_at": "2026-12-25T03:00:08Z",
+   "cves": [
+    "CVE-2026-158983",
+    "CVE-2026-159154"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Classification: Severe, Solution: Official Fix, Exploit Maturity: Not Defined, CVSSv3.1: 8.8, CVEs: CVE-2026-158983, CVE-2026-159154, Summary: CVE-2026-158983: Webmin through 2.680 contains an incorrect authorization vul"
+  },
+  {
+   "id": "rss:f6ee9a19b2714597",
+   "title": "Vulnerabilities in MongoDB Ops Manager Server",
+   "source": "nvd.nist.gov",
+   "published_at": "2026-12-25T03:00:07Z",
+   "cves": [
+    "CVE-2026-155099",
+    "CVE-2026-159120"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Classification: Critical, Solution: Official Fix, Exploit Maturity: Not Defined, CVSSv3.1: 9.5, CVEs: CVE-2026-159120, CVE-2026-155099, Summary: CVE-2026-159120: Account takeover via reset-token leak in empty-password lo"
+  },
+  {
+   "id": "rss:49239fd03b508c1e",
+   "title": "Security update for Dell System Update (DSU) Vulnerabilities",
+   "source": "dell.com",
+   "published_at": "2026-12-25T03:00:06Z",
+   "cves": [
+    "CVE-2026-128930",
+    "CVE-2026-128932",
+    "CVE-2026-128937",
+    "CVE-2026-128940",
+    "CVE-2026-128946",
+    "CVE-2026-128949",
+    "CVE-2026-128953",
+    "CVE-2026-128955",
+    "CVE-2026-152239"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Classification: Critical, Solution: Official Fix, Exploit Maturity: Not Defined, CVSSv3.1: 9.8, CVEs: CVE-2026-128955, CVE-2026-128953, CVE-2026-128949, CVE-2026-128940, CVE-2026-128930, CVE-2026-128932, CVE-2026-128946,"
+  },
+  {
+   "id": "rss:60c098ff2b731faf",
+   "title": "Multible vulnerabilities in Apache Artemis",
+   "source": "nvd.nist.gov",
+   "published_at": "2026-12-25T03:00:05Z",
+   "cves": [
+    "CVE-2026-107367",
+    "CVE-2026-110722",
+    "CVE-2026-111599",
+    "CVE-2026-115500",
+    "CVE-2026-118033",
+    "CVE-2026-119698",
+    "CVE-2026-119815",
+    "CVE-2026-120748",
+    "CVE-2026-120750",
+    "CVE-2026-120751",
+    "CVE-2026-125305",
+    "CVE-2026-126038",
+    "CVE-2026-93392",
+    "CVE-2026-96397",
+    "CVE-2026-96811",
+    "CVE-2026-97153"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Classification: Severe, Solution: Official Fix, Exploit Maturity: Not Defined, CVSSv3.1: 8.8, CVEs: CVE-2026-111599, CVE-2026-96811, CVE-2026-93392, CVE-2026-96397, CVE-2026-126038, CVE-2026-125305, CVE-2026-120748, CVE-"
+  },
+  {
+   "id": "rss:6d1d1ad8693cbb59",
+   "title": "Open WebUI: Previewed pages can reach the terminal server API via parent segments in the browser preview path",
+   "source": "nvd.nist.gov",
+   "published_at": "2026-12-25T03:00:04Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Classification: Critical, Solution: Official Fix, Exploit Maturity: Proof-of-Concept, CVSSv3.1: 9.6, CVEs: , Summary: Open WebUI is a self-hosted artificial intelligence platform designed to operate entirely offline. Sta"
+  },
+  {
+   "id": "rss:7ed731bba9e53d88",
+   "title": "Vulnerability in Forgejo",
+   "source": "nvd.nist.gov",
+   "published_at": "2026-12-25T03:00:03Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Classification: Critical, Solution: Official Fix, Exploit Maturity: Functional, CVSSv3.1: 9.9, CVEs: , Summary: Forgejo before 15.0.15 and 16.x before 17.0.5 allows execution of an attacker-supplied workflow with a pull_"
+  },
+  {
+   "id": "masto:117844604534282489",
+   "title": "Microsoft launches Windows 11 WESP to shift antivirus tools from the kernel to user mode, cutting crash risks as Bitdefender and CrowdStrike",
+   "source": "securityonline.info",
+   "published_at": "2026-12-25T02:32:41.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Microsoft launches Windows 11 WESP to shift antivirus tools from the kernel to user mode, cutting crash risks as Bitdefender and CrowdStrike  via Mastodon https://securityonline.info/windows-11-wesp-antivirus-user-mode/?"
+  },
+  {
+   "id": "masto:117844602818240245",
+   "title": "ZeroTier has confirmed attackers accessed its systems, and its Christmas Day announcement includes action for customers. Businesses and IT p",
+   "source": "unauthorisedaccess.co.uk",
+   "published_at": "2026-12-25T02:32:15.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "ZeroTier has confirmed attackers accessed its systems, and its Christmas Day announcement includes action for customers. Businesses and IT p  via Mastodon https://unauthorisedaccess.co.uk/news/zerotier-break-in/ "
+  },
+  {
+   "id": "masto:117844559773932727",
+   "title": "NCSC waarschuwt: AI maakt kersthacks minutenwerk bij onderbezette IT-afdelingen https:// desnips.nl/26d86a9-cybersecuri ty-hackers/ # Cybers",
+   "source": "desnips.nl",
+   "published_at": "2026-12-25T02:21:19.795Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "NCSC waarschuwt: AI maakt kersthacks minutenwerk bij onderbezette IT-afdelingen https:// desnips.nl/26d86a9-cybersecuri ty-hackers/ # Cybers  via Mastodon https://desnips.nl/26d86a9-cybersecurity-hackers/ "
+  },
+  {
+   "id": "masto:117844555728439003",
+   "title": "Unauthorized security testing using artificial intelligence Source: The Register - Security Read: https://www. theregister.com/security/2026",
+   "source": "www.theregister.com",
+   "published_at": "2026-12-25T02:20:18.035Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Unauthorized security testing using artificial intelligence Source: The Register - Security Read: https://www. theregister.com/security/2026  via Mastodon https://www.theregister.com/security/2026/12/24/artex-agents-pose"
+  },
+  {
+   "id": "masto:117844555078890709",
+   "title": "Healthcare data breach affects over one million people A healthcare provider in Singapore recently suffered a data breach impacting over one",
+   "source": "www.bleepingcomputer.com",
+   "published_at": "2026-12-25T02:20:08.123Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Healthcare data breach affects over one million people A healthcare provider in Singapore recently suffered a data breach impacting over one  via Mastodon https://www.bleepingcomputer.com/news/security/singapore-healthca"
+  },
+  {
+   "id": "masto:117844447540591682",
+   "title": "\ud83e\udd16 Actively exploited: 3 critical unauthenticated flaws in Trellix HX appliances. CVE-2026-13403 (CVSS 10.0, SSRF in PDF generation) allows c",
+   "source": "thehackernews.com",
+   "published_at": "2026-12-25T01:52:46.000Z",
+   "cves": [
+    "CVE-2026-107101",
+    "CVE-2026-107105",
+    "CVE-2026-13403"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83e\udd16 Actively exploited: 3 critical unauthenticated flaws in Trellix HX appliances. CVE-2026-13403 (CVSS 10.0, SSRF in PDF generation) allows c  via Mastodon https://thehackernews.com/2026/12/attackers-exploit-3-critical-tr"
+  },
+  {
+   "id": "masto:117844410647135492",
+   "title": "AirDrop: researchers report a 0-click attack that gets past Contacts Only Security firm Calif says the certificate flaw Apple fixed in iOS 2",
+   "source": "calif.io",
+   "published_at": "2026-12-25T01:43:23.000Z",
+   "cves": [
+    "CVE-2026-114015"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "AirDrop: researchers report a 0-click attack that gets past Contacts Only Security firm Calif says the certificate flaw Apple fixed in iOS 2  via Mastodon https://calif.io/research/airdrop "
+  },
+  {
+   "id": "masto:117844319340381755",
+   "title": "chainbot update: from 12 to 155 attack modules enabled in the worm's public settings, in less than 23 hours. Targets include Cisco ASA, Fort",
+   "source": "research.ohiiho.com",
+   "published_at": "2026-12-25T01:20:08.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "chainbot update: from 12 to 155 attack modules enabled in the worm's public settings, in less than 23 hours. Targets include Cisco ASA, Fort  via Mastodon https://research.ohiiho.com/reports/2026-12-chainbot-linux-worm/ "
+  },
+  {
+   "id": "masto:117844255457456291",
+   "title": "\ud83d\udcf0 Se esperan ciberataques m\u00e1s sofisticados gracias a la IA en 2027: Expertos llaman a prepararse sin caer en la alarma Frente a recientes in",
+   "source": "www.emol.com",
+   "published_at": "2026-12-25T01:03:55.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83d\udcf0 Se esperan ciberataques m\u00e1s sofisticados gracias a la IA en 2027: Expertos llaman a prepararse sin caer en la alarma Frente a recientes in  via Mastodon https://www.emol.com/noticias/Tecnologia/2026/12/24/1220942/ciber"
+  },
+  {
+   "id": "masto:117844242329560385",
+   "title": "A backdoor hidden inside an apparently helpful change spent a year in a routine Linux maintenance tool. It reached Debian and Ubuntu package",
+   "source": "unauthorisedaccess.co.uk",
+   "published_at": "2026-12-25T01:00:35.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "A backdoor hidden inside an apparently helpful change spent a year in a routine Linux maintenance tool. It reached Debian and Ubuntu package  via Mastodon https://unauthorisedaccess.co.uk/news/anacron-backdoor-debian-ubu"
+  },
+  {
+   "id": "rss:aae1110a5d581fa4",
+   "title": "Healthcare Sector Gets New AI-Focused Playbooks",
+   "source": "darkreading.com",
+   "published_at": "2026-12-23T18:49:38Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Two new playbooks from the Coalition for Health AI aim to help healthcare organizations defend against AI attacks and strengthen security operations. "
+  },
+  {
+   "id": "rss:d099ad3a74dbcb4b",
+   "title": "Adobe security advisory (AV26-1300)",
+   "source": "cyber.gc.ca",
+   "published_at": "2026-12-23T15:53:14Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Serial Number: AV26-1300 Date: December 23, 2026 As of December 22, 2026, Adobe is affected by a vulnerability in the following products: Adobe Experience Manager 6.5 Prior to or equal to Service Pack 26 Hotfix for GRANI"
+  },
+  {
+   "id": "rss:4fe44d2a39d36637",
+   "title": "PHP Group security advisory (AV26-1299)",
+   "source": "cyber.gc.ca",
+   "published_at": "2026-12-23T15:40:47Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Serial Number: AV26-1299 Date: December 23, 2026 As of December 17, 2026, PHP Group is affected by a vulnerability in the following product: PHP Prior to 8.2.37 Prior to 8.3.38 Prior to 8.4.29 Prior to 8.5.14 Prior to 8."
+  },
+  {
+   "id": "rss:cd7b6ebce037131d",
+   "title": "HPE security advisory (AV26-1298)",
+   "source": "cyber.gc.ca",
+   "published_at": "2026-12-23T15:30:27Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Serial Number: AV26-1298 Date: December 23, 2026 As of December 18, 2026, Hewlett Packard Enterprise (HPE) is affected by a vulnerability in the following product: HPE Integrated Lights-Out Prior to or equal to 1.25.02 P"
+  },
+  {
+   "id": "rss:89fd830bfa85d6bd",
+   "title": "Rilevate vulnerabilit\u00e0 in prodotti Progress Sitefinity",
+   "source": "acn.gov.it",
+   "published_at": "2026-12-23T13:08:13Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Rilevate due vulnerabilit\u00e0, di cui una con gravit\u00e0 \u201calta\u201d, in Progress Sitefinity, noto CMS utilizzato per creare e gestire siti web. Tale vulnerabilit\u00e0, qualora sfruttata, potrebbe consentire ad un utente malintenzionat"
+  },
+  {
+   "id": "rss:94103f6954f418c5",
+   "title": "TeamViewer security advisory (AV26-1297)",
+   "source": "cyber.gc.ca",
+   "published_at": "2026-12-23T12:58:44Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Serial Number: AV26-1297 Date: December 23, 2026 As of December 22, 2026, TeamViewer is affected by vulnerabilities in the following products: TeamViewer Full Client (Linux) Prior to 15.85.6 Prior to 14.7.48901 Prior to "
+  },
+  {
+   "id": "rss:ab5f3155a74d1d9b",
+   "title": "NCSC-2026-0596 [1.00] [M/H] Kwetsbaarheden verholpen in Adobe Photoshop",
+   "source": "advisories.ncsc.nl",
+   "published_at": "2026-12-23T12:22:36Z",
+   "cves": [
+    "CVE-2026-140227",
+    "CVE-2026-140228"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Adobe heeft 2 kwetsbaarheden verholpen in Adobe Photoshop voor Windows en macOS. Het gaat om Adobe Photoshop 2027 28.0 en eerder en Adobe Photoshop 2026 27.11.1 en eerder. De kwetsbaarheden met kenmerk CVE-2026-140227 en"
+  },
+  {
+   "id": "rss:3fbd3207b0d1c904",
+   "title": "NCSC-2026-0595 [1.00] [M/H] Kwetsbaarheden verholpen in Adobe Experience Manager en Adobe Experience Manager Forms",
+   "source": "advisories.ncsc.nl",
+   "published_at": "2026-12-23T12:19:53Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Adobe heeft meerdere kwetsbaarheden verholpen in Adobe Experience Manager en Adobe Experience Manager Forms. Adobe heeft beveiligingsupdates uitgebracht voor Adobe Experience Manager (AEM) en Adobe Experience Manager For"
+  },
+  {
+   "id": "rss:ab85d201ec003804",
+   "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+   "source": "cisa.gov",
+   "published_at": "2026-12-23T12:00:00Z",
+   "cves": [
+    "CVE-2026-125615",
+    "CVE-2026-144980",
+    "CVE-2026-156441",
+    "CVE-2026-156442"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "CISA has added four new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-125615 Six Apart Movable Type OS Command Injection Vulnerability CVE-2026-"
+  },
+  {
+   "id": "rss:a97723ff1250c74f",
+   "title": "GL.iNet: rilevate vulnerabilit\u00e0 in diversi modelli di router e KVM",
+   "source": "acn.gov.it",
+   "published_at": "2026-12-23T11:28:05Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Rilevate 4 vulnerabilit\u00e0, di cui due con gravit\u00e0 \u201ccritica\u201d, che interessano il firmware di diversi modelli di router e KVM di GL.iNet. Tali vulnerabilit\u00e0, qualora sfruttate, potrebbero consentire ad un attaccante di elud"
+  },
+  {
+   "id": "rss:7c1a220d3034cf39",
+   "title": "Adobe Photoshop: Mehrere Schwachstellen erm\u00f6glichen Codeausf\u00fchrung",
+   "source": "wid.cert-bund.de",
+   "published_at": "2026-12-23T11:00:49Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Es bestehen mehrere Schwachstellen in Adobe Photoshop. Ein Angreifer kann diese ausnutzen, um Schadcode auszuf\u00fchren. Zur Ausnutzung gen\u00fcgt es, eine b\u00f6sartig gestaltete Datei zu \u00f6ffnen. "
+  },
+  {
+   "id": "rss:47db0eca12fa88ad",
+   "title": "Vulnerabilities in DRIMO CMS software",
+   "source": "cert.pl",
+   "published_at": "2026-12-23T10:55:00Z",
+   "cves": [
+    "CVE-2026-123821",
+    "CVE-2026-123823"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "CERT Polska has received a report about 3 vulnerabilities (from CVE-2026-123821 to CVE-2026-123823) found in DRIMO CMS software. "
+  },
+  {
+   "id": "rss:2b7bfc43a682c1b8",
+   "title": "Samba: disponibile PoC per lo sfruttamento della CVE-2026-125632",
+   "source": "acn.gov.it",
+   "published_at": "2026-12-23T10:07:12Z",
+   "cves": [
+    "CVE-2026-125632"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Disponibile un Proof of Concept (PoC) per lo sfruttamento della CVE-2026-125632 \u2013 gi\u00e0 sanata dal vendor \u2013 presente in Samba. "
+  },
+  {
+   "id": "rss:1689b055af539d94",
+   "title": "Aggiornamenti di sicurezza per prodotti MongoDB",
+   "source": "acn.gov.it",
+   "published_at": "2026-12-23T09:30:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "MongoDB ha rilasciato aggiornamenti di sicurezza per sanare 2 vulnerabilit\u00e0, di cui una con gravit\u00e0 \u201ccritica\u201d, in Ops Manager. Tale vulnerabilit\u00e0, qualora sfruttata, potrebbe consentire a un utente malintenzionato non au"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "cve-2026-159154-webmin-privilege-escalation-fixed-in-2-680",
+   "title": "CVE-2026-159154: Webmin fixes privilege elevation in version 2.680",
+   "n_events": 2,
+   "last_seen": "2026-12-25T03:00:08Z",
+   "first_event_title": "CVE-2026-159154: Webmin fixes privilege elevation in version 2.680"
+  },
+  {
+   "id": "mongodb-reports-40-security-flaws-affecting-server-versions-7-0",
+   "title": "MongoDB Reports 40 Security Flaws Affecting Server Versions 7.0, 8.0, 8.3 and 9.0",
+   "n_events": 2,
+   "last_seen": "2026-12-25T03:00:07Z",
+   "first_event_title": "MongoDB Reports 40 Security Flaws Affecting Server Versions 7.0, 8.0, 8.3 and 9.0"
+  },
+  {
+   "id": "security-update-for-dell-system-update-dsu-vulnerabilities",
+   "title": "Security update for Dell System Update (DSU) Vulnerabilities",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:00:06Z",
+   "first_event_title": "Security update for Dell System Update (DSU) Vulnerabilities"
+  },
+  {
+   "id": "multible-vulnerabilities-in-apache-artemis",
+   "title": "Multible vulnerabilities in Apache Artemis",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:00:05Z",
+   "first_event_title": "Multible vulnerabilities in Apache Artemis"
+  },
+  {
+   "id": "open-webui-previewed-pages-can-reach-the-terminal-server-api-via",
+   "title": "Open WebUI: Previewed pages can reach the terminal server API via parent segments in the browser preview path",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:00:04Z",
+   "first_event_title": "Open WebUI: Previewed pages can reach the terminal server API via parent segments in the browser preview path"
+  },
+  {
+   "id": "vulnerability-in-forgejo",
+   "title": "Vulnerability in Forgejo",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:00:03Z",
+   "first_event_title": "Vulnerability in Forgejo"
+  },
+  {
+   "id": "singapore-health-group-investigates-cyberattack",
+   "title": "Singapore Health Group Investigates Cyberattack",
+   "n_events": 7,
+   "last_seen": "2026-12-25T02:20:08.123Z",
+   "first_event_title": "Singapore Health Group Investigates Cyberattack"
+  },
+  {
+   "id": "three-critical-trellix-hx-console-flaws-include-unauthenticated",
+   "title": "Three critical vulnerabilities in Trellix HX Console: CVE-2026-13403 (CVSS 10.0) allows unauthenticated command execution",
+   "n_events": 17,
+   "last_seen": "2026-12-25T01:52:46.000Z",
+   "first_event_title": "Three critical vulnerabilities in Trellix HX Console: CVE-2026-13403 (CVSS 10.0) allows unauthenticated command execution"
+  },
+  {
+   "id": "apple-ios-and-ipados-27-3-1-fix-exploited-mobilebackup-flaw",
+   "title": "Apple iOS and iPadOS 27.3.1 fix exploited MobileBackup flaw",
+   "n_events": 42,
+   "last_seen": "2026-12-25T01:43:23.000Z",
+   "first_event_title": "About the security content of iOS 27.3.1 and iPadOS 27.3.1 - Apple Support"
+  },
+  {
+   "id": "chainbot-linux-worm-written-in-go-steals-ssh-ai-cloud-and-github",
+   "title": "Chainbot Linux worm written in Go steals SSH, AI, cloud and GitHub secrets",
+   "n_events": 2,
+   "last_seen": "2026-12-25T01:20:08.000Z",
+   "first_event_title": "LIVE: chainbot, a new Linux worm written in Go. It can steal SSH, AI, cloud, and GitHub secrets, and use infected servers to attack others. "
+  },
+  {
+   "id": "samba-fixes-flaws-allowing-domain-takeover",
+   "title": "Samba fixes flaws allowing domain takeover",
+   "n_events": 14,
+   "last_seen": "2026-12-25T00:31:31.000Z",
+   "first_event_title": "Samba Fixes Flaws Allowing Domain Takeover, Some Without a Login Samba fixed a long list of flaws on December 17, 2026, several allowing Act"
+  },
+  {
+   "id": "exposed-servers-reveal-how-ai-agents-are-going-after-the-us-gove",
+   "title": "Exposed servers reveal how AI agents are going after the US government",
+   "n_events": 2,
+   "last_seen": "2026-12-25T00:17:30.472Z",
+   "first_event_title": "Exposed servers reveal how AI agents are going after the US government"
+  },
+  {
+   "id": "debian-anacron-package-contained-a-backdoor-since-2025",
+   "title": "Debian anacron package contained a backdoor since 2025",
+   "n_events": 3,
+   "last_seen": "2026-12-25T00:17:27.521Z",
+   "first_event_title": "# Anacron has contained a backdoor since 2025. The backdoor allows an attacker to run a 4KB payload matching a specific sha256 hash as root."
+  },
+  {
+   "id": "booba-team-strikes-los-angeles-homeless-services-authority",
+   "title": "Booba Team Strikes Los Angeles Homeless Services Authority",
+   "n_events": 1,
+   "last_seen": "2026-12-25T00:00:51Z",
+   "first_event_title": "Booba Team Strikes Los Angeles Homeless Services Authority"
+  },
+  {
+   "id": "papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks",
+   "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
+   "n_events": 12,
+   "last_seen": "2026-12-24T23:51:01.000Z",
+   "first_event_title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks"
+  },
+  {
+   "id": "guitar-center-breach-exposes-4-37-million-payment-card-records",
+   "title": "Guitar Center breach exposes 4.37 million payment card records",
+   "n_events": 0,
+   "last_seen": "2026-12-24T23:25:27.634Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "australia-says-criminal-groups-not-state-actors-are-behind-a-wav",
+   "title": "Australia Attributes Breach Wave to Offshore Criminal Syndicates",
+   "n_events": 10,
+   "last_seen": "2026-12-24T23:15:18.000Z",
+   "first_event_title": "Australia Says Criminal Groups, Not State Actors, Are Behind a Wave of Cyberattacks"
+  },
+  {
+   "id": "548-linux-kernel-cves-land-in-one-day-led-by-14-year-old-local-k",
+   "title": "548 Linux Kernel CVEs Land in One Day, Led by 14-Year-Old Local Kernel Memory Read Vulnerability",
+   "n_events": 7,
+   "last_seen": "2026-12-24T23:01:44.000Z",
+   "first_event_title": "548 Linux Kernel CVEs Land in One Day, Led by 14-Year-Old Local Kernel Memory Read Vulnerability"
+  },
+  {
+   "id": "the-case-for-boring-cybersecurity-why-the-basics-still-do-the-he",
+   "title": "The Case for Boring Cybersecurity: Why the Basics Still Do the Heavy Lifting",
+   "n_events": 0,
+   "last_seen": "2026-12-24T22:36:56.699Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "a-christmas-present-headless-for-non-commercial",
+   "title": "A Christmas Present: Headless for Non-Commercial",
+   "n_events": 0,
+   "last_seen": "2026-12-24T21:41:16Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "broadcom-patches-13-vmware-flaws-including-three-critical-vm-esc",
+   "title": "Broadcom patches 13 VMware flaws including three critical VM escape bugs",
+   "n_events": 1,
+   "last_seen": "2026-12-24T21:36:25.000Z",
+   "first_event_title": "Broadcom patches 13 VMware flaws, including three critical VM escape bugs https:// cyberwaypoint.io/brief/2026-12 -20-vmware-vmsa-2026-0012-"
+  },
+  {
+   "id": "kfc-japan-warns-of-data-breach-affecting-up-to-17-45-million-cus",
+   "title": "KFC Japan warns of data breach affecting up to 17.45 million customers",
+   "n_events": 12,
+   "last_seen": "2026-12-24T20:45:19.000Z",
+   "first_event_title": "KFC Japan warns of data breach affecting up to 17.45 million customers"
+  },
+  {
+   "id": "casio-says-yotpo-breach-exposed-1-35-million-customer-records",
+   "title": "Casio says Yotpo breach exposed 1.35 million customer records",
+   "n_events": 9,
+   "last_seen": "2026-12-24T20:30:04.000Z",
+   "first_event_title": "Casio says Yotpo breach exposed 1.35 million customer records"
+  },
+  {
+   "id": "carnegie-mellon-duke-face-ai-assisted-cyberattacks",
+   "title": "Carnegie Mellon, Duke Face AI-Assisted Cyberattacks",
+   "n_events": 11,
+   "last_seen": "2026-12-24T20:07:12.377Z",
+   "first_event_title": "Carnegie Mellon, Duke Face AI-Assisted Cyberattacks"
+  },
+  {
+   "id": "yazio-data-breach-exposes-personal-data-of-26-5-million-users",
+   "title": "Yazio data breach exposes personal data of 26.5 million users",
+   "n_events": 15,
+   "last_seen": "2026-12-24T20:01:32.000Z",
+   "first_event_title": "Yazio data breach exposes personal data of 26.5 million users"
+  },
+  {
+   "id": "australian-agencies-pause-online-services-over-holidays-to-thwar",
+   "title": "Australian agencies pause online services over holidays to thwart hackers",
+   "n_events": 4,
+   "last_seen": "2026-12-24T20:00:03.000Z",
+   "first_event_title": "Australian agencies pause online services over holidays to thwart hackers"
+  },
+  {
+   "id": "hackers-plant-card-skimming-loaders-on-300-payment-pages-includi",
+   "title": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals",
+   "n_events": 10,
+   "last_seen": "2026-12-24T19:46:42.000Z",
+   "first_event_title": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals"
+  },
+  {
+   "id": "muziker-data-breach-exposes-customer-records-and-bank-details",
+   "title": "Muziker data breach exposes customer records and bank details",
+   "n_events": 1,
+   "last_seen": "2026-12-24T19:01:32.000Z",
+   "first_event_title": "Muziker Reports Data Breach Exposing Customer Records and Bank Details Muziker confirmed that an unauthorized person accessed its systems on"
+  },
+  {
+   "id": "a-requiem-for-cryptography-research",
+   "title": "A requiem for cryptography research",
+   "n_events": 0,
+   "last_seen": "2026-12-24T18:35:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "cve-2026-126983-nonce-reuse-weakness-in-smb-3-1-1",
+   "title": "CVE-2026-126983: nonce reuse weakness in SMB 3.1.1",
+   "n_events": 11,
+   "last_seen": "2026-12-24T18:30:07.000Z",
+   "first_event_title": "Microsoft is aware of CVE-2026-126983, a nonce reuse weakness in SMB 3.1.1 that impacts many SMB implementations including Windows. An attac"
+  },
+  {
+   "id": "hacker-breaches-w3c-via-critical-html-validator-flaw-steals-acco",
+   "title": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes",
+   "n_events": 15,
+   "last_seen": "2026-12-24T18:30:03.000Z",
+   "first_event_title": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes"
+  },
+  {
+   "id": "ivanti-takes-cloud-itsm-offline-after-attackers-use-stolen-crede",
+   "title": "Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365",
+   "n_events": 39,
+   "last_seen": "2026-12-24T18:27:32.000Z",
+   "first_event_title": "Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365"
+  },
+  {
+   "id": "digicert-barnes-noble-sites-compromised-to-steal-credit-cards",
+   "title": "DigiCert, Barnes & Noble sites compromised to steal credit cards",
+   "n_events": 14,
+   "last_seen": "2026-12-24T18:22:39.118Z",
+   "first_event_title": "DigiCert, Barnes & Noble sites compromised to steal credit cards"
+  },
+  {
+   "id": "yodeck-cloud-breach-pushed-malicious-code-to-signage-players",
+   "title": "Yodeck cloud breach pushed malicious code to signage players",
+   "n_events": 2,
+   "last_seen": "2026-12-24T18:01:32.000Z",
+   "first_event_title": "Yodeck Cloud Breach Pushed Malicious Code to Customer Signage Players An intruder entered Yodeck's cloud through a file conversion component"
+  },
+  {
+   "id": "pentagon-unveils-new-cyber-strategy-that-highlights-ai-threats-a",
+   "title": "Pentagon unveils new cyber strategy that highlights AI threats and opportunities",
+   "n_events": 2,
+   "last_seen": "2026-12-24T17:36:29Z",
+   "first_event_title": "Pentagon unveils new cyber strategy that highlights AI threats and opportunities"
+  },
+  {
+   "id": "quantum-catdv-server-zero-day-exploited-in-the-wild",
+   "title": "Quantum CatDV Server zero-day exploited in the wild",
+   "n_events": 19,
+   "last_seen": "2026-12-24T17:17:34.756Z",
+   "first_event_title": "Quantum CatDV Server exploited zero-day (no CVE) The investigation indicates that attackers exploited a vulnerability in CatDV to create una"
+  },
+  {
+   "id": "is-the-chat-window-the-new-ida-binja",
+   "title": "Is The Chat Window The New IDA/Binja?",
+   "n_events": 0,
+   "last_seen": "2026-12-24T17:06:16Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "how-hackers-are-stealing-your-deepest-secrets-and-ai-is-helping",
+   "title": "How Hackers Are Stealing Your Deepest Secrets and AI is Helping",
+   "n_events": 0,
+   "last_seen": "2026-12-24T17:00:42Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "rust-based-suomirat-backdoor-with-worming-capabilities-deployed",
+   "title": "Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks",
+   "n_events": 8,
+   "last_seen": "2026-12-24T16:42:52.000Z",
+   "first_event_title": "Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks"
+  },
+  {
+   "id": "melbourne-dental-clinic-patients-warned-after-two-former-staff-s",
+   "title": "Melbourne Dental Clinic patients warned after two former staff steal private data",
+   "n_events": 2,
+   "last_seen": "2026-12-24T16:40:42Z",
+   "first_event_title": "Melbourne Dental Clinic patients warned after two former staff steal private data"
+  },
+  {
+   "id": "2-2",
+   "title": "[\uc77c\ubcf8 \uc560\ub2c8\uba54\uc774\uc158]\u8ee2\u751f\u8cb4\u65cf\u3001\u9451\u5b9a\u30b9\u30ad\u30eb\u3067\u6210\u308a\u4e0a\u304c\u308b 2\uae30(\uc804\uc0dd \uadc0\uc871, \uac10\uc815 \uc2a4\ud0ac\ub85c \uc131\uacf5\ud558\ub2e4.2\uae30)",
+   "n_events": 0,
+   "last_seen": "2026-12-24T15:06:14Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1300",
+   "title": "Adobe security advisory (AV26-1300)",
+   "n_events": 1,
+   "last_seen": "2026-12-23T15:53:14Z",
+   "first_event_title": "Adobe security advisory (AV26-1300)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "compromised-credentials-how-to-find-them-across-your-developer-f-13753",
+   "title": "Compromised Credentials: How to Find Them Across Your Developer Fleet Before Attackers Do",
+   "n_events": 1,
+   "last_seen": "2026-12-22T16:00:00Z",
+   "first_event_title": "Compromised Credentials: How to Find Them Across Your Developer Fleet Before Attackers Do"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 37,
+   "last_seen": "2026-12-24T04:00:00Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 4,
+   "last_seen": "2026-12-23T08:35:04.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "ncsc-2026-0596-1-00-m-h-kwetsbaarheden-verholpen-in-adobe-photos",
+   "title": "NCSC-2026-0596 [1.00] [M/H] Kwetsbaarheden verholpen in Adobe Photoshop",
+   "n_events": 1,
+   "last_seen": "2026-12-23T12:22:36Z",
+   "first_event_title": "NCSC-2026-0596 [1.00] [M/H] Kwetsbaarheden verholpen in Adobe Photoshop"
+  },
+  {
+   "id": "three-movable-type-vulnerabilities-exploited-in-attacks",
+   "title": "Three Movable Type Vulnerabilities Exploited in Attacks",
+   "n_events": 30,
+   "last_seen": "2026-12-24T14:04:53.000Z",
+   "first_event_title": "Three Movable Type Vulnerabilities Exploited in Attacks"
+  },
+  {
+   "id": "cisa-adds-six-known-exploited-vulnerabilities-to-catalog",
+   "title": "CISA adds six known exploited vulnerabilities to catalog",
+   "n_events": 94,
+   "last_seen": "2026-12-24T10:00:05.450Z",
+   "first_event_title": "I'm late in posting today but happy Patch Tuesday. CISA added 6 new vulnerabilities to the KEV Catalog, two are zero-days but only one is ne"
+  },
+  {
+   "id": "vulnerabilities-in-drimo-cms-software",
+   "title": "Vulnerabilities in DRIMO CMS software",
+   "n_events": 5,
+   "last_seen": "2026-12-23T12:00:38.000Z",
+   "first_event_title": "Vulnerabilities in DRIMO CMS software"
+  },
+  {
+   "id": "adobe-patches-two-critical-photoshop-vulnerabilities-cve-2026-14",
+   "title": "Adobe patches two critical Photoshop vulnerabilities (CVE-2026-140227, CVE-2026-140228)",
+   "n_events": 1,
+   "last_seen": "2026-12-24T08:10:36.803Z",
+   "first_event_title": "Adobe publishes important security updates for Photoshop on Windows and macOS. Two vulnerabilities enable exploitation on opening manipulated files."
+  },
+  {
+   "id": "adobe-photoshop-mehrere-schwachstellen-erm-glichen-codeausf-hrun",
+   "title": "Adobe Photoshop: Mehrere Schwachstellen erm\u00f6glichen Codeausf\u00fchrung",
+   "n_events": 1,
+   "last_seen": "2026-12-23T11:00:49Z",
+   "first_event_title": "Adobe Photoshop: Mehrere Schwachstellen erm\u00f6glichen Codeausf\u00fchrung"
+  },
+  {
+   "id": "hpe-security-advisory-av26-1298",
+   "title": "HPE security advisory (AV26-1298)",
+   "n_events": 1,
+   "last_seen": "2026-12-23T15:40:58Z",
+   "first_event_title": "HPE security advisory (AV26-1298)"
+  },
+  {
+   "id": "red-hat-security-advisory-av26-1291",
+   "title": "Red Hat security advisory (AV26-1291)",
+   "n_events": 0,
+   "last_seen": "2026-12-21T14:55:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "n8n-security-advisory-av26-836",
+   "title": "N8n security advisory (AV26-836)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T19:50:44Z",
+   "first_event_title": "N8n security advisory (AV26-836)"
+  },
+  {
+   "id": "ibm-security-advisory-av26-1162",
+   "title": "IBM security advisory (AV26-1162)",
+   "n_events": 1,
+   "last_seen": "2026-11-16T14:50:50Z",
+   "first_event_title": "IBM security advisory (AV26-1162)"
+  },
+  {
+   "id": "healthcare-sector-gets-new-ai-focused-playbooks",
+   "title": "Healthcare Sector Gets New AI-Focused Playbooks",
+   "n_events": 1,
+   "last_seen": "2026-12-23T18:49:38Z",
+   "first_event_title": "Healthcare Sector Gets New AI-Focused Playbooks"
+  },
+  {
+   "id": "red-hat-security-advisory-av26-1264",
+   "title": "Red Hat security advisory (AV26-1264)",
+   "n_events": 1,
+   "last_seen": "2026-12-14T13:40:40Z",
+   "first_event_title": "Red Hat security advisory (AV26-1264)"
+  },
+  {
+   "id": "php-group-security-advisory-av26-1299",
+   "title": "PHP Group security advisory (AV26-1299)",
+   "n_events": 2,
+   "last_seen": "2026-12-23T15:45:42Z",
+   "first_event_title": "PHP Group security advisory (AV26-1299)"
+  },
+  {
+   "id": "ibm-security-advisory-av26-1040",
+   "title": "IBM security advisory (AV26-1040)",
+   "n_events": 1,
+   "last_seen": "2026-10-14T18:40:41Z",
+   "first_event_title": "IBM security advisory (AV26-1040)"
+  }
+ ]
+}

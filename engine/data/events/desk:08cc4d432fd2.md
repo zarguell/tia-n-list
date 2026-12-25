@@ -1,0 +1,1 @@
+Debian's package tracker records acceptance of anacron 2.3-53.1, a security team upload, into unstable on 24 December 2026. The upload reverts the hash-checking change that introduced the backdoor. Testing (forky) still carried 2.3-53 at the time of reporting.

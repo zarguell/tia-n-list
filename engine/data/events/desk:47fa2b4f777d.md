@@ -1,0 +1,1 @@
+Daily Security Review reported on December 18, 2026 that DSU 2.3.0.2 fixes nine flaws in advisory DSA-2026-553, including CVE-2026-128955, a stack-based buffer overflow rated CVSS 9.8 that an unauthenticated remote attacker could use to execute code. The article notes no known exploitation and recommends updating affected installations.

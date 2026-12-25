@@ -1,0 +1,1 @@
+Geekiki reported on December 24, 2026 that DSU 2.3.0.2 patches nine flaws in advisory DSA-2026-553, including CVE-2026-128955 (CVSS 9.8) and CVE-2026-128953 (CVSS 9.0). It notes Dell published the initial advisory on December 16, 2026 and that CVE records including CVE-2026-128930 were published on December 24, 2026 to NVD, Rapid7, and the GitHub Advisory Database.

@@ -1,0 +1,1 @@
+VulnCheck published an advisory dated December 23, 2026 for CVE-2026-159154, rating it high and affecting Webmin before 2.680. The flaw is an incorrect authorization issue in useradmin/save_user.cgi that lets a delegated Webmin user assign a UID outside the permitted uedit range, including UID 0. Credits go to Lazizbek Djurayev (Haad TC) and Jamie Cameron.

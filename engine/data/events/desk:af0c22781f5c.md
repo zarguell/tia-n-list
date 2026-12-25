@@ -1,0 +1,1 @@
+ForeThreat reported on December 18, 2026 that Dell advisory DSA-2026-553 addresses nine vulnerabilities in DSU versions prior to 2.3.0.2, including CVE-2026-128955 (CVSS 9.8) and CVE-2026-128953 (CVSS 9.0). None of the nine CVEs was listed in the CISA KEV catalog as of December 18, 2026, and the advisory text does not state active exploitation.

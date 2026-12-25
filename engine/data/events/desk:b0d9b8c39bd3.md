@@ -1,0 +1,1 @@
+Tifon reported on December 17, 2026 that Dell released DSU 2.3.0.2 to fix nine vulnerabilities listed in advisory DSA-2026-553, two Critical, six High, and one Medium. The article reports no exploitation in the wild, no CISA KEV entry, and no public proof of concept, and notes DSU runs with high system privileges.

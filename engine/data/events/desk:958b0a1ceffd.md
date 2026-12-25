@@ -1,0 +1,1 @@
+SecurityReview published analysis on December 24, 2026 noting that BSI lists Webmin versions before 2.680 as affected while the CVE-2026-158983 description includes 2.680 itself. The article cites the Canadian advisory AV26-1296 from December 22 and the VulnCheck advisories from December 23. It reports that neither BSI nor the two CVE records describe exploitation in the wild.

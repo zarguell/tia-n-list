@@ -1,0 +1,1 @@
+The Canadian Centre for Cyber Security listed Webmin through version 2.680 and Usermin through version 2.580 as affected by a vulnerability as of December 21, 2026. The advisory gives no CVE number and points administrators to the Webmin 2.680 and Usermin 2.580 release pages. It recommends reviewing the linked guidance and applying necessary updates as they become available.

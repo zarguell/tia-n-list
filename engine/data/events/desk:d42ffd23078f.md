@@ -1,0 +1,1 @@
+Debian bug 1120956, titled anacron: Add support for checking scripts, was filed on 18 November 2025 by Henri P, the author of the later commit. The request asked for hash checking of anacrontab job scripts and supplied the change that became anacron 2.3-46. That change later proved to contain the hidden backdoor described by Google Security.

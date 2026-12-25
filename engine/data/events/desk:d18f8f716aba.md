@@ -1,0 +1,1 @@
+News coverage published 24 December 2026 summarized Google Security's oss-security report on the anacron backdoor. It notes affected versions 2.3-46 to 2.3-53 and that Debian stable releases never shipped the affected code. The article cites the original oss-security post, Debian bug 1120956, and the Salsa commit.
