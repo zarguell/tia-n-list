@@ -1,0 +1,3 @@
+The Ammit ransomware group claimed a cyberattack on Ventura Securities Limited, an Indian financial services firm, on December 25, 2026, threatening to release sensitive data unless its demands are met. The listing included no threat-actor statement, data volume or sample files.
+
+The claim is unverified by the victim; watch for a confirmation, a published sample or a regulatory filing before treating it as a confirmed breach.

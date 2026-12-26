@@ -1,0 +1,1 @@
+QPulse reported on December 24, 2026 that LAHSA was listed as a victim on the Booba Project leak site with a claim of 326 GB of exfiltrated data. The brief classifies the incident as high severity for a government and defense target. It notes the claim is unverified.

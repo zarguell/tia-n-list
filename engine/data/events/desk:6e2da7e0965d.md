@@ -1,0 +1,1 @@
+The LA Globe reported that LAHSA took its computers offline over a possible security breach affecting systems that hold information on unhoused people. The article advised residents on protecting personal data such as credit freezes. It noted the agency had not confirmed whether data was accessed.

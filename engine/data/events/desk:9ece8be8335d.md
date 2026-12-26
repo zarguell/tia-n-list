@@ -1,0 +1,1 @@
+DysruptionHub's registry records that LAHSA shut down computers and email during a cybersecurity investigation in November 2026. A court-appointed data monitor described continuing recovery and outage-related administrative constraints at a November 13 hearing. Ransomware, data exposure and effects on services for unhoused people remained unconfirmed at the time.

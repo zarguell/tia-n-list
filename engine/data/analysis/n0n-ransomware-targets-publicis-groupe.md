@@ -1,0 +1,3 @@
+The n0n ransomware group claimed a cyberattack on Publicis Groupe, the French advertising and media agency, on December 25, 2026, threatening to release sensitive data unless negotiations begin. The listing identifies the target as an advertising and media agency (Starcom) in France.
+
+The claim is unverified by the company; watch for a confirmation or a published sample before treating it as a confirmed breach.

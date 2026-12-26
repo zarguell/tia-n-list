@@ -1,0 +1,1 @@
+LAHSA took its computers offline after a potential security issue in early November 2026, according to LAist. The agency had not determined whether sensitive data was accessed and was investigating with outside help. The shutdown disrupted staff work while essential services continued.

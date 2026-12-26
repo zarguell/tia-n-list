@@ -1,0 +1,3 @@
+Incransom claimed responsibility for a cyberattack against V&A Inc., a U.S. civil engineering firm, on December 25, 2026, threatening to release sensitive data unless its demands are met. The listing provided no data volume, sample files or negotiation deadline.
+
+As an unverified leak-site claim, its significance depends on victim confirmation; watch for a statement from the company, a published sample or a regulatory notification.

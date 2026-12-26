@@ -1,0 +1,1 @@
+LA This Weekend reported that LAHSA took its internal systems offline over a possible security breach involving data on unhoused people. The agency had not said whether data was compromised. The shutdown order remained in effect through the weekend.
