@@ -1,3 +1,5 @@
-INTERPOL's Operation HAECHI-VII, a five-month effort running from July to November 2026, identified 5,760 suspects and seized roughly $142 million in assets while targeting cyber-enabled financial fraud such as voice phishing and romance scams. The operation shows continued international coordination against scam infrastructure and money mule networks.
+INTERPOL's Operation HAECHI-VII ran from July to November 2026 across 48 countries and produced provisional results of 5,760 suspects identified and roughly $142 million in assets seized. The five-month effort targeted seven categories of cyber-enabled financial crime, including voice phishing, romance scams, online sexual extortion, and investment fraud.
 
-What to watch is whether the arrests lead to prosecutions and whether the seized funds are returned to victims, plus whether follow-on operations expand to additional fraud types and jurisdictions. The suspect count is large, but conviction and recovery rates will determine the practical impact.
+The seized assets comprised about $132 million in government-backed currency, $8 million in virtual assets, and $2 million in other value. Results are provisional, so suspect counts and seizure totals may change as participating jurisdictions finalize cases.
+
+Organizations should treat the operation as a signal that cross-border fraud enforcement is intensifying, and review controls around payment authorization, romance-scam awareness, and virtual-asset tracing.
