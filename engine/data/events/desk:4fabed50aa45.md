@@ -1,0 +1,1 @@
+BaaRai published a critical advisory for github.com/Autumn-27/artex (Go) affecting versions 0.7.0 and earlier, describing remote code execution via an embedded prompt in a target site. The advisory was published on December 1, 2026. It identifies the package and affected version range.

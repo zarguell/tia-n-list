@@ -1,0 +1,1 @@
+The Record reported on an FBI flash alert describing ARTEX as an open-source AI platform used prolifically by cybercriminals and nation-states to breach government agencies and other organizations. The alert, FLASH-20261113-001 dated November 13, 2026, warns that the tool automates intrusions at machine speed. The FBI advisory had been released the prior Friday.
