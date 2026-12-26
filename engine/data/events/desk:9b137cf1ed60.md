@@ -1,0 +1,1 @@
+SBS reported that personal information of approximately 860,000 people was estimated leaked due to a hack on the Korea Customs Service's traveler baggage customs declaration website. The agency detected abnormal access judged to involve AI on Dec. 22 and blocked it.
