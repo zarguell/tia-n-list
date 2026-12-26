@@ -752,6 +752,133 @@ finally:
     _restore_stubs()
     shutil.rmtree(tmp)
 
+# ── same-title / shared-anchor keep->NEW guard (2026-12-05 audit Rec 4) ───
+# rd:t3_1y8n25r (GitHub browser-fuzzing paper URL) and rd:t3_1y8n2vh (Mozilla
+# MFSA / CVE-2026-124952) shared the exact title "My Browser Security Research"
+# but had different URLs, so _url_owner missed the link and a keep->NEW minted
+# a second base slug for one disclosure. Contract: reuse the live story when
+# title + a shared anchor (CVE, paper URL in the body, named artefact) agree;
+# unrelated same-title incidents with different CVEs/actors still split.
+print("== same-title shared-anchor mint guard ==")
+_BROWSER_TITLE = "My Browser Security Research"
+_PAPER_URL = "https://github.com/a-kemeklis/browser-fuzzing-2024"
+_MOZ_URL = ("https://www.mozilla.org/en-US/security/advisories/"
+            "mfsa2026-126/#CVE-2026-124952")
+
+
+def _browser_event(eid, title, url, cves=None, body=""):
+    return {"id": eid, "title": title, "url": url, "source": triage._domain(url),
+            "published_at": "2026-11-29T19:24:12Z", "cves": cves or [],
+            "kind": "pending", "content_md": body}
+
+
+def _browser_story(sid, title, eids, cves=None):
+    return {"id": sid, "title": title, "first_seen": "2026-11-29T19:24:12Z",
+            "last_seen": "2026-11-29T19:25:01Z", "sources": ["github.com"],
+            "n_sources": 1, "cves": cves or [], "score": 0.0,
+            "reddit_signal": {"posts": 0, "best_score": 0},
+            "events": [{"event_id": e, "label": "original"} for e in eids]}
+
+
+# Positive: paper URL in the body + same named research artefact.
+tmp = _guard_store()
+try:
+    e_a = _browser_event("rd:t3_1y8n25r", _BROWSER_TITLE, _PAPER_URL)
+    e_b = _browser_event("rd:t3_1y8n2vh", _BROWSER_TITLE, _MOZ_URL,
+                         ["CVE-2026-124952"],
+                         f"Research post: {_PAPER_URL} led to the patch.")
+    for e in (e_a, e_b):
+        json.dump(e, open(os.path.join(triage.EVENTS, e["id"] + ".json"), "w"))
+    json.dump(_browser_story("my-browser-security-research-11949",
+                             _BROWSER_TITLE, ["rd:t3_1y8n25r"]),
+              open(os.path.join(triage.STORIES,
+                                "my-browser-security-research-11949.json"), "w"))
+    decfile = os.path.join(tmp, "decisions.json")
+    json.dump({"decisions": [{"event_id": "rd:t3_1y8n2vh", "action": "keep",
+                               "story": "NEW", "story_title": _BROWSER_TITLE}],
+               "merges": []}, open(decfile, "w"))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        triage.apply(decfile)
+    check("no second base slug minted for the same disclosure",
+          sorted(os.listdir(triage.STORIES)),
+          ["my-browser-security-research-11949.json"])
+    carrier = json.load(open(os.path.join(
+        triage.STORIES, "my-browser-security-research-11949.json")))
+    check("Mozilla advisory event absorbed into the GitHub-paper story",
+          [r["event_id"] for r in carrier["events"]],
+          ["rd:t3_1y8n25r", "rd:t3_1y8n2vh"])
+    check("anchor reuse is logged", "ANCHOR-ATTACH" in buf.getvalue(), True)
+finally:
+    _restore_stubs()
+    shutil.rmtree(tmp)
+
+
+# Positive: shared CVE alone (different URLs, no body overlap) also attaches.
+tmp = _guard_store()
+try:
+    e_a = _browser_event("rd:t3_1y8n25r", _BROWSER_TITLE,
+                         "https://github.com/other/browser-fuzzing-2024",
+                         ["CVE-2026-124952"])
+    e_b = _browser_event("rd:t3_1y8n2vh", _BROWSER_TITLE, _MOZ_URL,
+                         ["CVE-2026-124952"])
+    for e in (e_a, e_b):
+        json.dump(e, open(os.path.join(triage.EVENTS, e["id"] + ".json"), "w"))
+    json.dump(_browser_story("my-browser-security-research-11949",
+                             _BROWSER_TITLE, ["rd:t3_1y8n25r"],
+                             ["CVE-2026-124952"]),
+              open(os.path.join(triage.STORIES,
+                                "my-browser-security-research-11949.json"), "w"))
+    decfile = os.path.join(tmp, "decisions.json")
+    json.dump({"decisions": [{"event_id": "rd:t3_1y8n2vh", "action": "keep",
+                               "story": "unknown-invented-id",
+                               "story_title": _BROWSER_TITLE}],
+               "merges": []}, open(decfile, "w"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        triage.apply(decfile)
+    carrier = json.load(open(os.path.join(
+        triage.STORIES, "my-browser-security-research-11949.json")))
+    check("shared CVE attaches an unknown-story keep to the live story",
+          [r["event_id"] for r in carrier["events"]],
+          ["rd:t3_1y8n25r", "rd:t3_1y8n2vh"])
+finally:
+    _restore_stubs()
+    shutil.rmtree(tmp)
+
+
+# Negative: same generic title, different CVEs and research artefacts -> split.
+tmp = _guard_store()
+try:
+    e_a = _browser_event("rd:t3_1y8n25r", _BROWSER_TITLE, _PAPER_URL,
+                         ["CVE-2026-124952"])
+    e_b = _browser_event("rd:t3_1y8n2vh", _BROWSER_TITLE,
+                         "https://github.com/other-actor/browser-security-2026",
+                         ["CVE-2026-999999"],
+                         "A different actor's unrelated browser research.")
+    for e in (e_a, e_b):
+        json.dump(e, open(os.path.join(triage.EVENTS, e["id"] + ".json"), "w"))
+    json.dump(_browser_story("my-browser-security-research-11949",
+                             _BROWSER_TITLE, ["rd:t3_1y8n25r"],
+                             ["CVE-2026-124952"]),
+              open(os.path.join(triage.STORIES,
+                                "my-browser-security-research-11949.json"), "w"))
+    decfile = os.path.join(tmp, "decisions.json")
+    json.dump({"decisions": [{"event_id": "rd:t3_1y8n2vh", "action": "keep",
+                               "story": "NEW", "story_title": _BROWSER_TITLE}],
+               "merges": []}, open(decfile, "w"))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        triage.apply(decfile)
+    check("unrelated same-title incidents still split",
+          sorted(os.listdir(triage.STORIES)),
+          ["my-browser-security-research-11949.json",
+           "my-browser-security-research.json"])
+    check("no anchor reuse for unrelated incidents",
+          "ANCHOR-ATTACH" in buf.getvalue(), False)
+finally:
+    _restore_stubs()
+    shutil.rmtree(tmp)
+
 print()
 if failures:
     print(f"FAIL: {len(failures)} triage checks failed")

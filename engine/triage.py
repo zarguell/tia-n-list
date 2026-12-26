@@ -598,6 +598,71 @@ def _url_owner(stories):
     return owner
 
 
+# ── same-title / shared-anchor identity (2026-12-05 audit Rec 4) ───────────
+# URL identity alone misses two events from one disclosure that link different
+# primary sources: rd:t3_1y8n25r (GitHub browser-fuzzing paper) and
+# rd:t3_1y8n2vh (Mozilla MFSA / CVE-2026-124952) both had the exact title
+# "My Browser Security Research" but minted two same-base slugs
+# (my-browser-security-research-11949 and my-browser-security-research).
+_URL_IN_TEXT_RE = re.compile(r"https?://[^\s)\]}>\"']+", re.I)
+_REPO_ARTEFACT_RE = re.compile(
+    r"(?:github\.com|gitlab\.com)/([^/\s]+)/([^/\s#?]+)", re.I)
+_ARXIV_ARTEFACT_RE = re.compile(
+    r"(?:arxiv\.org/(?:abs|pdf)/|arXiv:)(\d{4}\.\d{4,5})", re.I)
+_ADVISORY_ARTEFACT_RE = re.compile(
+    r"\b(?:GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|"
+    r"MFSA\s?\d{4}-\d+|MSRC\s?\d{4}-\d+)\b", re.I)
+
+
+def _event_anchors(ev):
+    """CVEs, normalised URLs and named research artefacts tied to an event."""
+    text = " ".join(str(ev.get(k) or "")
+                     for k in ("title", "url", "content_md", "content"))
+    cves = {c.upper() for c in (ev.get("cves") or [])}
+    cves |= {c.upper() for c in CVE_RE.findall(text)}
+    urls = set()
+    for raw in [ev.get("url") or ""] + _URL_IN_TEXT_RE.findall(text):
+        nu = norm_url(raw.rstrip(".,;:)]}'\""))
+        if nu:
+            urls.add(nu)
+    artefacts = set()
+    for m in _REPO_ARTEFACT_RE.finditer(text):
+        artefacts.add(f"repo:{m.group(1).lower()}/{m.group(2).lower()}")
+    for m in _ARXIV_ARTEFACT_RE.finditer(text):
+        artefacts.add(f"arxiv:{m.group(1)}")
+    for m in _ADVISORY_ARTEFACT_RE.finditer(text):
+        artefacts.add(f"adv:{m.group(0).upper().replace(' ', '')}")
+    return cves, urls, artefacts
+
+
+def _anchor_owner(stories, ev, title):
+    """Live story to reuse for a NEW keep with an exact title + shared anchor.
+
+    Requires BOTH an exact title match with a live story AND at least one
+    shared anchor with that story's events: a CVE, any URL (including a paper
+    URL in the body), or a named research artefact (repo, advisory id, arXiv
+    id). Unrelated same-title incidents (different CVEs / actors) share no
+    anchor and still split into separate stories.
+    """
+    want = re.sub(r"\s+", " ", title or "").strip().lower()
+    if not want:
+        return None
+    cves, urls, artefacts = _event_anchors(ev)
+    for sid, s in stories.items():
+        if s.get("merged_into"):
+            continue
+        if re.sub(r"\s+", " ", s.get("title") or "").strip().lower() != want:
+            continue
+        for ref in s.get("events", []):
+            p = _read_event(ref.get("event_id", ""))
+            if not p:
+                continue
+            pc, pu, pa = _event_anchors(p)
+            if (cves & pc) or (urls & pu) or (artefacts & pa):
+                return sid
+    return None
+
+
 def apply(decisions_path):
     if not os.path.exists(decisions_path):
         print(f"no decisions file: {decisions_path}")
@@ -738,15 +803,27 @@ def apply(decisions_path):
                     target = owner
                 else:
                     title = d.get("story_title") or ev.get("title", "")
-                    target = _new_story(stories, title, ev, eid)
-                    if not target:
-                        print(f"  SKIP: keep -> NEW refused: unusable mint slug for "
-                              f"{eid} ({title[:80]!r})")
-                        denied += 1
-                        _write_event(ev)
-                        continue
-                    ev["kind"] = "original"
-                    moved += 1
+                    owner = _anchor_owner(stories, ev, title)
+                    if owner:
+                        # Same title + same disclosure anchor, different URL:
+                        # reuse the live carrier instead of minting a second
+                        # base slug (2026-12-05 audit Rec 4).
+                        print(f"  ANCHOR-ATTACH: keep -> NEW redirected to {owner} "
+                              f"({eid} shares title and disclosure anchor)")
+                        _absorb(stories[owner], ev, "update")
+                        ev["kind"] = "update"
+                        moved += 1
+                        target = owner
+                    else:
+                        target = _new_story(stories, title, ev, eid)
+                        if not target:
+                            print(f"  SKIP: keep -> NEW refused: unusable mint slug for "
+                                  f"{eid} ({title[:80]!r})")
+                            denied += 1
+                            _write_event(ev)
+                            continue
+                        ev["kind"] = "original"
+                        moved += 1
         elif target not in stories:
             if target in aliased:
                 target = aliased[target]
@@ -793,20 +870,31 @@ def apply(decisions_path):
                     moved += 1
                     target = owner
                 else:
-                    print(f"  WARN: keep -> unknown story {target} for {eid}; "
-                          f"minting once — further keeps naming it consolidate here")
                     title = d.get("story_title") or ev.get("title", "")
-                    real = _new_story(stories, title, ev, eid)
-                    if not real:
-                        print(f"  SKIP: keep -> unknown story refused: unusable "
-                              f"mint slug for {eid} ({title[:80]!r})")
-                        denied += 1
-                        _write_event(ev)
-                        continue
-                    aliased[target] = real
-                    target = real
-                    ev["kind"] = "original"
-                    moved += 1
+                    owner = _anchor_owner(stories, ev, title)
+                    if owner:
+                        print(f"  ANCHOR-ATTACH: keep -> unknown story "
+                              f"redirected to {owner} ({eid} shares title and "
+                              f"disclosure anchor)")
+                        _absorb(stories[owner], ev, "update")
+                        ev["kind"] = "update"
+                        moved += 1
+                        aliased[target] = owner
+                        target = owner
+                    else:
+                        print(f"  WARN: keep -> unknown story {target} for {eid}; "
+                              f"minting once — further keeps naming it consolidate here")
+                        real = _new_story(stories, title, ev, eid)
+                        if not real:
+                            print(f"  SKIP: keep -> unknown story refused: unusable "
+                                  f"mint slug for {eid} ({title[:80]!r})")
+                            denied += 1
+                            _write_event(ev)
+                            continue
+                        aliased[target] = real
+                        target = real
+                        ev["kind"] = "original"
+                        moved += 1
         else:
             if d.get("story") == target:
                 # explicit editorial naming (sole-holder retakes aren't)
