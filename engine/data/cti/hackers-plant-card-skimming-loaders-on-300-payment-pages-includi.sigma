@@ -1,0 +1,37 @@
+title: Browser WebRTC Data-Channel Exfiltration on UDP/40000 (PartyLine Card Skimmer)
+id: e0865df4-a054-49ad-8cbf-75bf7ba5f947
+status: experimental
+description: >
+    Detects browser processes initiating outbound UDP/40000 connections, the
+    WebRTC data-channel exfiltration path documented by CentralCSP in the
+    300+ payment-page Magecart/PartyLine card-skimming campaign (Guardio Labs,
+    December 2026). Loaders were injected into compromised third-party
+    checkout, accessibility and CDN scripts (Payway, UserWay, RenCommerce,
+    jsDelivr/GitHub) and exfiltrated stolen card data over WebRTC on UDP port
+    40000 to bypass CSP and normal HTTP request logs.
+references:
+  - https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html
+  - https://www.centralcsp.com/en/blog/papercut-webrtc-card-skimmer
+  - https://sourcedefense.com/resources/sd-research/one-attacker-toolkit-four-third-party-providers-inside-a-webrtc-magecart-campaign/
+author: Tia N. List
+date: 2026/12/26
+tags:
+  - attack.t1659
+  - attack.t1048
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    Initiated: true
+    Protocol: udp
+    DestinationPort: 40000
+    Image|endswith:
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\firefox.exe'
+      - '\brave.exe'
+  condition: selection
+falsepositives:
+  - Legitimate WebRTC applications (video conferencing, IP telephony, file sharing) that negotiate UDP port 40000 for STUN/TURN relays; correlate with payment/checkout page activity and recent third-party script changes
+level: medium
