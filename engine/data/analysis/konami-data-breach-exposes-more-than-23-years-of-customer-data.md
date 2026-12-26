@@ -1,0 +1,5 @@
+Journal du Geek reported on December 26, 2026 that a Konami hack had put more than 23 years of customer data in the wild. The event in this story is a single Mastodon pointer to that article from journaldugeek.com. It does not state how the intrusion happened, when it happened, how many customers were affected, or what data fields were exposed.
+
+A 23 year span raises the possibility that dormant accounts are included, but the available report supports no scale figure, cause, or actor attribution. Konami confirmation, a customer notification, or a fuller account naming the affected systems and records is needed before treating the exposure as measured rather than headlined.
+
+Watch for Konami to confirm the breach and its scope, and for reporting that identifies the start date, the kinds of customer records involved, and whether password or payment data was included. Until then, the concrete facts are limited to the December 26 report, the more than 23 years time span, and the claim that customer data is in the wild.
