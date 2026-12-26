@@ -1,0 +1,439 @@
+{
+ "date": "2026-12-26",
+ "decisions_path": "engine/data/triage/decisions-2026-12-26T1003.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA/EU KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:43e1346baed0076c",
+   "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+   "source": "thehackernews.com",
+   "published_at": "2026-12-26T08:47:44Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Italian payments group Nexi has disclosed that it detected unauthorized access to its systems, allowing the attackers to harvest sensitive payment transaction data from a \"limited number\" of customers. The incident, whic"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "nexi-breach-exposes-card-data-from-about-42-000-transactions-inc",
+   "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+   "n_events": 1,
+   "last_seen": "2026-12-26T08:47:44Z",
+   "first_event_title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs"
+  },
+  {
+   "id": "webrtc-skimmer-may-have-stolen-32-000-supr-customers-credit-card",
+   "title": "WebRTC Skimmer May Have Stolen 32,000+ Supr\u00e9 Customers\u2019 Credit Card Data",
+   "n_events": 6,
+   "last_seen": "2026-12-26T08:24:49.000Z",
+   "first_event_title": "WebRTC Skimmer May Have Stolen 32,000+ Supr\u00e9 Customers\u2019 Credit Card Data"
+  },
+  {
+   "id": "artex-and-hermes-ai-agents-target-over-130-us-and-european-aeros",
+   "title": "ARTEX and Hermes AI Agents Target Over 130 US and European Aerospace and Defense Suppliers",
+   "n_events": 6,
+   "last_seen": "2026-12-26T08:01:51.000Z",
+   "first_event_title": "ARTEX and Hermes AI Agents Target Over 130 US and European Aerospace and Defense Suppliers"
+  },
+  {
+   "id": "critical-mongodb-ops-manager-flaw-lets-unauthenticated-attackers",
+   "title": "Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords",
+   "n_events": 22,
+   "last_seen": "2026-12-26T08:01:38.000Z",
+   "first_event_title": "Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords"
+  },
+  {
+   "id": "hackers-exploit-coinbase-deposit-processing-bug-to-steal-corpora",
+   "title": "Hackers Exploit Coinbase Deposit Processing Bug to Steal Corporate Funds",
+   "n_events": 7,
+   "last_seen": "2026-12-26T07:35:18.298Z",
+   "first_event_title": "Hackers Exploit Coinbase Deposit Processing Bug to Steal Corporate Funds"
+  },
+  {
+   "id": "quantum-catdv-server-zero-day-exploited-in-the-wild",
+   "title": "Quantum CatDV Server zero-day exploited in the wild",
+   "n_events": 25,
+   "last_seen": "2026-12-26T07:00:43.000Z",
+   "first_event_title": "Quantum CatDV Server exploited zero-day (no CVE) The investigation indicates that attackers exploited a vulnerability in CatDV to create una"
+  },
+  {
+   "id": "apple-airdrop-flaw-lets-hackers-take-control-of-iphones-without",
+   "title": "Apple AirDrop Flaw Lets Hackers Take Control of iPhones Without User Interaction",
+   "n_events": 18,
+   "last_seen": "2026-12-26T06:50:47.752Z",
+   "first_event_title": "Apple AirDrop Flaw Lets Hackers Take Control of iPhones Without User Interaction"
+  },
+  {
+   "id": "papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks",
+   "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
+   "n_events": 21,
+   "last_seen": "2026-12-26T06:27:02.395Z",
+   "first_event_title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks"
+  },
+  {
+   "id": "hackers-combine-agentic-ai-frameworks-with-traditional-hacking-t",
+   "title": "Hackers Combine Agentic AI Frameworks With Traditional Hacking Tools to Automate Cyberattacks",
+   "n_events": 1,
+   "last_seen": "2026-12-26T06:26:11Z",
+   "first_event_title": "Hackers Combine Agentic AI Frameworks With Traditional Hacking Tools to Automate Cyberattacks"
+  },
+  {
+   "id": "adminer-fixes-critical-pre-auth-rce-flaw-but-official-docker-ima",
+   "title": "Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version",
+   "n_events": 5,
+   "last_seen": "2026-12-26T06:22:18.000Z",
+   "first_event_title": "Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version"
+  },
+  {
+   "id": "rekoobe-backdoor-targets-linux-systems-to-execute-remote-command",
+   "title": "Rekoobe Backdoor Targets Linux Systems to Execute Remote Commands",
+   "n_events": 1,
+   "last_seen": "2026-12-26T05:49:59Z",
+   "first_event_title": "Rekoobe Backdoor Targets Linux Systems to Execute Remote Commands"
+  },
+  {
+   "id": "hackers-exploit-microsoft-iis-vulnerability-to-compromise-110-se",
+   "title": "Hackers Exploit Microsoft IIS Vulnerability to Compromise 110+ Servers in 34 Hours.",
+   "n_events": 1,
+   "last_seen": "2026-12-26T05:30:53Z",
+   "first_event_title": "Hackers Exploit Microsoft IIS Vulnerability to Compromise 110+ Servers in 34 Hours."
+  },
+  {
+   "id": "korea-customs-service-says-attack-may-have-exposed-860-000-trave",
+   "title": "Korea Customs Service says attack may have exposed 860,000 travelers' data",
+   "n_events": 8,
+   "last_seen": "2026-12-26T05:15:23.890Z",
+   "first_event_title": "Korea Customs Service Says Attack May Have Exposed 860,000 Travelers' Data The Korea Customs Service said December 25 a suspected AI-assiste"
+  },
+  {
+   "id": "everest-ransomware-strikes-hamilton-insurance-group",
+   "title": "Everest Ransomware Strikes Hamilton Insurance Group",
+   "n_events": 1,
+   "last_seen": "2026-12-26T04:30:58Z",
+   "first_event_title": "Everest Ransomware Strikes Hamilton Insurance Group"
+  },
+  {
+   "id": "chainbot-linux-worm-written-in-go-steals-ssh-ai-cloud-and-github",
+   "title": "Chainbot Linux worm written in Go steals SSH, AI, cloud and GitHub secrets",
+   "n_events": 3,
+   "last_seen": "2026-12-26T03:15:04.000Z",
+   "first_event_title": "LIVE: chainbot, a new Linux worm written in Go. It can steal SSH, AI, cloud, and GitHub secrets, and use infected servers to attack others. "
+  },
+  {
+   "id": "ops-manager-backup-api-returns-backing-store-credentials-in-clea",
+   "title": "Ops Manager Backup API Returns Backing-Store Credentials in Cleartext to Global Read-Only Users",
+   "n_events": 1,
+   "last_seen": "2026-12-26T03:00:05Z",
+   "first_event_title": "Ops Manager Backup API Returns Backing-Store Credentials in Cleartext to Global Read-Only Users"
+  },
+  {
+   "id": "debian-anacron-package-contained-a-backdoor-since-2025",
+   "title": "Debian anacron package contained a backdoor since 2025",
+   "n_events": 33,
+   "last_seen": "2026-12-26T03:00:04Z",
+   "first_event_title": "# Anacron has contained a backdoor since 2025. The backdoor allows an attacker to run a 4KB payload matching a specific sha256 hash as root."
+  },
+  {
+   "id": "critical-vulnerabilities-in-argo",
+   "title": "Critical vulnerabilities in Argo",
+   "n_events": 1,
+   "last_seen": "2026-12-26T03:00:03Z",
+   "first_event_title": "Critical vulnerabilities in Argo"
+  },
+  {
+   "id": "attacker-abuses-university-s-firewall-in-wordpress-campaign-that",
+   "title": "Attacker Abuses University\u2019s Firewall in WordPress Campaign That Scanned Over 351,000 Sites",
+   "n_events": 3,
+   "last_seen": "2026-12-26T02:20:07.455Z",
+   "first_event_title": "Attacker Abuses University\u2019s Firewall in WordPress Campaign That Scanned Over 351,000 Sites"
+  },
+  {
+   "id": "kfc-japan-warns-of-data-breach-affecting-up-to-17-45-million-cus",
+   "title": "KFC Japan warns of data breach affecting up to 17.45 million customers",
+   "n_events": 18,
+   "last_seen": "2026-12-26T01:00:27.753Z",
+   "first_event_title": "KFC Japan warns of data breach affecting up to 17.45 million customers"
+  },
+  {
+   "id": "guitar-center-payment-card-breach-affects-nearly-4-4-million",
+   "title": "Guitar Center payment card breach affects nearly 4.4 million",
+   "n_events": 10,
+   "last_seen": "2026-12-26T00:31:41.000Z",
+   "first_event_title": "Guitar Center Payment Card Breach Affects Nearly 4.4 Million, Report Says Guitar Center told Oregon's Department of Justice that nearly 4.4 "
+  },
+  {
+   "id": "lazarus-deploys-rewritten-blindingcan-with-tools-to-decrypt-chro",
+   "title": "Lazarus Deploys Rewritten BLINDINGCAN With Tools to Decrypt Chrome and Edge Passwords",
+   "n_events": 7,
+   "last_seen": "2026-12-26T00:14:49.000Z",
+   "first_event_title": "Gen Digital describes a newly written BLINDINGCAN backdoor from the Lazarus Group, with downloaded tools targeting passwords"
+  },
+  {
+   "id": "frappe-says-attacker-harvested-secrets-across-frappe-cloud-serve",
+   "title": "Frappe says attacker harvested secrets across Frappe Cloud servers",
+   "n_events": 1,
+   "last_seen": "2026-12-26T00:13:07.158Z",
+   "first_event_title": "Frappe Says Attacker Harvested Secrets Across Frappe Cloud Servers Frappe says an attacker used software flaws on 23 December to reach Frapp"
+  },
+  {
+   "id": "incransom-strikes-v-a-inc-in-ransomware-attack",
+   "title": "Incransom Strikes V&A Inc. in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-26T00:06:06Z",
+   "first_event_title": "Incransom Strikes V&A Inc. in Ransomware Attack"
+  },
+  {
+   "id": "qilin-ransomware-strikes-sun-automation-group",
+   "title": "Qilin Ransomware Strikes SUN Automation Group",
+   "n_events": 3,
+   "last_seen": "2026-12-26T00:06:04Z",
+   "first_event_title": "Qilin Ransomware Compromises GSK InTek Co., Ltd"
+  },
+  {
+   "id": "ammit-ransomware-targets-ventura-securities-limited",
+   "title": "Ammit Ransomware Targets Ventura Securities Limited",
+   "n_events": 1,
+   "last_seen": "2026-12-26T00:05:57Z",
+   "first_event_title": "Ammit Ransomware Targets Ventura Securities Limited"
+  },
+  {
+   "id": "exposed-rhysida-ransomware-server-reveals-healthcare-network-att",
+   "title": "Exposed Rhysida ransomware server reveals healthcare network attack methods",
+   "n_events": 3,
+   "last_seen": "2026-12-26T00:05:54Z",
+   "first_event_title": "\ud83d\udea8 An exposed # Rhysida # ransomware server reveals how hackers compromise # healthcare networks \ud83c\udfe5 # CloudSEK researchers uncovered attack to"
+  },
+  {
+   "id": "n0n-ransomware-targets-publicis-groupe",
+   "title": "N0n Ransomware Targets Publicis Groupe",
+   "n_events": 1,
+   "last_seen": "2026-12-26T00:05:52Z",
+   "first_event_title": "N0n Ransomware Targets Publicis Groupe"
+  },
+  {
+   "id": "the-gentlemen-ransomware-group-lists-nvidia-on-leak-site-with-10",
+   "title": "The Gentlemen ransomware group lists NVIDIA on leak site with 10-day countdown",
+   "n_events": 40,
+   "last_seen": "2026-12-26T00:05:50Z",
+   "first_event_title": "The Gentlemen ransomware group has listed NVIDIA on their leak site as of November 18, 2026, accompanied by a 10-day countdown timer. Despit"
+  },
+  {
+   "id": "incransom-strikes-greenfield-industries",
+   "title": "Incransom Strikes Greenfield Industries",
+   "n_events": 1,
+   "last_seen": "2026-12-26T00:05:48Z",
+   "first_event_title": "Incransom Strikes Greenfield Industries"
+  },
+  {
+   "id": "suntory-stops-shipping-in-japan-after-cyberattack-on-shipping-sy",
+   "title": "Suntory stops shipping in Japan after cyberattack on shipping system",
+   "n_events": 1,
+   "last_seen": "2026-12-25T23:53:11.000Z",
+   "first_event_title": "Suntory stopped shipping alcohol and soft drinks in Japan on December 11 after an attack on its shipping system. A substitute was running th"
+  },
+  {
+   "id": "booba-team-strikes-los-angeles-homeless-services-authority",
+   "title": "Booba Team Strikes Los Angeles Homeless Services Authority",
+   "n_events": 12,
+   "last_seen": "2026-12-25T23:29:20.000Z",
+   "first_event_title": "Booba Team Strikes Los Angeles Homeless Services Authority"
+  },
+  {
+   "id": "nemesiis-the-first-real-and-impactful-ai-assisted-security-vulne",
+   "title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability",
+   "n_events": 394,
+   "last_seen": "2026-12-25T23:01:46.000Z",
+   "first_event_title": "NemesIIS \u2014 the first real and impactful AI assisted security vulnerability"
+  },
+  {
+   "id": "how-to-set-up-your-new-phone-safely-this-christmas",
+   "title": "How to set up your new phone safely this Christmas",
+   "n_events": 0,
+   "last_seen": "2026-12-25T22:37:20.000Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "ransomware-group-leaks-data-from-dubai-and-sharjah-hospital-grou",
+   "title": "Ransomware group leaks data from Dubai and Sharjah hospital group",
+   "n_events": 1,
+   "last_seen": "2026-12-25T22:28:25.000Z",
+   "first_event_title": "\ud83d\udfe1 \"Today, we are leaking the following data.\" That line is on a leak site, under the name of a hospital group in Dubai and Sharjah. The hosp"
+  },
+  {
+   "id": "pointclickcare-ehr-platform-taken-offline-after-suspicious-activ",
+   "title": "PointClickCare EHR platform taken offline after suspicious activity",
+   "n_events": 1,
+   "last_seen": "2026-12-25T22:25:37.000Z",
+   "first_event_title": "PointClickCare took its electronic health record platform offline Dec. 25 after detecting suspicious activity, disrupting senior care servic"
+  },
+  {
+   "id": "leaked-adoptium-key-used-to-sign-temurin-17-marketplace-listing",
+   "title": "Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL",
+   "n_events": 3,
+   "last_seen": "2026-12-25T22:13:19.000Z",
+   "first_event_title": "Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL"
+  },
+  {
+   "id": "interpol-led-cyber-fraud-operation-seizes-142-million-identifies",
+   "title": "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects",
+   "n_events": 1,
+   "last_seen": "2026-12-25T22:10:54Z",
+   "first_event_title": "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects"
+  },
+  {
+   "id": "friday-squid-blogging-el-nino-bringing-more-jumbo-squid-to-calif",
+   "title": "Friday Squid Blogging: El Nino Bringing More Jumbo Squid to California",
+   "n_events": 0,
+   "last_seen": "2026-12-25T22:01:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "omaha-and-douglas-county-confirm-data-theft-in-ransomware-attack",
+   "title": "Omaha and Douglas County confirm data theft in ransomware attack",
+   "n_events": 5,
+   "last_seen": "2026-12-25T21:20:18.322Z",
+   "first_event_title": "Omaha and Douglas County Confirm Data Theft in Ransomware Attack Omaha and Douglas County, Nebraska, confirmed on December 23 that data was "
+  },
+  {
+   "id": "2-2",
+   "title": "[\uc77c\ubcf8 \uc560\ub2c8\uba54\uc774\uc158]\u8ee2\u751f\u8cb4\u65cf\u3001\u9451\u5b9a\u30b9\u30ad\u30eb\u3067\u6210\u308a\u4e0a\u304c\u308b 2\uae30(\uc804\uc0dd \uadc0\uc871, \uac10\uc815 \uc2a4\ud0ac\ub85c \uc131\uacf5\ud558\ub2e4.2\uae30)",
+   "n_events": 0,
+   "last_seen": "2026-12-24T15:06:14Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1300",
+   "title": "Adobe security advisory (AV26-1300)",
+   "n_events": 2,
+   "last_seen": "2026-12-23T15:53:14Z",
+   "first_event_title": "Adobe security advisory (AV26-1300)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 37,
+   "last_seen": "2026-12-24T04:00:00Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 4,
+   "last_seen": "2026-12-23T08:35:04.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  }
+ ]
+}
