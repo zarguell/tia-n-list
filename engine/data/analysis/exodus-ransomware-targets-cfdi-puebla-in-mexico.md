@@ -1,0 +1,5 @@
+Exodus claimed a cyberattack on CFDI PUEBLA (puebla.gob.mx), a Mexican governmental body, on December 26, 2026, threatening to release sensitive data unless ransom demands were met. The leak-site entry reads "LEAK | REMEMBER CORTEX | @Azazel_A01 | Server · 2026-12-24 · 1 prueba," referencing a server dated December 24, 2026. No data volume or employee count was published.
+
+The targeting of a government tax and invoicing body (CFDI is Mexico's electronic invoicing system) raises the risk of exposure of taxpayer and financial records, though the actual scope is unverified and the entry is minimal. The "1 prueba" (one proof) notation suggests a single sample was posted rather than a full dump.
+
+Mexican public-sector organizations should treat Exodus as an active threat and verify integrity of invoicing and citizen data systems. The two-day gap between the server date and the claim date may indicate staged disclosure; defenders should monitor for follow-up releases.

@@ -1,0 +1,3 @@
+Qilin posted three new leak-site claims on December 25, 2026: GSK InTek Co., Ltd., a Taiwanese automotive parts manufacturer; Avantia Labs, Inc., a U.S. healthcare research firm; and Aluminum Blanking Company, a U.S. manufacturer. Each threatens to publish stolen data unless negotiations begin, with no sample files or volumes provided.
+
+These are unverified claims from a group already tracked across many victims; watch for victim confirmations, published samples or data-volume disclosures that would distinguish a real intrusion from a name-only listing.

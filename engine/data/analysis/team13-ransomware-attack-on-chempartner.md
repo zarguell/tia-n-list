@@ -1,0 +1,5 @@
+Team13 claimed a ransomware attack on ChemPartner (chempartner.com), a Chinese chemistry firm with 183.6 million USD in revenue, on December 26, 2026. The leak-site entry lists revenue and status "Announced," with no data volume published, indicating the group has publicized the incident but not yet released a dataset.
+
+The "Announced" status suggests a pre-release or early-stage extortion notice, leaving the actual scope unknown. Chemistry firms may hold proprietary research and manufacturing process data that increases the value of any future release.
+
+ChemPartner and peer chemistry-sector organizations should treat Team13 as an active threat and review access to research data and manufacturing systems. The announced-but-unreleased status provides a window for incident response and containment before any publication.

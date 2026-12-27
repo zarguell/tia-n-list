@@ -1,0 +1,5 @@
+Vantacore claimed a ransomware attack on Jodasexpoim, an Indian pharmaceutical company (jodasexpoim.in), on December 26, 2026, threatening to release 150 GB of company data unless demands were met. The leak-site entry lists 160 employees and 7,500,000 in revenue, and notes a publication date of June 11, 2026, which may reflect when the listing was first posted rather than the intrusion date.
+
+The claimed 150 GB volume is the largest among Vantacore's recent Russian and Indian targets, and pharmaceutical firms hold regulated research and manufacturing data that raises the stakes of any exfiltration. Revenue and employee figures are threat-actor-supplied and unverified.
+
+Indian pharmaceutical organizations should treat Vantacore as an active threat and verify backup integrity, review access to research and manufacturing systems, and assess for persistence. The mismatch between the December 26 report date and the June 11 publication date warrants caution about timeline accuracy.

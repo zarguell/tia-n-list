@@ -1,0 +1,5 @@
+Osiris2026 claimed a ransomware attack on Dosher Memorial Hospital (dosher.org), a US healthcare provider with 33.8 million USD in revenue and 201 to 500 employees, on December 26, 2026. The leak-site entry indicates 156.61 GB of data, 295 views, and a countdown of 6 days 22 hours 50 minutes 22 seconds before publication. The group threatened to leak sensitive data unless negotiations began.
+
+A 156 GB claim against a 200-to-500-employee hospital suggests potential exposure of patient and operational records, with healthcare data breach notification obligations if confirmed. The countdown timer implies a near-term publication window, though the exact deadline depends on when the timer started.
+
+US healthcare providers should treat this as an unverified but credible threat and ensure incident response readiness, including patient notification planning and backup verification. The entry's view count and countdown are threat-actor-controlled metadata and may not reflect actual exfiltration scope.

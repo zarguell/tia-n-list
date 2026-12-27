@@ -1,0 +1,805 @@
+{
+ "date": "2026-12-27",
+ "decisions_path": "engine/data/triage/decisions-2026-12-27T0106.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA/EU KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "masto:117855501352778863",
+   "title": "\ud83e\udd16 Blackboard has taken its LMS offline globally after disclosing a security incident on Dec 26. Status page lists an impact of \"critical\" ac",
+   "source": "status.blackboard.com",
+   "published_at": "2026-12-27T00:43:54.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud83e\udd16 Blackboard has taken its LMS offline globally after disclosing a security incident on Dec 26. Status page lists an impact of \"critical\" ac  via Mastodon https://status.blackboard.com/incidents/c35ypdd8l8zq "
+  },
+  {
+   "id": "masto:117855497565667684",
+   "title": "Daily Briefing \u2014 27 December 2026 https:// sh.itjust.works/post/72185289",
+   "source": "cyber.report",
+   "published_at": "2026-12-27T00:42:57.649Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Daily Briefing \u2014 27 December 2026 https:// sh.itjust.works/post/72185289  via Mastodon https://cyber.report/daily/27-dec-2026 "
+  },
+  {
+   "id": "rss:5c47596308c1d6c8",
+   "title": "Vantacore Strikes Russian Firm Comandor in Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:41:03Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group Vantacore publicly claimed responsibility for a cyberattack against Comandor ( sm-komandor.ru ), a prominent Russian company. Vantacore has threatened to release 10 GB "
+  },
+  {
+   "id": "rss:672ea5104bbad1bc",
+   "title": "VantaCore Strikes Russian Energy Firm Sngp.com",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:41:01Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the notorious ransomware group VantaCore claimed responsibility for a cyberattack against Sngp.com ( severneftegazprom.com ), a leading energy company in Russia. The attackers have threaten"
+  },
+  {
+   "id": "rss:9282009f09a412d1",
+   "title": "Vantacore Targets Russian Firm Sintek-NN",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:58Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group Vantacore announced a cyberattack on Sintek-NN ( sintek-nn.ru ), a major player in Russia\u2019s industrial sector. The group has reportedly acquired 50 GB of sensitive data"
+  },
+  {
+   "id": "rss:185aca42f4a667e9",
+   "title": "Osiris2026 Targets Dosher Memorial Hospital in Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:56Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group osiris2026 publicly claimed responsibility for a cyberattack against Dosher Memorial Hospital ( dosher.org ), a key healthcare provider in the USA. The group posted an "
+  },
+  {
+   "id": "rss:bf4ae56dac3ba58a",
+   "title": "Redwire Targets Blue Cross Blue Shield of North Dakota",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:54Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group Redwire publicly claimed responsibility for a cyberattack against Blue Cross Blue Shield of North Dakota ( bcbsnd.com ), the state\u2019s largest health insurer. The group h"
+  },
+  {
+   "id": "rss:29e594a8679b7639",
+   "title": "RedWire Targets Blue KC in Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:52Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group RedWire publicly announced a successful cyberattack against Blue KC ( bluekc.com ), a significant health insurance provider in the Kansas City region. RedWire claims to"
+  },
+  {
+   "id": "rss:84d6bb5d4b8129cd",
+   "title": "Team13 Ransomware Attack on ChemPartner",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:49Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the notorious ransomware group Team13 launched a cyberattack against ChemPartner ( chempartner.com ), a leading chemistry firm in China. The attackers have issued a stern notice threatening"
+  },
+  {
+   "id": "rss:528e8c9637805b78",
+   "title": "Exfs Team Targets South Korean Law Firm \ubc95\ubb34\ubc95\uc778(\uc720\ud55c) \ud604",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:47Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group exfs team confirmed their responsibility for a cyberattack on \ubc95\ubb34\ubc95\uc778(\uc720\ud55c) \ud604 ( hyunlaw.co.kr ), a well-known law firm in South Korea. The group has disclosed that data amou"
+  },
+  {
+   "id": "rss:7c66d49a38e72cf5",
+   "title": "Vantacore Ransomware Attack on Jodasexpoim in India",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:45Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the notorious ransomware group Vantacore claimed responsibility for a cyberattack targeting Jodasexpoim ( jodasexpoim.in ), a prominent pharmaceutical company based in India. The group has "
+  },
+  {
+   "id": "rss:672d17ea70f2ccc8",
+   "title": "Team13 Targets Shanghai EZI Information System",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:43Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group team13 claimed responsibility for a cyberattack against Shanghai EZI Information System ( ezisys.com ), a leading IT company in China. The attackers have reportedly pub"
+  },
+  {
+   "id": "rss:e9d2b333ea848d57",
+   "title": "Exodus Ransomware Targets CFDI PUEBLA in Mexico",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:40:40Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the notorious ransomware group Exodus confirmed a cyberattack on CFDI PUEBLA Defacement ( puebla.gob.mx ), a key governmental body in Mexico. The threat actors have threatened to release se"
+  },
+  {
+   "id": "masto:117855457836305738",
+   "title": "CVE-2026-159562: RCE no Argo CD via symlink em .git Falha cr\u00edtica permite executar comandos no repo-server do Argo CD via symlink em .git; v",
+   "source": "guiadeti.com.br",
+   "published_at": "2026-12-27T00:32:47.000Z",
+   "cves": [
+    "CVE-2026-159562"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "CVE-2026-159562: RCE no Argo CD via symlink em .git Falha cr\u00edtica permite executar comandos no repo-server do Argo CD via symlink em .git; v  via Mastodon https://guiadeti.com.br/noticias/falha-critica-argo-cd-execucao-c"
+  },
+  {
+   "id": "masto:117855453163307480",
+   "title": "LiteLLM proxy flaws let any valid key steal the master key and AI provider credentials https:// cyberwaypoint.io/brief/2026-12 -21-litellm-p",
+   "source": "cyberwaypoint.io",
+   "published_at": "2026-12-27T00:31:37.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "LiteLLM proxy flaws let any valid key steal the master key and AI provider credentials https:// cyberwaypoint.io/brief/2026-12 -21-litellm-p  via Mastodon https://cyberwaypoint.io/brief/2026-12-21-litellm-proxy-flaws-mas"
+  },
+  {
+   "id": "masto:117855448664810318",
+   "title": "Japan's regulator told major banks to make phishing-resistant login the default. No deadline, and passkeys are only an example. We read what",
+   "source": "japancyberwatch.com",
+   "published_at": "2026-12-27T00:30:30.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Japan's regulator told major banks to make phishing-resistant login the default. No deadline, and passkeys are only an example. We read what  via Mastodon https://japancyberwatch.com/articles/japan-megabanks-login-phishi"
+  },
+  {
+   "id": "masto:117855388659854917",
+   "title": "Anacron Backdoor (CVE-2026-159651): A Year-Old Root Backdoor Reached Ubuntu 26.10, Kali, and Debian Testing Someone hid a backdoor in a stan",
+   "source": "insomnisec.com",
+   "published_at": "2026-12-27T00:15:15.000Z",
+   "cves": [
+    "CVE-2026-159651"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Anacron Backdoor (CVE-2026-159651): A Year-Old Root Backdoor Reached Ubuntu 26.10, Kali, and Debian Testing Someone hid a backdoor in a stan  via Mastodon https://insomnisec.com/posts/2026-12-26-anacron-backdoor-cve-2026"
+  },
+  {
+   "id": "masto:117855377940276584",
+   "title": "MySqlConnector, a popular .NET driver for MySQL and MariaDB, had a flaw (CVE-2026-160212) that let an on-path attacker relay an app's login ",
+   "source": "suriq.io",
+   "published_at": "2026-12-27T00:12:28.000Z",
+   "cves": [
+    "CVE-2026-160212"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "MySqlConnector, a popular .NET driver for MySQL and MariaDB, had a flaw (CVE-2026-160212) that let an on-path attacker relay an app's login   via Mastodon https://suriq.io/blog/mysqlconnector-cve-2026-160212-tls-auth-rel"
+  },
+  {
+   "id": "masto:117855364492906169",
+   "title": "Linux & systemd hardening audit: verify nftables ingress rules, Tailscale ACLs, and reproducible sysctl baselines: Declarative Netplan Confi",
+   "source": "sudo.academy",
+   "published_at": "2026-12-27T00:09:06.783Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Linux & systemd hardening audit: verify nftables ingress rules, Tailscale ACLs, and reproducible sysctl baselines: Declarative Netplan Confi  via Mastodon https://sudo.academy/blog/declarative-netplan-configuration-for-p"
+  },
+  {
+   "id": "masto:117855354151781305",
+   "title": "Apache MINA SSHD Fixes Five Flaws Including Pre-Auth Memory Exhaustion Apache disclosed five flaws on December 26 in MINA SSHD, a Java libra",
+   "source": "itsalreadywhen.com",
+   "published_at": "2026-12-27T00:06:28.889Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Apache MINA SSHD Fixes Five Flaws Including Pre-Auth Memory Exhaustion Apache disclosed five flaws on December 26 in MINA SSHD, a Java libra  via Mastodon https://itsalreadywhen.com/wire/2026/12/27/0002-apache-mina-sshd-"
+  },
+  {
+   "id": "rss:f147ac3eda9f0fc4",
+   "title": "RedWire Targets Healthcare Leader Premier Inc",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:06:05Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group RedWire asserted responsibility for a major cyberattack against Premier Inc ( premierinc.com ), a leading U.S. healthcare group purchasing organization. The attackers t"
+  },
+  {
+   "id": "rss:c5b5966ced117b1f",
+   "title": "SafePay Ransomware Attack on Haugland Gruppen",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:06:03Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the notorious ransomware group SafePay claimed responsibility for a cyberattack against Haugland Gruppen ( hauglandgruppen.no ), a significant player in Norway\u2019s agriculture and agribusines"
+  },
+  {
+   "id": "rss:bdbb1172bafb7df8",
+   "title": "SafePay Targets Business Services Leader CCK City Network",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:06:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group SafePay claimed responsibility for a cyberattack against CCK City Network ( cck-citynetwork.com ), a leading business services provider in the Philippines. The attack h"
+  },
+  {
+   "id": "rss:1ba218f7572d02a9",
+   "title": "SafePay Strikes Pa-bra GmbH in German Ransomware Attack",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:05:58Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group SafePay claimed responsibility for a cyberattack against Pa-bra GmbH ( pa-bra.de ), a prominent German company engaged in technical infrastructure solutions. SafePay ha"
+  },
+  {
+   "id": "rss:df001b89489bd671",
+   "title": "SafePay Ransomware Targets Kokensha Co., Ltd",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:05:56Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group SafePay publicly claimed responsibility for a cyberattack against Kokensha Co., Ltd. ( kokensha.jp ), a prominent Japanese construction company. The group has threatene"
+  },
+  {
+   "id": "rss:958d63f505b674e5",
+   "title": "SafePay Strikes Gerstgraser Engineering Office in Germany",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:05:54Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the notorious ransomware group SafePay claimed responsibility for a cyberattack against Gerstgraser Engineering Office ( gerstgraser.de ), a prominent engineering consulting firm in Germany"
+  },
+  {
+   "id": "rss:fcfca4bae37a7228",
+   "title": "SafePay Ransomware Attack on Schmieding Produce, LLC",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:05:52Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group SafePay claimed responsibility for a cyberattack on Schmieding Produce, LLC ( schmieding.com ), a major player in the US agriculture sector. SafePay has threatened to l"
+  },
+  {
+   "id": "rss:0d13ec60781d8403",
+   "title": "SafePay Breaches E-Markt-B GmbH in Germany",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:05:49Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group SafePay claimed responsibility for a cyberattack against E-Markt-B GmbH ( e-markt-b.de ), a leading consulting firm based in M\u00fcnster, Germany. The group issued a threat"
+  },
+  {
+   "id": "rss:fa660cf880e49562",
+   "title": "Safepay Ransomware Targets T. Damti-Kulla Law Offices in Israel",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:05:47Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the ransomware group Safepay claimed responsibility for a cyberattack against T. Damti-Kulla, Law Offices ( tiferetd.co.il ), a prominent legal services provider in Israel. The group has th"
+  },
+  {
+   "id": "rss:12862d656bbe405b",
+   "title": "Safepay Ransomware Targets CPM Agriculture Co., Ltd",
+   "source": "malware.news",
+   "published_at": "2026-12-27T00:05:45Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Summary On December 26, 2026 , the notorious ransomware group Safepay asserted responsibility for a cyberattack on CPM Agriculture Co., Ltd. ( cpm-agriculture.co.th ), a leading agribusiness firm based in Thailand. The g"
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "blackboard-takes-its-learning-platform-offline-worldwide-over-se",
+   "title": "Blackboard takes its learning platform offline worldwide over security incident, cutting off universities",
+   "n_events": 8,
+   "last_seen": "2026-12-27T00:43:54.000Z",
+   "first_event_title": "Blackboard takes its learning platform offline worldwide over security incident, cutting off universities"
+  },
+  {
+   "id": "vantacore-targets-russian-firm-sintek-nn",
+   "title": "Vantacore Targets Russian Firm Sintek-NN",
+   "n_events": 3,
+   "last_seen": "2026-12-27T00:41:03Z",
+   "first_event_title": "Vantacore Targets Russian Firm Sintek-NN"
+  },
+  {
+   "id": "osiris2026-targets-dosher-memorial-hospital-in-ransomware-attack",
+   "title": "Osiris2026 Targets Dosher Memorial Hospital in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:56Z",
+   "first_event_title": "Osiris2026 Targets Dosher Memorial Hospital in Ransomware Attack"
+  },
+  {
+   "id": "redwire-targets-blue-cross-blue-shield-of-north-dakota",
+   "title": "Redwire Targets Blue Cross Blue Shield of North Dakota",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:54Z",
+   "first_event_title": "Redwire Targets Blue Cross Blue Shield of North Dakota"
+  },
+  {
+   "id": "redwire-targets-blue-kc-in-ransomware-attack",
+   "title": "RedWire Targets Blue KC in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:52Z",
+   "first_event_title": "RedWire Targets Blue KC in Ransomware Attack"
+  },
+  {
+   "id": "team13-ransomware-attack-on-chempartner",
+   "title": "Team13 Ransomware Attack on ChemPartner",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:49Z",
+   "first_event_title": "Team13 Ransomware Attack on ChemPartner"
+  },
+  {
+   "id": "exfs-team-targets-south-korean-law-firm",
+   "title": "Exfs Team Targets South Korean Law Firm \ubc95\ubb34\ubc95\uc778(\uc720\ud55c) \ud604",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:47Z",
+   "first_event_title": "Exfs Team Targets South Korean Law Firm \ubc95\ubb34\ubc95\uc778(\uc720\ud55c) \ud604"
+  },
+  {
+   "id": "vantacore-ransomware-attack-on-jodasexpoim-in-india",
+   "title": "Vantacore Ransomware Attack on Jodasexpoim in India",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:45Z",
+   "first_event_title": "Vantacore Ransomware Attack on Jodasexpoim in India"
+  },
+  {
+   "id": "team13-targets-shanghai-ezi-information-system",
+   "title": "Team13 Targets Shanghai EZI Information System",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:43Z",
+   "first_event_title": "Team13 Targets Shanghai EZI Information System"
+  },
+  {
+   "id": "exodus-ransomware-targets-cfdi-puebla-in-mexico",
+   "title": "Exodus Ransomware Targets CFDI PUEBLA in Mexico",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:40:40Z",
+   "first_event_title": "Exodus Ransomware Targets CFDI PUEBLA in Mexico"
+  },
+  {
+   "id": "critical-vulnerabilities-in-argo",
+   "title": "Critical vulnerabilities in Argo",
+   "n_events": 2,
+   "last_seen": "2026-12-27T00:32:47.000Z",
+   "first_event_title": "Critical vulnerabilities in Argo"
+  },
+  {
+   "id": "debian-anacron-package-contained-a-backdoor-since-2025",
+   "title": "Debian anacron package contained a backdoor since 2025",
+   "n_events": 39,
+   "last_seen": "2026-12-27T00:15:15.000Z",
+   "first_event_title": "# Anacron has contained a backdoor since 2025. The backdoor allows an attacker to run a 4KB payload matching a specific sha256 hash as root."
+  },
+  {
+   "id": "cve-2026-160212-mysqlconnector-accepts-unverified-tls-certificat",
+   "title": "CVE-2026-160212: MySqlConnector accepts unverified TLS certificate before authentication",
+   "n_events": 2,
+   "last_seen": "2026-12-27T00:12:28.000Z",
+   "first_event_title": "CVE-2026-160212: MySqlConnector versions 2.4.0 before 3.1.0 accept an unverified TLS certificate before authentication when SslMode is Verif"
+  },
+  {
+   "id": "redwire-ransomware-strikes-aster-dm-healthcare",
+   "title": "Redwire Ransomware Strikes Aster DM Healthcare",
+   "n_events": 3,
+   "last_seen": "2026-12-27T00:06:05Z",
+   "first_event_title": "Redwire Ransomware Strikes Aster DM Healthcare"
+  },
+  {
+   "id": "safepay-ransomware-attack-on-haugland-gruppen",
+   "title": "SafePay Ransomware Attack on Haugland Gruppen",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:06:03Z",
+   "first_event_title": "SafePay Ransomware Attack on Haugland Gruppen"
+  },
+  {
+   "id": "safepay-targets-business-services-leader-cck-city-network",
+   "title": "SafePay Targets Business Services Leader CCK City Network",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:06:00Z",
+   "first_event_title": "SafePay Targets Business Services Leader CCK City Network"
+  },
+  {
+   "id": "safepay-breaches-e-markt-b-gmbh-in-germany",
+   "title": "SafePay Breaches E-Markt-B GmbH in Germany",
+   "n_events": 2,
+   "last_seen": "2026-12-27T00:05:58Z",
+   "first_event_title": "SafePay Breaches E-Markt-B GmbH in Germany"
+  },
+  {
+   "id": "safepay-ransomware-targets-kokensha-co-ltd",
+   "title": "SafePay Ransomware Targets Kokensha Co., Ltd",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:05:56Z",
+   "first_event_title": "SafePay Ransomware Targets Kokensha Co., Ltd"
+  },
+  {
+   "id": "safepay-strikes-gerstgraser-engineering-office-in-germany",
+   "title": "SafePay Strikes Gerstgraser Engineering Office in Germany",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:05:54Z",
+   "first_event_title": "SafePay Strikes Gerstgraser Engineering Office in Germany"
+  },
+  {
+   "id": "safepay-ransomware-attack-on-schmieding-produce-llc",
+   "title": "SafePay Ransomware Attack on Schmieding Produce, LLC",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:05:52Z",
+   "first_event_title": "SafePay Ransomware Attack on Schmieding Produce, LLC"
+  },
+  {
+   "id": "safepay-ransomware-targets-t-damti-kulla-law-offices-in-israel",
+   "title": "Safepay Ransomware Targets T. Damti-Kulla Law Offices in Israel",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:05:47Z",
+   "first_event_title": "Safepay Ransomware Targets T. Damti-Kulla Law Offices in Israel"
+  },
+  {
+   "id": "safepay-ransomware-targets-cpm-agriculture-co-ltd",
+   "title": "Safepay Ransomware Targets CPM Agriculture Co., Ltd",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:05:45Z",
+   "first_event_title": "Safepay Ransomware Targets CPM Agriculture Co., Ltd"
+  },
+  {
+   "id": "qilin-ransomware-strikes-sun-automation-group",
+   "title": "Qilin Ransomware Strikes SUN Automation Group",
+   "n_events": 4,
+   "last_seen": "2026-12-27T00:05:42Z",
+   "first_event_title": "Qilin Ransomware Compromises GSK InTek Co., Ltd"
+  },
+  {
+   "id": "qilin-targets-business-services-leader-mantiscan",
+   "title": "Qilin Targets Business Services Leader Mantiscan",
+   "n_events": 1,
+   "last_seen": "2026-12-27T00:05:40Z",
+   "first_event_title": "Qilin Targets Business Services Leader Mantiscan"
+  },
+  {
+   "id": "multiple-bangladeshi-banks-suspend-digital-services-over-cyberat",
+   "title": "Multiple Bangladeshi banks suspend digital services over cyberattack risks",
+   "n_events": 5,
+   "last_seen": "2026-12-27T00:02:16.000Z",
+   "first_event_title": "Multiple Bangladeshi banks suspend digital services to address cyberattack risks tbsnews.net \u00b7 48 points \u00b7 39 comments \u00b7 HN thread TL;DR Sev"
+  },
+  {
+   "id": "proxmox-ve-console-access-leads-to-hypervisor-root-cve-2026-1573",
+   "title": "Proxmox VE console access leads to hypervisor root (CVE-2026-157312, CVE-2026-157866)",
+   "n_events": 5,
+   "last_seen": "2026-12-26T23:33:16.000Z",
+   "first_event_title": "Proxmox VE: console access is enough to become root on the hypervisor (CVE-2026-157312 and CVE-2026-157866). Two flaws ..."
+  },
+  {
+   "id": "webrtc-skimmer-may-have-stolen-32-000-supr-customers-credit-card",
+   "title": "WebRTC Skimmer May Have Stolen 32,000+ Supr\u00e9 Customers\u2019 Credit Card Data",
+   "n_events": 9,
+   "last_seen": "2026-12-26T22:41:35.000Z",
+   "first_event_title": "WebRTC Skimmer May Have Stolen 32,000+ Supr\u00e9 Customers\u2019 Credit Card Data"
+  },
+  {
+   "id": "linux-dirty-wrap-exploit-lets-unprivileged-users-gain-root-acros",
+   "title": "Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions",
+   "n_events": 52,
+   "last_seen": "2026-12-26T22:17:16.000Z",
+   "first_event_title": "Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions"
+  },
+  {
+   "id": "ransomware-group-takahashi-demands-2-5m-from-rheem",
+   "title": "Ransomware group Takahashi demands $2.5M from Rheem",
+   "n_events": 1,
+   "last_seen": "2026-12-26T22:15:14.000Z",
+   "first_event_title": "\ud83d\udea8 \"Settlement: $2,500,000 USD, paid in Bitcoin.\" That is what the ransomware group Takahashi wants from Rheem, which makes water heaters and"
+  },
+  {
+   "id": "north-korean-hackers-breached-binance-staff-computers-wsj-report",
+   "title": "North Korean hackers breached Binance staff computers, WSJ reports",
+   "n_events": 1,
+   "last_seen": "2026-12-26T22:11:26.248Z",
+   "first_event_title": "North Korean Hackers Breached Binance Staff Computers, WSJ Reports North Korean hackers compromised at least five Binance employees' compute"
+  },
+  {
+   "id": "eurostar-passengers-caught-in-pre-christmas-data-breach",
+   "title": "Eurostar passengers caught in pre-Christmas data breach",
+   "n_events": 1,
+   "last_seen": "2026-12-26T22:01:56.000Z",
+   "first_event_title": "\ud83d\ude88 Eurostar passengers taken for a ride in pre-Christmas data breach https://www. theregister.com/cyber-crime/20 26/12/21/eurostar-passengers"
+  },
+  {
+   "id": "jpn-my-number-data-from-300-000-accounts-possibly-leaked-in-cybe",
+   "title": "JPN: My Number data from 300,000 accounts possibly leaked in cyberattack",
+   "n_events": 2,
+   "last_seen": "2026-12-26T21:39:51.708Z",
+   "first_event_title": "JPN: My Number data from 300,000 accounts possibly leaked in cyberattack"
+  },
+  {
+   "id": "konami-data-breach-exposes-more-than-23-years-of-customer-data",
+   "title": "Konami data breach exposes more than 23 years of customer data",
+   "n_events": 2,
+   "last_seen": "2026-12-26T21:36:10.000Z",
+   "first_event_title": "Konami hacked, more than 23 years of customer data in the wild"
+  },
+  {
+   "id": "nexi-breach-exposes-card-data-from-about-42-000-transactions-inc",
+   "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+   "n_events": 14,
+   "last_seen": "2026-12-26T21:31:05.792Z",
+   "first_event_title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs"
+  },
+  {
+   "id": "orlando-health-confirms-ai-powered-artex-cyberattack",
+   "title": "Orlando Health confirms AI-powered ARTEX cyberattack",
+   "n_events": 9,
+   "last_seen": "2026-12-26T21:30:26.779Z",
+   "first_event_title": "Orlando Health confirms AI-powered ARTEX cyberattack"
+  },
+  {
+   "id": "cyberattack-hits-german-financial-services-provider-paycenter",
+   "title": "Cyberattack hits German financial services provider Paycenter",
+   "n_events": 1,
+   "last_seen": "2026-12-26T21:30:05.000Z",
+   "first_event_title": "Cyberattack On German Financial Services Provider Paycenter Raises Concerns Over Banking Security And Vulnerable Customers https://www. teke"
+  },
+  {
+   "id": "ransomware-group-leaks-university-hospital-data",
+   "title": "Ransomware group leaks University Hospital data",
+   "n_events": 1,
+   "last_seen": "2026-12-26T21:13:19.000Z",
+   "first_event_title": "\ud83d\udfe1 \"All files was uploaded to public access, data hunters, enjoy.\" That line is new on the page a ransomware group set up for University Hosp"
+  },
+  {
+   "id": "adminer-fixes-critical-pre-auth-rce-flaw-but-official-docker-ima",
+   "title": "Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version",
+   "n_events": 9,
+   "last_seen": "2026-12-26T21:10:08.000Z",
+   "first_event_title": "Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version"
+  },
+  {
+   "id": "whmcs-billing-flaw-exploited-in-the-wild-cve-2026-138269",
+   "title": "WHMCS billing flaw exploited in the wild (CVE-2026-138269)",
+   "n_events": 1,
+   "last_seen": "2026-12-26T21:06:16.000Z",
+   "first_event_title": "WHMCS billing flaw exploited, vendor says; update now WHMCS says a flaw that marks invoices paid without payment is being exploited. Update "
+  },
+  {
+   "id": "contabo-discloses-internal-network-intrusion-and-resets-customer",
+   "title": "Contabo discloses internal network intrusion and resets customer VNC passwords",
+   "n_events": 5,
+   "last_seen": "2026-12-26T21:02:02.000Z",
+   "first_event_title": "\ud83d\udea8 BREAKING: CONTABO CONFIRMS UNAUTHORIZED ACCESS TO ITS INTERNAL SYSTEMS. The German VPS and cloud hosting provider has RESET ALL CUSTOMER V"
+  },
+  {
+   "id": "2-2",
+   "title": "[\uc77c\ubcf8 \uc560\ub2c8\uba54\uc774\uc158]\u8ee2\u751f\u8cb4\u65cf\u3001\u9451\u5b9a\u30b9\u30ad\u30eb\u3067\u6210\u308a\u4e0a\u304c\u308b 2\uae30(\uc804\uc0dd \uadc0\uc871, \uac10\uc815 \uc2a4\ud0ac\ub85c \uc131\uacf5\ud558\ub2e4.2\uae30)",
+   "n_events": 0,
+   "last_seen": "2026-12-24T15:06:14Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1300",
+   "title": "Adobe security advisory (AV26-1300)",
+   "n_events": 2,
+   "last_seen": "2026-12-23T15:53:14Z",
+   "first_event_title": "Adobe security advisory (AV26-1300)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 37,
+   "last_seen": "2026-12-24T04:00:00Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 4,
+   "last_seen": "2026-12-23T08:35:04.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "apache-mina-sshd-critical-auth-bypass-cve-2026-77185",
+   "title": "Apache MINA SSHD critical auth bypass CVE-2026-77185",
+   "n_events": 1,
+   "last_seen": "2026-09-30T10:30:28.000Z",
+   "first_event_title": "Apache MINA SSHD auth bypass (CVE-2026-77185, CRITICAL, CVSS 9.1): Async public-key/hostbased auth can be skipped, risking full SSH compromi"
+  },
+  {
+   "id": "redwire-targets-wellthy-in-ransomware-attack",
+   "title": "RedWire Targets Wellthy in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:47Z",
+   "first_event_title": "RedWire Targets Wellthy in Ransomware Attack"
+  },
+  {
+   "id": "redwire-ransomware-strikes-meundies",
+   "title": "RedWire Ransomware Strikes MeUndies",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:58Z",
+   "first_event_title": "RedWire Ransomware Strikes MeUndies"
+  },
+  {
+   "id": "hackers-use-erp-web-shell-and-idor-flaws-to-breach-major-south-k",
+   "title": "Hackers Breach South Korean Churches via ERP Web Shell and IDOR",
+   "n_events": 2,
+   "last_seen": "2026-10-07T14:01:49.000Z",
+   "first_event_title": "Hackers Use ERP Web Shell and IDOR Flaws to Breach Major South Korean Churches"
+  },
+  {
+   "id": "redwire-ransomware-targets-freedom-mortgage",
+   "title": "RedWire Ransomware Targets Freedom Mortgage",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:26:03Z",
+   "first_event_title": "RedWire Ransomware Targets Freedom Mortgage"
+  },
+  {
+   "id": "redwire-breaches-1-800accountant-in-significant-ransomware-attac",
+   "title": "RedWire Breaches 1-800Accountant in Significant Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:43Z",
+   "first_event_title": "RedWire Breaches 1-800Accountant in Significant Ransomware Attack"
+  },
+  {
+   "id": "redwire-targets-protective-life-in-ransomware-attack",
+   "title": "RedWire Targets Protective Life in Ransomware Attack",
+   "n_events": 1,
+   "last_seen": "2026-12-25T03:25:56Z",
+   "first_event_title": "RedWire Targets Protective Life in Ransomware Attack"
+  },
+  {
+   "id": "redwire-ransomware-group-targets-u-s-health-systems",
+   "title": "RedWire ransomware group targets U.S. health systems",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:17:57.000Z",
+   "first_event_title": "NEW by me: RedWire: a new group that has been hitting health systems So far this month, they have listed 5 U.S. health-related entities and "
+  },
+  {
+   "id": "critical-litellm-proxy-flaws-enable-admin-takeover-and-ai-provid",
+   "title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft",
+   "n_events": 13,
+   "last_seen": "2026-12-21T20:20:42Z",
+   "first_event_title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft"
+  },
+  {
+   "id": "vexy-ransomware-attack-on-german-organization",
+   "title": "Vexy Ransomware Attack on German Organization",
+   "n_events": 1,
+   "last_seen": "2026-12-01T00:05:45Z",
+   "first_event_title": "Vexy Ransomware Attack on German Organization"
+  }
+ ]
+}

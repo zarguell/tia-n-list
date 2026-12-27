@@ -1,0 +1,5 @@
+The exfs team claimed a ransomware attack on 법무법인(유한) 현 (hyunlaw.co.kr), a South Korean law firm, on December 26, 2026, stating that 247 GB of data was compromised and exposed. The leak-site entry lists the firm's domain and the data size; no employee count or revenue figure was published.
+
+A 247 GB claim against a law firm implies potential exposure of client privileged communications and case files, which carries confidentiality and regulatory consequences if confirmed. These figures are threat-actor claims not independently verified.
+
+South Korean legal services firms should treat exfs team as an active threat and prioritize protection of client matter files and email systems. Given the sensitivity of legal data, affected organizations should prepare client notification and regulatory reporting workflows pending verification.

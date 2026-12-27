@@ -1,0 +1,5 @@
+Team13 claimed a ransomware attack on Shanghai EZI Information System (ezisys.com), a Chinese IT company, on December 26, 2026, stating that 23.3 GB of sensitive data was published in full. The leak-site entry reads "Data: 23.3 GB | FULL | Published," indicating the group claims to have released the entire dataset.
+
+The "FULL | Published" status suggests the data may already be publicly available, which would make this a confirmed exposure rather than a threatened one, though independent verification is not available. IT service providers often hold client infrastructure credentials, raising downstream risk for their customers.
+
+Chinese IT service firms and their clients should assess whether any shared credentials or client data were exposed and rotate access where appropriate. The published status warrants prompt verification of the leak contents and notification to affected clients.
