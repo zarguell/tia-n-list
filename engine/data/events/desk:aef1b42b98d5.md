@@ -1,0 +1,1 @@
+NVD published CVE-2026-160086 as critical for authentik before 2026.5.9 and 2026.8.0 before 2026.8.7, describing the nginx forward-auth path normalization bypass that lets unauthenticated attackers reach protected upstream resources. No active exploitation is reported in the record.

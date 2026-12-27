@@ -1,0 +1,1 @@
+authentik published patch release 2026.5.9, which bundles security fixes including the nginx forward-auth path normalization bypass and the federated JWT username matching issue. The release is one of two patched versions, alongside 2026.8.7, that close both authentication bypasses.

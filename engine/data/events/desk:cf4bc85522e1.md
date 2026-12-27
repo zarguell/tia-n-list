@@ -1,0 +1,1 @@
+authentik published patch release 2026.8.7, backporting the same security fixes to the 2026.8 branch, including the nginx forward-auth path normalization bypass and the federated JWT username matching issue. The advisory notes these were shipped alongside request-smuggling and policy-skip fixes.

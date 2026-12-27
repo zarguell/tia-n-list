@@ -1,0 +1,1 @@
+NVD published CVE-2026-160087 as critical for authentik before 2026.5.9 and 2026.8.0 before 2026.8.7, describing the OAuth2 federated JWT handling that matches users only by username and allows account takeover and service-account conversion. No active exploitation is reported in the record.
