@@ -1,0 +1,3 @@
+Japan's Digital Agency reported a cyberattack on systems linked to Mynaportal, the national portal for My Number card holders, and shut down two of those systems after detecting unauthorized access. The incident may have exposed personal and banking data of up to 300,000 people, according to reports from elfolio.es, beyondmachines.net and japancyberwatch.com.
+
+The exposure touches a national identity and benefits portal, so the blast radius is administrative rather than a single company. Watch for an official Digital Agency statement confirming whether data was actually exfiltrated, the precise scope of affected accounts, whether additional My Number-linked services were impacted, and any follow-up remediation or notification guidance for card holders.
