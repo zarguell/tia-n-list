@@ -1,0 +1,1 @@
+CERT-FR published advisory CERTFR-2026-AVI-1751 on 2026-12-23 covering the Evidian Web Access Manager vulnerability CVE-2026-146670. The advisory records CVSS 9.3, affected Web Access Manager versions 9.0.7.5 through 9.0.9.10, and validated exploitation dated 2026-12-05.

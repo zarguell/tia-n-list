@@ -1,0 +1,1 @@
+Login Sécurité published a technical analysis on 2026-12-24 detailing the missing authentication in the lpfwebauthn service of Evidian Web Access Manager. The post explains how an unauthenticated caller can register a FIDO2 credential on any account via the REST API and lists the affected versions and HotFix levels.
