@@ -1,0 +1,3 @@
+SafePay, a ransomware group, claimed responsibility on December 26, 2026 for an attack on Schmieding Produce, LLC, a US agriculture company operating schmieding.com. The group threatened to leak sensitive data unless negotiations begin, and disclosed no ransom amount or technical details.
+
+The claim rests solely on the actor's own extortion notice, with no independent confirmation of intrusion or data exfiltration. Defenders should treat it as a potential exposure of agricultural supply-chain data and verify backups, credential hygiene, and network segmentation. Watch for a published leak or a company disclosure.
