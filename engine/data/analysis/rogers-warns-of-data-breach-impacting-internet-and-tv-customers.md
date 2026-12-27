@@ -1,0 +1,5 @@
+Rogers Communications is notifying customers after attackers gained access to an internal support system containing customer information. The company told BleepingComputer it discovered the incident on December 20, 2026 and immediately secured the affected platform, which employees use to support residential and business internet and television customers in Ontario, New Brunswick, and Newfoundland. Exposed data includes names, addresses, email addresses, phone numbers, and Rogers account numbers; financial information, dates of birth, and passwords were not exposed.
+
+Rogers has notified law enforcement and is continuing to investigate. The company has not disclosed how many customers were affected, how attackers gained access, or whether any customer data was stolen. A second, lower-detail report corroborates the same data types and unauthorized access.
+
+Because the affected system is an internal support platform rather than a public-facing service, the breach scope hinges on which customer records employees could reach. Watch for a customer count, a root-cause disclosure, and whether Rogers offers credit monitoring or other remediation.

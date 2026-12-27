@@ -1,0 +1,3 @@
+Nexi confirmed a data breach after attackers gained unauthorized access to its systems, with roughly 42,000 transactions' payment card data, including some CVVs, stolen. The intrusion was detected on December 10, 2026, per the company's own notice, and the initial aggregator report was verified against that notice before being recorded.
+
+Details beyond the affected transaction count and the card data types remain limited. Nexi has not disclosed the intrusion vector, whether cardholders were notified, or whether the stolen data has been used fraudulently. Watch for a formal breach notice and any guidance on card replacement or monitoring.

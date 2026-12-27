@@ -1,0 +1,3 @@
+Wireshark 5.0.1 has been released with fixes for 17 security vulnerabilities, including a code execution flaw in the Export Objects preview feature and a Windows credential exposure issue. The update also addresses crashes, hangs, infinite loops, and memory exhaustion in the open-source network protocol analyzer.
+
+SANS Internet Storm Center notes the release fixes 17 vulnerabilities and 8 bugs. Administrators running older 5.0.x builds should upgrade promptly, as the Export Objects preview flaw could allow code execution when handling crafted capture data.

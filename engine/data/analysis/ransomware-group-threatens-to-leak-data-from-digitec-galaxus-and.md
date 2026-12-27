@@ -1,0 +1,3 @@
+A ransomware group posted a leak threat stating that all information it obtained would be published online, with the message appearing on two separate pages this month. The affected names cited include Digitec, Galaxus, Bolttech, and Habitat for Humanity.
+
+Verification and scope details, including what data was taken and whether publication occurred, are not established in the available reporting. The post is a single-source observation from a ransomware-tracking blog, so treat the claimed victims as unconfirmed until the organizations or the group provide corroboration.

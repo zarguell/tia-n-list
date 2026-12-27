@@ -1,0 +1,5 @@
+Ransomware has encrypted research papers, course materials, and experimental data at several universities in China, and the files could not be recovered, according to an emergency notice issued by Nanjing University of Information Science and Technology (NUIST) to its staff and students on December 25, 2026. The notice did not name the affected institutions.
+
+The report indicates at least two additional universities were impacted beyond those implied, with academic data permanently lost rather than merely encrypted for ransom. No ransomware group, intrusion vector, or recovery status has been disclosed in the available material.
+
+Permanent loss of research data, rather than a recoverable encryption event, raises the stakes for affected institutions and their collaborators. Watch for follow-up notices identifying the campuses involved and any backup or recovery outcomes.

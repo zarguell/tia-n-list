@@ -1,0 +1,3 @@
+HelloFresh Group confirmed a customer data breach spanning its brands after unauthorized actors used AI-powered methods to access customer information, according to the company's December 24, 2026 statement. Exposed data includes customer names, home addresses, phone numbers, and order details. The initial report came through an aggregator post and was verified against HelloFresh's own published statement before being recorded.
+
+Details beyond the exposed field types remain limited. The company has not disclosed how many customers were affected, whether data was exfiltrated, or what remediation steps are planned. Watch for a fuller breach notice with scope, timeline, and any notification or credit-monitoring commitments.
