@@ -1,0 +1,5 @@
+Iberia confirmed that an intruder gained unauthorized access to its lost-baggage management system, with the access dated 19 December 2026 and customer notifications sent from 24 December. The exposed data may include personal details, travel and contact information, and baggage details for passengers who reported lost or delayed bags. The breach was reported across European outlets over the Christmas period.
+
+Iberia had a prior incident in November 2025 via a supplier that exposed names, email addresses and loyalty card numbers. Whether the December event is a separate intrusion or connected to that earlier compromise is not stated. The "second breach this year" framing in some reposts is not confirmed by the airline's own notice.
+
+Affected passengers should treat any Iberia communication about lost baggage with caution, watch for phishing using booking references, and change any reused credentials. The airline has not published a fixed remediation or affected count.
