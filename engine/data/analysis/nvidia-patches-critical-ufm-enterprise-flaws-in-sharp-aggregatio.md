@@ -1,0 +1,5 @@
+NVIDIA patched two vulnerabilities in the SHARP Aggregation Manager component of UFM Enterprise, tracked as CVE-2026-47607 and CVE-2026-47608. The fixes are documented in NVIDIA security bulletin 5864. The flaws are described as critical and allow code execution in the SHARP Aggregation Manager.
+
+The disclosure came through an AI-drafted aggregator repost, but the underlying claim was verified against NVIDIA's own security bulletin on GitHub, which confirms both CVEs are fixed in the SHARP_AM component of UFM Enterprise. The aggregator's detection and IOC counts should not be treated as fact.
+
+Administrators running UFM Enterprise should apply the patched release and review whether the SHARP Aggregation Manager was exposed. Watch for the specific affected version range and CVSS scoring from the vendor bulletin, since the aggregator summary did not carry them.

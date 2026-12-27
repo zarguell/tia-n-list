@@ -1,0 +1,5 @@
+NEC Platforms patched CVE-2026-113346, a missing authentication step in the UNIVERGE SV9100 UC Suite version 7.7.3 and earlier that allows unauthenticated access and arbitrary program execution. The fix is documented in NEC advisory nv26-007. The flaw is critical and affects the UC Suite's authentication flow.
+
+The disclosure came through an AI-drafted aggregator repost, but the claim was verified against NEC's own advisory, which confirms the CVE, affected versions, and impact. The aggregator's detection and IOC counts should not be treated as fact.
+
+Organizations running UNIVERGE SV9100 UC Suite at version 7.7.3 or earlier should apply the patched release promptly, since unauthenticated program execution on a unified communications platform can expose call control and voicemail data. Watch for NEC's guidance on interim mitigations for systems that cannot be patched immediately.

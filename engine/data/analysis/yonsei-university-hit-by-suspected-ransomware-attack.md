@@ -1,0 +1,5 @@
+Yonsei University confirmed a cyberattack on its main web server following an extortion threat, with the breach reported to involve national ID and bank account numbers. The university asked Seoul police to investigate. The claim originates from an AI-drafted aggregator repost but was verified against a Bloomberg report.
+
+Because the source material is thin, treat the details as provisional. The extortion framing suggests a ransomware or data-theft operation rather than a simple intrusion, but no attacker group, ransom demand, or affected count has been confirmed.
+
+Watch for the Seoul police investigation outcome and any official statement from Yonsei University. Affected individuals should monitor for misuse of national ID and banking details, since those identifiers are difficult to change.
