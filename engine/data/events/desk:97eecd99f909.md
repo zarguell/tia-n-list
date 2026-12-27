@@ -1,0 +1,1 @@
+Rescana analysis of CVE-2026-146670 (CVSS 9.8) describes unauthenticated attackers registering FIDO2 keys on any account and urges applying Evolution 10 HotFix patches. It references affected versions and interim controls.

@@ -1,0 +1,1 @@
+IONIX threat center entry for CVE-2026-146670 describes a missing authentication vulnerability (CWE-306) in the WebAuthn/FIDO2 REST API of Evidian Web Access Manager affecting both on-premise and SaaS deployments. A remote unauthenticated attacker can register a malicious authenticator and take over accounts.
