@@ -1,0 +1,5 @@
+Vodafone confirmed a data breach affecting fewer than 25,000 UK customers after unauthorized access to its systems discovered on December 22, 2026. The company took affected systems offline immediately, notified affected customers directly, and reported the incident to UK authorities and regulators. Exposed data includes personal information, bank account details and partial payment card information, with the specific data varying by customer.
+
+Vodafone states the breach did not expose PINs, online banking logins or passwords, and says it has detected no further suspicious activity since the incident. Its UK operations, merged with Three in 2025, serve roughly 28 million customers, so the affected subset is a small fraction of the customer base.
+
+Watch for follow-on fraud using the exposed bank details and partial card data, and for any revision of the affected count or data types as Vodafone's investigation continues.

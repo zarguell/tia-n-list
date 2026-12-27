@@ -1,0 +1,5 @@
+Caixin reports that attackers used AI tools to break into settlement accounts linked to more than 50 third-party payment firms in China, entering through ERP and office systems, modifying code and issuing fraudulent bank transfers. The activity was reported via payment-industry sources and spread across multiple firms rather than a single target.
+
+The attacks abused trusted business software and legitimate functionality rather than relying on one disclosed vulnerability, with the settlement-account access giving attackers a path to move funds. The use of AI tooling is suspected and reported, not independently confirmed as the decisive factor.
+
+Watch for follow-on disclosures from affected payment firms and any regulatory response, and for indicators of the same tradecraft against other financial-sector targets.
