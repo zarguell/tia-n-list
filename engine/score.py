@@ -221,6 +221,37 @@ VELOCITY_WINDOW_H = 48      # the velocity factor's window == the recent
                             # window the demotion trigger draws from
 ZERO_DELTA_FACTOR = 0.5     # keep half the (already decayed) score
 
+# ── stale-advisory recency anchor guard (2026-12-06 audit Issue 1 / Rec 1,
+# bounded first-day guard). The per-event re-report leg (PR #155) and the
+# CVE-anchored covered-subject leg (PR #215) stop ECHOES earning velocity and
+# decay, but a newly assigned CVE id on an OLD advisory is a NEW CVE to
+# is_rereport: radar.offseq.com's 2026-12-06 post for CVE-2026-145672 (GHSA
+# disclosed 2026-10-27, last real development 2026-11-04) plus two
+# habsmarthome.de /cve/<id> bot echoes reset the decay clock on day one and
+# put the 32-day-old BerriAI story back at #1 (9.1, digest-demoted as a
+# CATCH-UP). When the story's earliest PRIMARY advisory source is more than
+# STALE_ADVISORY_MIN_AGE_DAYS older than an in-window event, low-trust
+# CVE-bot/CVE-listing echoes and bare newly assigned CVE tags with no new
+# fix, fixed version, IOC, actor or victim are excluded from the velocity,
+# pickup and recency development anchors (`stale_advisory_echo` in the
+# breakdown). A genuine patched version or IOC still earns normal recency.
+STALE_ADVISORY_MIN_AGE_DAYS = 14
+PRIMARY_ADVISORY_URL_RE = re.compile(
+    r"security/advisories/ghsa-|/advisories/ghsa-|ghsa-[a-z0-9]{4}-"
+    r"[a-z0-9]{4}-[a-z0-9]{4}|/security-advisory|/security/advisory|"
+    r"/security/bulletin|/security/updates", re.I)
+LOW_TRUST_CVE_ECHO_HOSTS = frozenset({"radar.offseq.com", "habsmarthome.de"})
+CVE_BOT_LINK_RE = re.compile(r"/cve/cve-\d{4}-\d{4,}(?:$|[/?#&])", re.I)
+BOT_CAMPAIGN_RE = re.compile(
+    r"(?:^|[?&])utm_campaign=bot|cve[-_]?bot|cvss[-_]?bot", re.I)
+# A genuine fix names a version it PATCHES/FIXES/UPGRADES TO; a vulnerable
+# range like "before 1.103.10" in a bot CVE listing must never count.
+FIXED_VERSION_RE = re.compile(
+    r"\b(?:patch(?:ed|es)?|fix(?:ed|es)?|upgrad(?:e|ed|es))\s+"
+    r"(?:to|in|for)\s+v?\d+(?:\.\d+){1,}"
+    r"|\b(?:fixed|patched|release[ds]?)\s+(?:version\s+)?v?\d+(?:\.\d+){1,}"
+    r"|\b(?:fixed version|patched version|security release)\b", re.I)
+
 # ── cross-digest repeat-demote penalty (2026-11-19 audit Rec 3, decision
 # 0ecd4d1a7dc8). Re-scoring the 39-decision logs of 2026-11-17..20 (4/6/8/9
 # stories demoted on two or more consecutive digests) fires this term on
@@ -437,8 +468,10 @@ def _is_count_only_notice(story, events, refs, now, text, sev, kev):
 # fallback is 1.0 (no decay), not 0.0 (which would zero the score).
 SB_KEYS = ("base", "breadth", "authority", "severity", "velocity",
            "pickup", "recency", "reddit", "kev", "epss", "n_sources",
-           "kev_add_bonus", "freshness_bonus")
-SB_DEFAULTS = {k: (1.0 if k == "recency" else (False if k == "kev"
+           "kev_add_bonus", "freshness_bonus", "stale_advisory_echo",
+           "stale_advisory_excluded")
+SB_DEFAULTS = {k: (1.0 if k == "recency"
+             else (False if k in ("kev", "stale_advisory_echo")
              else (0 if k == "n_sources" else 0.0))) for k in SB_KEYS}
 
 
@@ -744,6 +777,57 @@ def _echo_is_zero_delta(event, prior_events, index=None):
     """
     from merge import title_discriminators
     disc = title_discriminators(event.get("title") or "")
+    return not _repost_delta(event, prior_events, disc, index=index)
+
+
+def _earliest_primary_advisory(refs, events):
+    """Oldest dated GHSA / vendor security-advisory event on the story.
+
+    Backfill events count here: a desk backfill of the original GHSA is the
+    primary advisory source even though kind=='backfill' (founding-date rules
+    exclude backfills to protect first-day burst velocity, which is the
+    opposite of what this guard needs).
+    """
+    dts = []
+    for ref in refs:
+        e = events[ref["event_id"]]
+        url = e.get("url") or ""
+        if not PRIMARY_ADVISORY_URL_RE.search(url):
+            continue
+        dt = _parse_dt(e.get("published_at") or "")
+        if dt is not None:
+            dts.append(dt)
+    return min(dts) if dts else None
+
+
+def _is_low_trust_cve_echo(event):
+    """True for a CVE-bot/CVE-listing echo (radar.offseq.com, a
+    /cve/<id> bot-campaign link, or an equivalent low-trust CVE listing)."""
+    url = event.get("url") or ""
+    return bool(_source_domains(event) & LOW_TRUST_CVE_ECHO_HOSTS
+                or CVE_BOT_LINK_RE.search(url)
+                or BOT_CAMPAIGN_RE.search(url))
+
+
+def _stale_advisory_echo(event, prior_events, index, earliest_advisory_dt, ev_dt):
+    """True when `event` only re-anchors a long-disclosed advisory via a
+    low-trust CVE-bot echo or a freshly assigned CVE tag with no real delta
+    (see STALE_ADVISORY_MIN_AGE_DAYS). `index` is the prior-only _StoryIndex,
+    so `index.cves` is the covered CVE baseline before this event."""
+    if earliest_advisory_dt is None or ev_dt is None:
+        return False
+    if (ev_dt - earliest_advisory_dt).total_seconds() \
+            < STALE_ADVISORY_MIN_AGE_DAYS * 86400:
+        return False
+    new_cve_tag = bool(_named_cves(event) - index.cves)
+    if not (_is_low_trust_cve_echo(event) or new_cve_tag):
+        return False
+    from merge import title_discriminators
+    title = event.get("title") or ""
+    text = title + " " + (event.get("content_md") or "")[:CVE_BODY_CHARS]
+    if FIXED_VERSION_RE.search(text):
+        return False          # a real fixed version: a genuine development
+    disc = _aliased_discriminators(title_discriminators(title), title)
     return not _repost_delta(event, prior_events, disc, index=index)
 
 
@@ -1154,18 +1238,33 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
     zd48 = False       # a zero-delta outlet echo inside the window
     zd_only = True     # every in-window re-report so far carried no delta
     new_facts_48 = False  # a new CVE / actor / victim / IOC inside the window
+    stale_excluded = 0    # stale-advisory bot/CVE-tag echoes excluded (Rec 1)
+    earliest_advisory_dt = _earliest_primary_advisory(refs, events)
     prior = []
     # Every per-event leg reads the story's covered material (founding date,
     # actor/victim/IOC baseline, covered-subject profile). Accumulated once
     # per event, not re-derived per event: see _StoryIndex (quadratic
     # otherwise — 45s vs 9s on the 427-event PHP2Shell story).
     index = _StoryIndex()
+    from merge import title_discriminators
     for ref in refs:
         e = events[ref["event_id"]]
         dt = parse(e["published_at"])
+        in48 = (now - dt).total_seconds() < VELOCITY_WINDOW_H * 3600
+        # Stale-advisory anchor guard (2026-12-06 Issue 1 / Rec 1): an in-
+        # window low-trust CVE-bot echo or bare newly assigned CVE tag on an
+        # advisory disclosed >14 days ago is NOT a development. Exclude it
+        # from velocity, pickup, recency and the freshness gate; keep folding
+        # it into the identity index so later events compare against the same
+        # covered material.
+        if in48 and _stale_advisory_echo(e, prior, index,
+                                         earliest_advisory_dt, dt):
+            stale_excluded += 1
+            prior.append(e)
+            index.add(e)
+            continue
         if newest_event_dt is None or dt > newest_event_dt:
             newest_event_dt = dt
-        in48 = (now - dt).total_seconds() < VELOCITY_WINDOW_H * 3600
         if is_rereport(e, prior, story_title=story.get("title"),
                        story_index=index):
             n_rereports += 1
@@ -1197,7 +1296,6 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
     # this function already pays for: title_discriminators over the story
     # title plus each event title, at ECHO_TOKEN_MIN so 3-char product names
     # (PHP) still count.
-    from merge import title_discriminators
     incoherent = False
     std = (title_discriminators(story.get("title") or "", ECHO_TOKEN_MIN)
            if len(refs) >= INCOHERENT_MIN_EVENTS else set())
@@ -1365,5 +1463,7 @@ def hot_score(story, events, reddit_posts, now=None, demote_streaks=None):
         "epss": round(epss_bonus, 2),
         "kev_add_bonus": round(kev_add_bonus, 2),
         "freshness_bonus": round(freshness_bonus, 2),
+        "stale_advisory_echo": stale_excluded > 0,
+        "stale_advisory_excluded": stale_excluded,
         "n_sources": story.get("n_sources", 0),
     }
