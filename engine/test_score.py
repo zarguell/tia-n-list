@@ -659,6 +659,141 @@ def main():
                     _co_score(g_story, {"co-g": g_ev},
                               score.COUNT_ONLY_FACTOR)["count_only"], False)
 
+    # ── stale-advisory recency anchor guard (2026-12-06 audit Issue 1 / Rec
+    # 1). BerriAI LiteLLM's GHSA was disclosed 2026-10-27 (last real
+    # development 2026-11-04); on 2026-12-06 a newly assigned CVE tag on
+    # radar.offseq.com plus two habsmarthome.de /cve/<id> bot echoes tried to
+    # re-anchor its 36h decay clock and 48h velocity at #1 (9.1) on day one.
+    # A first-day guard must exclude those items and keep the stale advisory
+    # below a genuinely new advisory, while a real fixed version or IOC still
+    # earns normal recency.
+    berri_now = datetime(2026, 12, 6, 12, 0, tzinfo=timezone.utc)
+
+    def _berri_ev(eid, published, source, url, title, cves=(), body=""):
+        return {"event_id": eid, "id": eid, "published_at": published,
+                "source": source, "url": url, "title": title,
+                "content_md": body, "cves": list(cves),
+                "kind": "original", "lang": "en"}
+
+    berri_real = [
+        _berri_ev("desk:e72741e163ae", "2026-10-27T00:00:00Z", "github.com",
+                  "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+                  "Unauthenticated file read leaks master key on Enterprise proxy"),
+        _berri_ev("desk:32e467704c98", "2026-10-27T00:00:00Z", "newruntime.com",
+                  "https://newruntime.com/posts/litellm-enterprise-proxy-flaw-let-unauthenticated-requests-leak-971578/",
+                  "LiteLLM Enterprise proxy flaw let unauthenticated requests leak the master key (GHSA-w4c7-34wj-hqm8)"),
+        _berri_ev("desk:ada4225800e2", "2026-10-28T11:01:29Z", "dailysecurityreview.com",
+                  "https://dailysecurityreview.com/resources/litellm-patches-cvss-10-0-flaw-exposing-proxy-master-key/",
+                  "LiteLLM Patches CVSS 10.0 Flaw Exposing Proxy Master Key"),
+        _berri_ev("desk:9afc1f7d3ed6", "2026-10-29T00:00:00Z", "writeble.com",
+                  "https://writeble.com/2026/10/29/litellm-enterprise-proxy-ghsa-w4c7-master-key-file-read",
+                  "LiteLLM's Enterprise Proxy Let Unauthenticated Requests Pick Where Failure Logs Went, Master Key Included"),
+        _berri_ev("desk:b0192d47332d", "2026-11-04T12:00:00Z", "spandock.com",
+                  "https://www.spandock.com/blog/litellm-enterprise-proxy-unauthenticated-file-read",
+                  "LiteLLM's Enterprise proxy could leak its master key to an unauthenticated request"),
+        _berri_ev("masto:117737838568028133", "2026-12-06T06:00:41.000Z",
+                  "radar.offseq.com",
+                  "https://radar.offseq.com/threat/berriai-litellm-before-110310-1104x-before-11048-1105x-before-11056-and-1106x-before-11065-contains-7f80972176e1250e",
+                  "CVE-2026-145672: CRITICAL vuln in BerriAI LiteLLM (Enterprise proxies) enables unauthenticated file reads",
+                  ["CVE-2026-145672"],
+                  "CVE-2026-145672: CRITICAL vuln in BerriAI LiteLLM before 1.103.10 "
+                  "via Mastodon https://radar.offseq.com/threat/berriai-litellm"),
+        _berri_ev("masto:117738071791634938", "2026-12-06T07:00:02.109Z",
+                  "habsmarthome.de",
+                  "https://habsmarthome.de/cve/CVE-2026-145672?utm_source=mastodon&utm_medium=social&utm_campaign=bot_cve",
+                  "Critical vulnerability: CVE-2026-145672 (CVSS 10.0) BerriAI LiteLLM before 1.103.10",
+                  ["CVE-2026-145672"],
+                  "Critical vulnerability: CVE-2026-145672 (CVSS 10.0) "
+                  "BerriAI LiteLLM before 1.103.10 via Mastodon "
+                  "https://habsmarthome.de/cve/CVE-2026-145672?utm_campaign=bot_cve"),
+        _berri_ev("masto:117738072226280568", "2026-12-06T07:00:08.745Z",
+                  "habsmarthome.de",
+                  "https://habsmarthome.de/cve/CVE-2026-145672?lang=en&utm_source=mastodon_en&utm_medium=social&utm_campaign=bot_cve",
+                  "Critical vulnerability: CVE-2026-145672 (CVSS 10.0) BerriAI LiteLLM before 1.103.10",
+                  ["CVE-2026-145672"],
+                  "Critical vulnerability: CVE-2026-145672 (CVSS 10.0) "
+                  "BerriAI LiteLLM before 1.103.10 via Mastodon "
+                  "https://habsmarthome.de/cve/CVE-2026-145672?utm_campaign=bot_cve"),
+    ]
+
+    def _berri_story(sid, evs, title=None, cves=("CVE-2026-145672",)):
+        return {"id": sid,
+                "title": title or "CVE-2026-145672: critical unauthenticated file read in BerriAI LiteLLM enterprise proxies",
+                "sources": ["radar.offseq.com", "github.com", "newruntime.com",
+                            "dailysecurityreview.com", "writeble.com",
+                            "spandock.com", "habsmarthome.de"],
+                "n_sources": 7, "cves": list(cves),
+                "events": [{"event_id": e["event_id"], "label": "update"}
+                           for e in evs],
+                "first_seen": evs[0]["published_at"],
+                "last_seen": evs[-1]["published_at"],
+                "reddit_signal": {"posts": 0, "best_score": 0}}
+
+    berri_s = _berri_story("cve-2026-145672-critical-unauthenticated-file-read-in-berriai-li",
+                           berri_real)
+    berri_events = {e["event_id"]: e for e in berri_real}
+    rb = score.hot_score(berri_s, berri_events, [], now=berri_now,
+                         demote_streaks={})
+    ok &= check("stale-advisory bot/CVE-tag echoes are flagged in the breakdown",
+                (rb["stale_advisory_echo"], rb["stale_advisory_excluded"]),
+                (True, 3))
+    ok &= check("stale advisory earns no velocity and keeps decayed recency",
+                (rb["velocity"], rb["recency"] < 0.3),
+                (0.0, True))
+    ok &= check("stale advisory drops below the digest hot gate (3.3)",
+                rb["score"] < 3.3, True)
+
+    # A genuinely new advisory of the same severity/breadth keeps full
+    # velocity and recency, so the stale story cannot outrank it.
+    fresh_anchor = _berri_ev("fresh:advisory", "2026-12-06T05:00:00Z",
+                             "github.com",
+                             "https://github.com/Example/proj/security/advisories/GHSA-aaaa-bbbb-cccc",
+                             "Unauthenticated file read leaks master key on Enterprise proxy",
+                             ["CVE-2026-99998"], "CVSS 10.0 unpatched flaw")
+    fresh_evs = [fresh_anchor] + [
+        _berri_ev(f"fresh:{i}", "2026-12-06T06:00:00Z",
+                  f"outlet{i}.example",
+                  f"https://outlet{i}.example/post",
+                  f"CVE-2026-99998 CVSS 10.0 unauthenticated file read in the proxy {i}",
+                  ["CVE-2026-99998"]) for i in range(6)]
+    fresh_s = _berri_story("fresh-advisory", fresh_evs, cves=("CVE-2026-99998",))
+    rf = score.hot_score(fresh_s, {e["event_id"]: e for e in fresh_evs}, [],
+                         now=berri_now, demote_streaks={})
+    ok &= check("a genuinely new advisory outranks the stale BerriAI story",
+                (rf["stale_advisory_echo"], rb["score"] < rf["score"]),
+                (False, True))
+
+    # Positive control: a newly patched CVE with a real fixed version (or a
+    # new IOC) on a 40-day-old advisory still receives normal recency.
+    for name, body in (
+            ("a real fixed version", "LiteLLM patched in 1.103.10, CVE-2026-145672 fixed"),
+            ("a new IOC", "exploitation uses C2 at 8.8.8.8 for CVE-2026-145672")):
+        patched_evs = berri_real[:5] + [
+            _berri_ev("masto:117737838568028133",
+                      "2026-12-06T06:00:41.000Z", "github.com",
+                      "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+                      "LiteLLM release patches CVE-2026-145672",
+                      ["CVE-2026-145672"], body)]
+        ps = _berri_story("patched-cve", patched_evs)
+        rp = score.hot_score(ps, {e["event_id"]: e for e in patched_evs}, [],
+                             now=berri_now, demote_streaks={})
+        ok &= check(f"a 40-day-old advisory with {name} is not flagged",
+                    (rp["stale_advisory_echo"], rp["velocity"] > 0,
+                     rp["recency"] > 0.8), (False, True, True))
+
+    # Narrowness: the same bot echo inside 14 days of the primary advisory
+    # is untouched (a fresh disclosure's CVE-bot pickup is normal velocity).
+    young_evs = [dict(e, published_at="2026-12-01T00:00:00Z")
+                 for e in berri_real[:5]]
+    young_evs += [dict(e, published_at="2026-12-06T06:00:41.000Z" if i == 0
+                       else "2026-12-06T07:00:02.109Z")
+                  for i, e in enumerate(berri_real[5:7])]
+    ys = _berri_story("young-advisory", young_evs)
+    ry = score.hot_score(ys, {e["event_id"]: e for e in young_evs}, [],
+                         now=berri_now, demote_streaks={})
+    ok &= check("an advisory younger than 14 days is untouched by the guard",
+                ry["stale_advisory_echo"], False)
+
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1
 
