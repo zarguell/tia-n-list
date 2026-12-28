@@ -1,0 +1,5 @@
+DNB Finans has confirmed a data breach affecting nearly 10,000 Nordic vehicle finance customers. Norwegian reporting by digi.no, which verified the underlying claim behind the aggregator post, states that DNB Finans uncovered a data breach in which personal data belonging to some Nordic customers may have been exposed, potentially information on nearly 10,000 customers.
+
+The available reporting is thin beyond that scope statement. It does not establish in the material reviewed here what entered through the compromised access, which data fields were involved, or how customers will be notified. For a vehicle finance customer base, the practical questions are which personal data was involved and whether affected customers face follow-on phishing or identity misuse.
+
+Watch for a primary statement from DNB Finans naming the data involved and the notification steps. Until that arrives, the confirmed facts are the breach, the Nordic vehicle finance customer set, and the scale of nearly 10,000 people.
