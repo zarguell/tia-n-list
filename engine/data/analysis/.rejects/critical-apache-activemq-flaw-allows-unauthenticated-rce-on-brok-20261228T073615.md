@@ -1,0 +1,3 @@
+A critical flaw in Apache ActiveMQ Classic allows an attacker to run code without logging in on any broker that keeps a WebSocket connector enabled and reachable. Fixed releases 5.19.13 and 6.4.1 were already available when Apache disclosed the flaw over the weekend, alongside 11 advisories for Apache Airflow provider packages.
+
+Operators running ActiveMQ Classic with WebSocket connectors exposed should upgrade to 5.19.13 or 6.4.1 immediately; brokers with the connector disabled or unreachable are not affected by this issue. The coordinated release with Airflow provider advisories means dependency updates should be reviewed together. Watch for exploitation attempts against WebSocket endpoints on internet-facing brokers and for any published proof-of-concept code.

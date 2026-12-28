@@ -1,0 +1,3 @@
+A critical flaw in the Cacti network monitoring tool allows an unauthenticated user to create a permanent administrator account. The bypass only works where nginx forwards requests to PHP-FPM without first checking that the requested file exists. The Cacti project's advisory, published on GitHub, lists versions 1.2.0 through 1.2.31 as affected.
+
+Administrators running Cacti behind that nginx and PHP-FPM configuration should treat the installation as exposed until patched: restrict the web server so it verifies file existence before handing requests to PHP-FPM, review existing administrator accounts for unauthorized additions, and apply the project's fixed release once available. Watch for the patched version number and any proof-of-concept or exploitation reports.
