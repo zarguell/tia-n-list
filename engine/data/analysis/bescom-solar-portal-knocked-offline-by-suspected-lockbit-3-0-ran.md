@@ -1,0 +1,3 @@
+BESCOM, the Bangalore Electricity Supply Company Limited, reportedly lost access to its solar portal systems following a ransomware attack, knocking the portals offline. Reporting from December 28 attributes the incident to suspected LockBit 3.0 ransomware. The event read so far is a single aggregator report, with no statement from BESCOM itself in the material covered here.
+
+Attribution and impact are both unconfirmed: there is no evidence yet on what systems were encrypted, whether data was taken, or whether a ransom claim has been made. Watch for confirmation from BESCOM on which services are affected and whether the LockBit 3.0 attribution holds, since a claim on a leak site would be the first corroboration of the ransomware angle.
