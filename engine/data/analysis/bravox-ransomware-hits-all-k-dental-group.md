@@ -1,0 +1,3 @@
+The Bravox ransomware group claimed responsibility on December 27, 2026 for a cyberattack on All K Dental Group of Menifee, a U.S. dental care provider at allkidsdentalgroup.com. The group threatens to leak sensitive data unless its ransom demands are met. Dental practices typically hold patient identifiers, insurance details, and payment information, so a confirmed breach would carry significant exposure for patients.
+
+As with most ransomware claims, this is the attacker's own announcement and has not been independently verified; the scope of access and exfiltration is unknown. Watch for a proof-of-access sample or published data set, any statement from the practice, and whether affected patients receive breach notifications.
