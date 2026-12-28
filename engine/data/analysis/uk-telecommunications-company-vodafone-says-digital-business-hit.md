@@ -1,0 +1,5 @@
+Vodafone said a cyberattack hit parts of its digital business on or around 22 December 2026, with unauthorized access to limited parts of its digital environment. Limited information about some customers was accessed and affected users were notified by email on Sunday; the company took affected services offline and reported no further suspicious activity since. Communications services were not affected. Authorities and regulators were notified.
+
+Vodafone merged with Three last year to form VodafoneThree, serving around 28 million customers in the UK. The incident is the latest in a run of UK cyberattacks cited by the company, including breaches at supermarkets and retailers.
+
+Watch for the scope of the accessed customer data, any regulatory follow-up, and whether the intrusion is tied to the broader campaign of attacks on UK organizations.

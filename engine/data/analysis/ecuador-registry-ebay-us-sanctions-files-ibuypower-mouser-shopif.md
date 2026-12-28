@@ -1,0 +1,5 @@
+The SOCRadar Dark Web Team catalogued several underground posts this week, led by an alleged breach of Ecuador's Civil Registry. A user calling themselves GordonFreeman1 on darkforums.ru claimed to have compromised the registry, listing 23.38 million person records, 34.86 million civil-act records, about 166 million fingerprint records and 16.7 million photographs and digital signatures, with samples shared. The actor claims initial access through CVE-2021-31602 in an internet-facing Pentaho instance, followed by movement into Oracle databases, Active Directory, mail, virtualization and backup systems, plus destructive activity.
+
+Other items include an alleged 13.3-million-line eBay database, U.S. sanctions documents offered to Russian intelligence, 701,000 iBUYPOWER records attributed to Takahashi ransomware, Mouser data tied to an Emagia SaaS flaw, access to 826 Shopify stores, and a custom zero-day development service.
+
+These are unverified dark-web claims reported by SOCRadar. The Ecuador registry figures in particular should be treated as alleged until the agency confirms them. Watch for official statements and any corroborating leak samples.
