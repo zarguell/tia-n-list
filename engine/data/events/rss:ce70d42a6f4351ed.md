@@ -1,0 +1,1 @@
+The Strange Case of Seventeen AIs, a Wedding, a Chinese Opera and a Child Born of Words “In the beginning was the Word” John 1:1 Two days before Christmas, OpenAI published an extraordinary report about seventeen experimental artificial intelligence agents Read More … Article Link: OpenAI’s AI Wedding: Love, Consciousness and “I Live!”

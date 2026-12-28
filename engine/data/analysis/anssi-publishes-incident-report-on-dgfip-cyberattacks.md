@@ -1,0 +1,3 @@
+ANSSI published an incident report on cyberattacks that hit the DGFiP, France's tax authority, and the DGFiP has since confirmed an intrusion on cadastre.gouv.fr, implementing restrictive measures to stop the data flow. The incident was reported by The Fact Wire; ANSSI's involvement indicates a state-level response to an attack on a government system holding cadastral records.
+
+Watch for the full scope of affected data and individuals, whether personal records were exfiltrated, and any ANSSI recommendations or service restoration timelines for the affected portal.
