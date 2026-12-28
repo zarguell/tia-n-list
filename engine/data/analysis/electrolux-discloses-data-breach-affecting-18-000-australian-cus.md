@@ -1,0 +1,3 @@
+Electrolux Group confirmed a data breach affecting approximately 18,000 Australian customers. ABC News reporting of the company statement says malicious code was present on five Australian sites between September 1 and December 25, 2026, and that credit card details may potentially have been stolen from affected customers.
+
+The exposed window lasted almost four months, which matters more than the headline customer count alone. Watch for Electrolux to confirm whether card details were actually taken, whether the malicious code has been removed from all five sites, and whether the affected customer estimate changes.
