@@ -348,7 +348,7 @@
   "current_release": "2026-12-27T23:59:59"
  },
  "collected_at": "2026-12-28T12:05:03Z",
- "updated_at": "2026-12-28T12:05:03Z",
+ "updated_at": "2026-12-28T12:09:45Z",
  "next": {
   "release": "2026-W53",
   "date": "2027-01-04",
@@ -26287,7 +26287,99 @@
   }
  ],
  "analysis": {
-  "source": "pending"
+  "headline": "KEV exploitation and operator RBAC define Red Hat's year-end patch set",
+  "summary": [
+   "Scope and vendor count align exactly at 718, so there is no unaccounted tail; the shape is the story. Important (640) outnumbers Critical (64) ten to one, and triage rank barely respects the label: 28 of the top 30 are Important, including 9.8\u20139.9 CVSS kernel, OLMv0 and operator flaws. RHEL holds 361 CVEs, Camel 148 and ODF 71 \u2014 81% of the release \u2014 while the other 30 families share 138 CVEs and contain several of the highest-impact control-plane bugs.",
+   "Exploitation evidence is narrow but concrete: two CISA KEV entries, brotli CVE-2026-111497 (triage 88.4, EPSS 1.00%) and kernel BPF CVE-2026-52910 (EPSS 0.53%), alongside exploited=0, disclosed=0, more_likely=0 and remote_unauth=0. Known in-the-wild risk is therefore not coming from the vendor's exploitation flags or from EPSS ranking; everything else is a CVSS and reachability call. With 308 automatable signals, 43 in the three-day bucket and zero KB articles, remediation is errata-driven: automate the common platforms, review the operator RBAC changes by hand."
+  ],
+  "themes": [
+   {
+    "title": "KEV entries defeat the EPSS filter",
+    "detail": "Both KEV-listed CVEs score under 1.1% EPSS while exploited, disclosed, more_likely and remote_unauth all read zero. Newsroom attention followed the same signal unevenly: 10 articles on CVE-2026-111497, tied to HTTP/2 exploitation, versus 2 on the kernel BPF reuseport UAF CVE-2026-52910. Neither would surface from a model-score queue.",
+    "cves": [
+     "CVE-2026-111497",
+     "CVE-2026-52910"
+    ]
+   },
+   {
+    "title": "OLMv0 RBAC aggregation across small families",
+    "detail": "Three 9.8\u20139.9 operator issues share a legacy OLMv0 role-aggregation root cause and cross OpenStack Services on OpenShift, eBPF Manager and ODF \u2014 families with 1, 1 and 71 CVEs respectively. A fourth 9.9 flaw in external secrets operator sits in the same control-plane tier. Single-digit CVE counts in these products are not a risk measure.",
+    "cves": [
+     "CVE-2026-154890",
+     "CVE-2026-156546",
+     "CVE-2026-154903",
+     "CVE-2026-130877"
+    ]
+   },
+   {
+    "title": "Unauthenticated paths in the Java and HTTP stack",
+    "detail": "Auth bypass, request-authority confusion and unsafe deserialization cluster in Camel (148), Integration (35) and RHEL's web libraries. CVE-2026-86329 permits unauthenticated account creation; quarkus-vertx-http has two 9.1 path-matching bypasses; Camel netty-http mutates shared security config; CXF JMS and Jackson-databind allow arbitrary object instantiation. Most are rated Important and flagged automatable despite unauthenticated preconditions in their titles.",
+    "cves": [
+     "CVE-2026-86329",
+     "CVE-2026-121840",
+     "CVE-2026-121844",
+     "CVE-2026-115689",
+     "CVE-2026-135912",
+     "CVE-2026-110879",
+     "CVE-2026-93569",
+     "CVE-2026-93567"
+    ]
+   },
+   {
+    "title": "Kernel and storage memory safety remains the RHEL floor",
+    "detail": "RHEL's 361 CVEs include a steady run of UAF, out-of-bounds write and race conditions in BPF, blk-mq, ceph, iSCSI, IGMP and NVMe-oF, several at 9.8 and labelled Important. Argo CD's SSH-proxy command execution extends the same trust-boundary failure into GitOps and ODF.",
+    "cves": [
+     "CVE-2026-52910",
+     "CVE-2026-139120",
+     "CVE-2026-99891",
+     "CVE-2026-146213",
+     "CVE-2026-72323",
+     "CVE-2026-72083",
+     "CVE-2026-55797"
+    ]
+   }
+  ],
+  "data_vs_prose": "The data shows a severity distribution the headlines flatten: 640 Important against 64 Critical, 28 of the top 30 triage CVEs sitting in the Important bucket, and zero vendor exploited, disclosed, more_likely or remote_unauth flags \u2014 though top-30 titles explicitly describe unauthenticated account creation, authorization bypass and unauthenticated RCE. The prose shows a coverage skew the counts do not: 38 articles across 25 named CVEs against 55 media-flagged CVEs, with 10 articles on CVE-2026-111497 alone, plus coverage of upstream products outside this release such as CVE-2026-58062 (Atlassian), CVE-2026-6460 (PostgreSQL) and CVE-2026-78667 (AWS Lambda image scan). Press volume is not a Red Hat exposure ranking. Two data caveats: EPSS counts of 5 at >=10 and 246 at >=50 do not nest on a single scale, and with_kb=0 means no vendor workarounds to fall back on.",
+  "watchlist": [
+   {
+    "cve": "CVE-2026-111497",
+    "why": "KEV, triage 88.4, EPSS 1.00%, 10 articles; brotli decoder out-of-bounds write in Integration. Exploitation is observed, not predicted."
+   },
+   {
+    "cve": "CVE-2026-52910",
+    "why": "KEV kernel BPF reuseport UAF, EPSS 0.53%; broad RHEL kernel blast radius and no vendor exploited flag to prompt action."
+   },
+   {
+    "cve": "CVE-2026-86329",
+    "why": "Critical 9.8, automatable; unauthenticated account creation in noobaa-core puts ODF storage administration within reach."
+   },
+   {
+    "cve": "CVE-2026-55797",
+    "why": "Critical 8.8, EPSS 0.91%; arbitrary command execution via crafted SSH repository proxy configuration in Argo CD, shipped through GitOps and ODF."
+   },
+   {
+    "cve": "CVE-2026-154890",
+    "why": "Important 9.9, automatable; OLMv0 privilege escalation in ODF and the highest-scoring member of a repeated operator RBAC pattern."
+   },
+   {
+    "cve": "CVE-2026-139120",
+    "why": "Important 9.8, automatable; blk-mq queue-initialization race yielding arbitrary code execution, under-labelled relative to its impact."
+   },
+   {
+    "cve": "CVE-2026-143945",
+    "why": "Important 8.1, automatable, EPSS 0.97%; Node.js JSON parsing RCE flagged unauthenticated in newsroom coverage."
+   },
+   {
+    "cve": "CVE-2026-130807",
+    "why": "Important 7.5, automatable, EPSS 0.76%; httpd mod_ssl use-after-free on HTTP/2 connection shutdown on internet-facing RHEL hosts."
+   }
+  ],
+  "patch_note": "1. RHEL (361): kernel first for CVE-2026-52910, CVE-2026-139120, CVE-2026-99891 and CVE-2026-146213, then the brotli, Node.js and httpd/mod_ssl user-space pair CVE-2026-111497, CVE-2026-143945, CVE-2026-130807; use errata only, no KB workarounds exist. 2. Red Hat Build of Apache Camel (148) and Red Hat Integration (35): patch quarkus-vertx-http auth bypasses CVE-2026-121840 and CVE-2026-121844, Camel netty-http CVE-2026-115689, CXF JMS CVE-2026-135912, Jackson CVE-2026-110879 and the Netty HTTP/2 authority flaws CVE-2026-93569 and CVE-2026-93567 as one stack upgrade. 3. ODF (71) and OpenShift GitOps (33): noobaa-core CVE-2026-86329, Argo CD CVE-2026-55797 and OLMv0 escalation CVE-2026-154890 before routine storage fixes. 4. Low-count operator families \u2014 OpenStack Services on OpenShift, eBPF Manager, external secrets operator: treat CVE-2026-156546, CVE-2026-154903 and CVE-2026-130877 as priority control-plane patches and audit OLMv0 aggregated roles. 5. Remaining 27 families (1\u201327 CVEs each): fold into the standard cycle after the automated 41-item auto_total and 43-item three-day queues are cleared.",
+  "source": "agent",
+  "kev_snapshot": [
+   "CVE-2026-111497",
+   "CVE-2026-52910"
+  ]
  },
  "backfilled": false,
  "tracking": {
