@@ -1,0 +1,1 @@
+A Hacker News submission titled 'Anthropic engineer confirms putting a trojan in Claude Desktop' linking to Osmani's X post reached 379 points and 108 comments by 28 December 2026. The thread amplified the backlash over the undisclosed Umber Finch device check in Claude Desktop. It was submitted at 02:32 UTC on 28 December 2026.
