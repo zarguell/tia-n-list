@@ -1,0 +1,5 @@
+Google said on Sunday, in reporting dated Dec. 28, 2026, it has started rolling out safeguards into its latest Gemini AI models to prevent them from being used to crack widely-used cryptographic schemes, following similar moves by Anthropic and OpenAI. Google updated its Generative AI Prohibited Use Policy to explicitly prohibit using its models to break or reduce the security of cryptographic schemes.
+
+The move puts the three major frontier labs on the same public position that cryptanalysis assistance is a prohibited misuse, rather than a capability to be tuned case by case. For defenders, the practical effect is narrower: model safeguards and policy are a barrier to casual misuse, not a control on the underlying mathematics.
+
+Watch for how Google enforces the prohibition across Gemini surfaces, including API access, and whether Anthropic, OpenAI and Google publish comparable refusal behavior for cryptographic attack requests. The events here report the rollout and the policy change, not measured refusal rates.
