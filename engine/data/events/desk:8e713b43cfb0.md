@@ -1,0 +1,1 @@
+Arageek reported on 27 December 2026 that an intruder accessed Mistral's Vibe coding workspaces and the company told affected users. Only sandboxes created on 3 or 4 November that were still active during the intrusion could be reached.

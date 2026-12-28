@@ -1,0 +1,1 @@
+Ground News aggregated reporting on 27 December 2026 that Mistral AI warned Vibe users of an intrusion into workspaces created on 3 and 4 November 2026. Affected sandboxes were created on those two days and Mistral emailed users on 24 December. Possible exposed data includes GitHub source code, uploaded files and session histories.
