@@ -1,0 +1,1 @@
+Discover how attackers exploit legitimate RMM tools like ScreenConnect and AnyDesk to deploy malware, and how defenders can hunt malicious RMM abuse. The post Abuse with RMMs: The Needle in a Haystack appeared first on Unit 42 .
