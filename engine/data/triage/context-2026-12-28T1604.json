@@ -1,0 +1,711 @@
+{
+ "date": "2026-12-28",
+ "decisions_path": "engine/data/triage/decisions-2026-12-28T1604.json",
+ "instructions": "For every new event decide: (1) keep or drop \u2014 keep only stories worth covering (real security events, vulnerabilities, attacks, breaches, advisories with substance); drop press releases, vendor marketing, generic explainers, and anything duplicating an existing story. (2) If keep, assign the event to the RIGHT story: an existing candidate story id if it belongs there (this FIXES mechanical clustering \u2014 e.g. different outlets' Patch Tuesday roundups are ONE story), or NEW with a clean story_title. (3) merges: list candidate stories that are really the same story (from = fragment, into = the most complete one). (4) For every kept event that names CVEs, optionally assess exploitation: exploited = the event reports OBSERVED in-the-wild exploitation (implants, victim counts, campaigns, CISA/EU KEV confirmation); suspected = public exploit code/PoC or likely-but-unconfirmed. Attribute ONLY the CVEs you can tie to the claim \u2014 a bulletin's blanket 'actively exploited' does NOT flag all its CVEs. Omit the exploitation field when the event makes no claim.\n(5) LOW-TRUST events (\"low_trust\": true \u2014 AI-drafted aggregator reposts, late and overstated): treat as unverified leads. When the text attributes the claim to a named primary source (a researcher firm like watchTowr, a vendor advisory, CISA, a major outlet) and attribution_urls or a web search (/home/ubuntu/repos/cronman/bin/web-search.sh \"query\") locate that primary source CONFIRMING the claim, include a provenance object in the decision: {\"url\": <primary url>, \"source\": <domain>, \"evidence\": <one line>, \"verified\": true}. VERIFIED provenance lets the event mint a story (credited to the primary source) and count as a development; without it, a low-trust event can only attach to an EXISTING story, never mint. If you cannot verify, keep/drop on normal merit and omit provenance.\n\nWrite decisions as JSON with EXACTLY this shape:\n{\n  \"decisions\": [\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"<existing candidate story id>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"keep\", \"story\": \"NEW\", \"story_title\": \"<clean title>\", \"reason\": \"...\"},\n    {\"event_id\": \"<id>\", \"action\": \"drop\", \"reason\": \"...\"}\n  ],\n  \"merges\": [{\"from\": \"<fragment story id>\", \"into\": \"<canonical story id>\"}]\n}\nFor events marked \"low_trust\" (AI-drafted aggregator reposts) a decision\nmay carry an optional \"provenance\" object when you VERIFIED the claim at\nthe named primary source: {\"event_id\": ..., \"action\": \"keep\", ...}\n  \"provenance\": {\"url\": \"<primary source url>\", \"source\": \"<domain>\", \"evidence\": \"<one line>\"}\nOnly include provenance when the primary source (vendor advisory, CISA,\nthe named researcher/outlet) really carries the claim \u2014 verified\nprovenance lets a low-trust event mint a story and set freshness; without\nit the event can only amplify an existing story.\nSTRICT KEY NAMES: the array key is \"decisions\" (never \"events\"); the story\nkey is \"story\" (never \"story_id\"); \"story\" holds a candidate_stories id\nverbatim or the literal string \"NEW\". Optional per-event field\n\"exploitation\": {\"CVE-...\": {\"status\": \"exploited|suspected\", \"evidence\": \"1-2 sentences\"}}.",
+ "new_events": [
+  {
+   "id": "rss:237fc4b14ba6bf4b",
+   "title": "Why Not Just Use an LLM to Detect Secrets?",
+   "source": "blog.gitguardian.com",
+   "published_at": "2026-12-28T16:00:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "TL;DR $1 million a day vs. a few tens of cents: An LLM can detect secrets such as a hardcoded password, but speed and cost alone rule it out as a standalone engine. Scanning 1 TB of data costs at least $20,000 with a che"
+  },
+  {
+   "id": "rss:3d25c0e966401573",
+   "title": "Mistral AI discloses breach, asks users to rotate credentials",
+   "source": "bleepingcomputer.com",
+   "published_at": "2026-12-28T15:45:22Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Paris-based artificial intelligence (AI) company Mistral AI notified customers of a security breach after attackers accessed their Vibe sandboxes in early November. Mistral began emailing affected customers on December 2"
+  },
+  {
+   "id": "rss:a5367f46b0d01d9b",
+   "title": "Anthropic removes Claude app system scanner after privacy backlash",
+   "source": "bleepingcomputer.com",
+   "published_at": "2026-12-28T15:23:54Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Anthropic has disabled a device-fingerprinting mechanism in Claude Desktop for Windows and macOS after a researcher uncovered an extensive data-collection module called Umber Finch. The undocumented component scanned sys"
+  },
+  {
+   "id": "rss:9d07a6bc35941840",
+   "title": "[\uc77c\ubcf8 \uc560\ub2c8\uba54\uc774\uc158]\u63a2\u5075\u306f\u3082\u3046\u3001\u6b7b\u3093\u3067\u3044\u308b(\ud0d0\uc815\uc740 \uc774\ubbf8\uc8fd\uc5c8\ub2e4.2021)",
+   "source": "malware.news",
+   "published_at": "2026-12-28T15:06:18Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "\ud574\ub2f9 \uc560\ub2c8\uba54\uc774\uc158 \ud0d0\uc815\uc740 \uc774\ubbf8 \uc8fd\uc5c8\ub2e4.(\u63a2\u5075\u306f\u3082\u3046\u3001\u6b7b\u3093\u3067\u3044\u308b\u3002)\ub294 \uc81c\ubaa9\ubd80\ud130 \ud638\uae30\uc2ec\uc744 \uc790\uadf9\ud558\ub294 \uc791\ud488\uc774\uba70 \uc77c\ubc18\uc801\uc778 \ud0d0\uc815\ubb3c\uc774\ub77c\uba74 \ud0d0\uc815\uc774 \uc0ac\uac74\uc744 \ud574\uacb0\ud558\ub294 \uacfc\uc815\uc5d0 \ucd08\uc810\uc744 \ub9de\ucd94\uaca0\uc9c0\ub9cc, \ud574\ub2f9 \uc791\ud488\uc740 \uc774\ubbf8 \uc138\uc0c1\uc744 \ub5a0\ub09c \ud0d0\uc815\uacfc \uadf8\ub140\uac00 \ub0a8\uae34 \ud754\uc801\uc744&nb.. Article Link: [\uc77c\ubcf8 \uc560\ub2c8\uba54\uc774\uc158]\u63a2\u5075\u306f\u3082\u3046\u3001\u6b7b\u3093\u3067\u3044\u308b(\ud0d0\uc815\uc740 \uc774\ubbf8\uc8fd\uc5c8\ub2e4.2021) "
+  },
+  {
+   "id": "rss:a7d7d53fdb7d2625",
+   "title": "Abuse with RMMs: The Needle in a Haystack",
+   "source": "unit42.paloaltonetworks.com",
+   "published_at": "2026-12-28T15:00:14Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Discover how attackers exploit legitimate RMM tools like ScreenConnect and AnyDesk to deploy malware, and how defenders can hunt malicious RMM abuse. The post Abuse with RMMs: The Needle in a Haystack appeared first on U"
+  },
+  {
+   "id": "rss:f13a7b3b5b14dccb",
+   "title": "LevelBlue Wrapped 2026: The Year We Hit Our Stride",
+   "source": "levelblue.com",
+   "published_at": "2026-12-28T15:00:03Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "The Spotify year-end \"wrapped\" reveals what you played on repeat, what artists you discovered, and what set the tone for your yearly soundtrack. This is ours: the research our readers found most interesting, the recognit"
+  },
+  {
+   "id": "masto:117864117852767882",
+   "title": "991 gigabytes of state secrets. What is known about the Anubis attack on the law firm of Sarkozy, Bayrou and Durov. The Anubis ransomware gang...",
+   "source": "insicurezzadigitale.com",
+   "published_at": "2026-12-28T13:11:35.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "991 gigabytes of state secrets. What is known about the Anubis attack on the law firm of Sarkozy, Bayrou and Durov. The Anubis ransomware gang...  via Mastodon https://insicurezzadigitale.com/991-gigabyte-di-segreti-di-s"
+  },
+  {
+   "id": "masto:117864078932939701",
+   "title": "Is my phone hacked? How to check an iPhone or Android, and what to do if it is # iPhone # Spyware # CyberSecurity https:// madhacker.blog/20",
+   "source": "madhacker.blog",
+   "published_at": "2026-12-28T13:05:18.498Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Is my phone hacked? How to check an iPhone or Android, and what to do if it is # iPhone # Spyware # CyberSecurity https:// madhacker.blog/20  via Mastodon https://madhacker.blog/2026/12/28/is-my-phone-hacked-how-to-check"
+  },
+  {
+   "id": "masto:117864072021148582",
+   "title": "Springer Nature has taken Nature, SpringerLink and other systems offline following a cybersecurity incident. Vodafone UK informs fewer...",
+   "source": "techrevolution.de",
+   "published_at": "2026-12-28T13:03:33.037Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Springer Nature has taken Nature, SpringerLink and other systems offline following a cybersecurity incident. Vodafone UK informs fewer...  via Mastodon https://techrevolution.de/springer-nature-vodafone-uk-cybervorfall/ "
+  },
+  {
+   "id": "masto:117864064853076006",
+   "title": "Vodafone Reports Data Breach Affecting Under 25,000 Customers Vodafone confirmed a data breach affecting fewer than 25,000 customers after a",
+   "source": "beyondmachines.net",
+   "published_at": "2026-12-28T13:01:41.000Z",
+   "cves": [],
+   "low_trust": true,
+   "attribution_urls": [],
+   "snippet": "Vodafone Reports Data Breach Affecting Under 25,000 Customers Vodafone confirmed a data breach affecting fewer than 25,000 customers after a  via Mastodon https://beyondmachines.net/event_details/vodafone-reports-data-br"
+  },
+  {
+   "id": "masto:117864059652949597",
+   "title": "Privacy & security, Mon, Dec 28: \u2022 Windows 3.1 source code leaked https://www. osnews.com/story/147188/window s-3-1-source-code-leaked/ \u2022 Un",
+   "source": "www.osnews.com",
+   "published_at": "2026-12-28T13:00:24.324Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Privacy & security, Mon, Dec 28: \u2022 Windows 3.1 source code leaked https://www. osnews.com/story/147188/window s-3-1-source-code-leaked/ \u2022 Un  via Mastodon https://www.osnews.com/story/147188/windows-3-1-source-code-leake"
+  },
+  {
+   "id": "masto:117864051172976724",
+   "title": "Apache ActiveMQ Classic \u66dd\u4e25\u91cd\u6f0f\u6d1e\uff08CVE-2026-149118\uff09\uff0c\u542f\u7528 WebSocket \u8fde\u63a5\u5668\u65f6\u53ef\u672a\u8ba4\u8bc1\u8fdc\u7a0b\u6267\u884c\u4ee3\u7801 https:// fasheng.ing/post/1427102",
+   "source": "thehackernews.com",
+   "published_at": "2026-12-28T12:58:14.620Z",
+   "cves": [
+    "CVE-2026-149118"
+   ],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Apache ActiveMQ Classic \u66dd\u4e25\u91cd\u6f0f\u6d1e\uff08CVE-2026-149118\uff09\uff0c\u542f\u7528 WebSocket \u8fde\u63a5\u5668\u65f6\u53ef\u672a\u8ba4\u8bc1\u8fdc\u7a0b\u6267\u884c\u4ee3\u7801 https:// fasheng.ing/post/1427102  via Mastodon https://thehackernews.com/2026/12/critical-apache-activemq-flaw-allows.html "
+  },
+  {
+   "id": "rss:398ffc6c1c9a0ad6",
+   "title": "Cryptography Consulting Releases Guide to Help Organizations Migrate to Post-Quantum Cryptography",
+   "source": "gbhackers.com",
+   "published_at": "2026-12-28T12:54:58Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "New York, United States, December 27th, 2026, CyberNewswire Cryptography Consulting LLC today released the Post-Quantum Transition Guide, a free resource to help organizations plan their migration to post-quantum cryptog"
+  },
+  {
+   "id": "masto:117864032168078780",
+   "title": "# infosec # datacenter # elonmusk This Is Where Elon Musk Wants To Put the Next SpaceX Data Center https://www. 404media.co/willcox-playa-ar",
+   "source": "www.404media.co",
+   "published_at": "2026-12-28T12:53:24.926Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "# infosec # datacenter # elonmusk This Is Where Elon Musk Wants To Put the Next SpaceX Data Center https://www. 404media.co/willcox-playa-ar  via Mastodon https://www.404media.co/willcox-playa-arizona-sandhill-cranes-spa"
+  },
+  {
+   "id": "masto:117864024035324629",
+   "title": "New in the knowledge section: The cloud was affected, the devices kept switching: What the Shelly incident shows for networked home technology. At...",
+   "source": "www.buxtenet.de",
+   "published_at": "2026-12-28T12:51:20.820Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "New in the knowledge section: The cloud was affected, the devices kept switching: What the Shelly incident shows for networked home technology. At...  via Mastodon https://www.buxtenet.de/wissen/shelly-cloud-vorfall/ "
+  },
+  {
+   "id": "masto:117864020883041165",
+   "title": "RE: https:// mastodon.de/@digitalalltag/117 860605990852439 Und nun auch Gedanken dazu im Blog - Ausdruck der Fassungslosigkeit, solch eine ",
+   "source": "digitalalltag.de",
+   "published_at": "2026-12-28T12:50:30.000Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "RE: https:// mastodon.de/@digitalalltag/117 860605990852439 Und nun auch Gedanken dazu im Blog - Ausdruck der Fassungslosigkeit, solch eine   via Mastodon https://digitalalltag.de/2026/12/28/3207/ "
+  },
+  {
+   "id": "masto:117864008326884706",
+   "title": "New in the knowledge section: The old system was still running: What the attack on the Swiss milk data platform shows. At the Swiss platform db...",
+   "source": "www.buxtenet.de",
+   "published_at": "2026-12-28T12:47:21.131Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "New in the knowledge section: The old system was still running: What the attack on the Swiss milk data platform shows. At the Swiss platform db...  via Mastodon https://www.buxtenet.de/wissen/milchdatenplattform-altsyste"
+  },
+  {
+   "id": "rss:ac55600a1bb80976",
+   "title": "CaravanCrawler AI Agents Scan 9,378 Hosts and Gain Access to 37 Systems Across Uzbekistan",
+   "source": "gbhackers.com",
+   "published_at": "2026-12-28T12:44:47Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "An AI-driven intrusion campaign against Uzbekistan. The operator, tracked as CaravanCrawler, ran an open-source penetration-testing framework against the country\u2019s whole internet-facing address space. The operator also l"
+  },
+  {
+   "id": "rss:0dd55bf8d259a955",
+   "title": "Multiples vuln\u00e9rabilit\u00e9s dans easypanel (28 d\u00e9cembre 2026)",
+   "source": "cert.cyber.gouv.fr",
+   "published_at": "2026-12-28T00:00:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "De multiples vuln\u00e9rabilit\u00e9s ont \u00e9t\u00e9 d\u00e9couvertes dans easypanel. Elles permettent \u00e0 un attaquant de provoquer une ex\u00e9cution de code arbitraire \u00e0 distance et un contournement de la politique de s\u00e9curit\u00e9. "
+  },
+  {
+   "id": "rss:9f52af908b5c2813",
+   "title": "Vuln\u00e9rabilit\u00e9 dans Forgejo (28 d\u00e9cembre 2026)",
+   "source": "cert.cyber.gouv.fr",
+   "published_at": "2026-12-28T00:00:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Une vuln\u00e9rabilit\u00e9 a \u00e9t\u00e9 d\u00e9couverte dans Forgejo. Elle permet \u00e0 un attaquant de provoquer une ex\u00e9cution de code arbitraire \u00e0 distance. "
+  },
+  {
+   "id": "rss:d426f40faa976c60",
+   "title": "Vuln\u00e9rabilit\u00e9 dans HestiaCP (28 d\u00e9cembre 2026)",
+   "source": "cert.cyber.gouv.fr",
+   "published_at": "2026-12-28T00:00:00Z",
+   "cves": [],
+   "low_trust": false,
+   "attribution_urls": [],
+   "snippet": "Une vuln\u00e9rabilit\u00e9 a \u00e9t\u00e9 d\u00e9couverte dans HestiaCP. Elle permet \u00e0 un attaquant de provoquer une ex\u00e9cution de code arbitraire \u00e0 distance. "
+  }
+ ],
+ "candidate_stories": [
+  {
+   "id": "why-not-just-use-an-llm-to-detect-secrets",
+   "title": "Why Not Just Use an LLM to Detect Secrets?",
+   "n_events": 1,
+   "last_seen": "2026-12-28T16:00:00Z",
+   "first_event_title": "Why Not Just Use an LLM to Detect Secrets?"
+  },
+  {
+   "id": "mistral-ai-discloses-breach-asks-users-to-rotate-credentials",
+   "title": "Mistral AI discloses breach, asks users to rotate credentials",
+   "n_events": 1,
+   "last_seen": "2026-12-28T15:45:22Z",
+   "first_event_title": "Mistral AI discloses breach, asks users to rotate credentials"
+  },
+  {
+   "id": "anthropic-removes-claude-app-system-scanner-after-privacy-backla",
+   "title": "Anthropic removes Claude app system scanner after privacy backlash",
+   "n_events": 1,
+   "last_seen": "2026-12-28T15:23:54Z",
+   "first_event_title": "Anthropic removes Claude app system scanner after privacy backlash"
+  },
+  {
+   "id": "abuse-with-rmms-the-needle-in-a-haystack",
+   "title": "Abuse with RMMs: The Needle in a Haystack",
+   "n_events": 1,
+   "last_seen": "2026-12-28T15:00:14Z",
+   "first_event_title": "Abuse with RMMs: The Needle in a Haystack"
+  },
+  {
+   "id": "levelblue-wrapped-2026-the-year-we-hit-our-stride",
+   "title": "LevelBlue Wrapped 2026: The Year We Hit Our Stride",
+   "n_events": 1,
+   "last_seen": "2026-12-28T15:00:03Z",
+   "first_event_title": "LevelBlue Wrapped 2026: The Year We Hit Our Stride"
+  },
+  {
+   "id": "28th-december-threat-intelligence-report",
+   "title": "28th December\u2013 Threat Intelligence Report",
+   "n_events": 0,
+   "last_seen": "2026-12-28T14:56:18Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "ctem-vs-caasm-easm-and-asm-how-discovery-tools-feed-the-program",
+   "title": "CTEM vs CAASM, EASM and ASM: How Discovery Tools Feed the Program",
+   "n_events": 0,
+   "last_seen": "2026-12-28T14:55:41Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "urban-c2-a-control-panel-and-its-own-remote-management-tool-on-o",
+   "title": "URBAN C2: a control panel and its own \u201cremote management\u201d tool on one server",
+   "n_events": 1,
+   "last_seen": "2026-12-28T14:51:19Z",
+   "first_event_title": "URBAN C2: a control panel and its own \u201cremote management\u201d tool on one server"
+  },
+  {
+   "id": "french-law-firm-whose-clients-include-telegram-s-durov-confirms",
+   "title": "French law firm whose clients include Telegram\u2019s Durov confirms cyberattack",
+   "n_events": 1,
+   "last_seen": "2026-12-28T14:45:00Z",
+   "first_event_title": "French law firm whose clients include Telegram\u2019s Durov confirms cyberattack"
+  },
+  {
+   "id": "microsoft-to-disable-exchange-online-basic-auth-by-default-in-ja",
+   "title": "Microsoft to disable Exchange Online basic auth by default in January",
+   "n_events": 1,
+   "last_seen": "2026-12-28T14:39:18Z",
+   "first_event_title": "Microsoft to disable Exchange Online basic auth by default in January"
+  },
+  {
+   "id": "otstuksync-a-c2-panel-behind-fake-gta-6-downloads-that-install-a",
+   "title": "OtstukSync: a C2 panel behind fake GTA 6 downloads that install a crypto miner",
+   "n_events": 1,
+   "last_seen": "2026-12-28T14:26:19Z",
+   "first_event_title": "OtstukSync: a C2 panel behind fake GTA 6 downloads that install a crypto miner"
+  },
+  {
+   "id": "papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks",
+   "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
+   "n_events": 27,
+   "last_seen": "2026-12-28T14:25:23.000Z",
+   "first_event_title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks"
+  },
+  {
+   "id": "springer-nature-cybersecurity-incident-disrupts-journal-access-a",
+   "title": "Springer Nature cybersecurity incident disrupts journal access and submissions",
+   "n_events": 18,
+   "last_seen": "2026-12-28T14:20:17.272Z",
+   "first_event_title": "Springer Nature's cybersecurity incident disrupted journal access and manuscript submissions for researchers in the United States and abroad"
+  },
+  {
+   "id": "microsoft-enhances-teams-security-with-custom-file-extension-blo",
+   "title": "Microsoft Enhances Teams Security with Custom File Extension Blocking Microsoft Teams just got a major security boost: admins can now custom",
+   "n_events": 8,
+   "last_seen": "2026-12-28T14:20:06.976Z",
+   "first_event_title": "Microsoft Enhances Teams Security with Custom File Extension Blocking Microsoft Teams just got a major security boost: admins can now custom"
+  },
+  {
+   "id": "christmas-cyberattack-on-krakow-disrupts-parking-payments-munici",
+   "title": "Christmas cyberattack on Krakow disrupts parking payments, municipal services",
+   "n_events": 2,
+   "last_seen": "2026-12-28T14:18:00.663Z",
+   "first_event_title": "Christmas cyberattack on Krakow disrupts parking payments, municipal services"
+  },
+  {
+   "id": "crowdstrike-named-a-visionary-leader-in-two-2026-frost-radar-rep",
+   "title": "CrowdStrike Named a Visionary Leader in Two 2026 Frost Radar\u2122 Reports for Exposure Management",
+   "n_events": 0,
+   "last_seen": "2026-12-28T14:10:52Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "intruder-breached-mistral-ai-s-vibe-sandboxes-exposure-of-custom",
+   "title": "Intruder Breached Mistral AI's Vibe Sandboxes, Exposure of Customer Code and Secrets Unresolved",
+   "n_events": 20,
+   "last_seen": "2026-12-28T14:06:06.222Z",
+   "first_event_title": "Intruder Breached Mistral AI's Vibe Sandboxes, Exposure of Customer Code and Secrets Unresolved"
+  },
+  {
+   "id": "navient-investigates-alleged-theft-of-1-1-million-student-loan-r",
+   "title": "Navient investigates alleged theft of 1.1 million student loan records",
+   "n_events": 1,
+   "last_seen": "2026-12-28T14:03:18.640Z",
+   "first_event_title": "US student loan firm Navient investigates alleged theft of 1.1 million records US student loan finance company Navlent is Investigating clai"
+  },
+  {
+   "id": "dnb-finans-data-breach-may-affect-nearly-10-000-nordic-vehicle-f",
+   "title": "DNB Finans data breach may affect nearly 10,000 Nordic vehicle finance customers",
+   "n_events": 1,
+   "last_seen": "2026-12-28T14:01:40.000Z",
+   "first_event_title": "DNB Finans Reports Data Breach Affecting 10,000 Nordic Customers DNB Finans confirmed a data breach affecting nearly 10,000 Nordic vehicle f"
+  },
+  {
+   "id": "vulnerabilities-in-invoice-ninja-software",
+   "title": "Vulnerabilities in Invoice Ninja software",
+   "n_events": 1,
+   "last_seen": "2026-12-28T13:55:00Z",
+   "first_event_title": "Vulnerabilities in Invoice Ninja software"
+  },
+  {
+   "id": "critical-cacti-flaw-lets-attackers-create-admin-accounts-without",
+   "title": "Critical Cacti Flaw Lets Attackers Create Admin Accounts Without Logging In on Some Nginx Setups",
+   "n_events": 4,
+   "last_seen": "2026-12-28T13:44:08.000Z",
+   "first_event_title": "Critical Cacti Flaw Lets Attackers Create Admin Accounts Without Logging In on Some Nginx Setups"
+  },
+  {
+   "id": "fake-gta-6-pc-downloads-spread-malware-targeting-crypto-wallets",
+   "title": "Fake GTA 6 PC Downloads Spread Malware Targeting Crypto Wallets and Passwords",
+   "n_events": 3,
+   "last_seen": "2026-12-28T13:35:57Z",
+   "first_event_title": "Fake GTA 6 PC Downloads Spread Malware Targeting Crypto Wallets and Passwords"
+  },
+  {
+   "id": "national-anti-corruption-bureau-of-ukraine-reported-a-data-breac",
+   "title": "National Anti-Corruption Bureau of Ukraine reported a data breach involving detectives and threats against their families",
+   "n_events": 1,
+   "last_seen": "2026-12-28T13:05:44Z",
+   "first_event_title": "National Anti-Corruption Bureau of Ukraine reported a data breach involving detectives and threats against their families"
+  },
+  {
+   "id": "critical-apache-activemq-flaw-allows-unauthenticated-rce-on-brok",
+   "title": "Critical Apache ActiveMQ Classic flaw allows unauthenticated RCE via WebSocket connector",
+   "n_events": 4,
+   "last_seen": "2026-12-28T12:58:14.620Z",
+   "first_event_title": "Critical Apache ActiveMQ Flaw Allows Unauthenticated RCE on Brokers with WebSockets Enabled"
+  },
+  {
+   "id": "cryptography-consulting-releases-guide-to-help-organizations-mig",
+   "title": "Cryptography Consulting Releases Guide to Help Organizations Migrate to Post-Quantum Cryptography",
+   "n_events": 1,
+   "last_seen": "2026-12-28T12:54:58Z",
+   "first_event_title": "Cryptography Consulting Releases Guide to Help Organizations Migrate to Post-Quantum Cryptography"
+  },
+  {
+   "id": "cleverreach-email-platform-breached-dkim-keys-and-api-tokens-exp",
+   "title": "CleverReach email platform breached, DKIM keys and API tokens exposed",
+   "n_events": 1,
+   "last_seen": "2026-12-28T12:45:00.501Z",
+   "first_event_title": "New in the knowledge section: The newsletter service was attacked, the keys are yours: What the CleverReach case teaches At the newsletter service"
+  },
+  {
+   "id": "caravancrawler-ai-agents-scan-9-378-hosts-and-gain-access-to-37",
+   "title": "CaravanCrawler AI Agents Scan 9,378 Hosts and Gain Access to 37 Systems Across Uzbekistan",
+   "n_events": 1,
+   "last_seen": "2026-12-28T12:44:47Z",
+   "first_event_title": "CaravanCrawler AI Agents Scan 9,378 Hosts and Gain Access to 37 Systems Across Uzbekistan"
+  },
+  {
+   "id": "popular-torrent-site-eztv-hacked-tv-shows-replaced-with-windows",
+   "title": "Popular torrent site EZTV hacked, TV shows replaced with Windows malware",
+   "n_events": 8,
+   "last_seen": "2026-12-28T12:40:13.000Z",
+   "first_event_title": "Popular Torrent Site EZTV Hacked, TV Shows Replaced With Windows Malware https:// torrentfreak.com/popular-torre nt-site-eztv-hacked-tv-show"
+  },
+  {
+   "id": "blackboard-takes-its-learning-platform-offline-worldwide-over-se",
+   "title": "Blackboard takes its learning platform offline worldwide over security incident, cutting off universities",
+   "n_events": 12,
+   "last_seen": "2026-12-28T12:38:51.000Z",
+   "first_event_title": "Blackboard takes its learning platform offline worldwide over security incident, cutting off universities"
+  },
+  {
+   "id": "critical-servicenow-ai-platform-flaw-allows-unauthenticated-code",
+   "title": "Critical ServiceNow AI Platform flaw allows unauthenticated code execution (CVE-2026-138442)",
+   "n_events": 33,
+   "last_seen": "2026-12-28T12:38:40.000Z",
+   "first_event_title": "Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution"
+  },
+  {
+   "id": "clickfix-attacks-install-opencode-ai-agent-to-steal-victim-s-dat",
+   "title": "ClickFix attacks install OpenCode AI agent to steal victim\u2019s data",
+   "n_events": 7,
+   "last_seen": "2026-12-28T12:23:56.200Z",
+   "first_event_title": "ClickFix attacks install OpenCode AI agent to steal victim\u2019s data"
+  },
+  {
+   "id": "rogers-warns-of-data-breach-impacting-internet-and-tv-customers",
+   "title": "Rogers warns of data breach impacting internet and TV customers",
+   "n_events": 17,
+   "last_seen": "2026-12-28T12:18:55.699Z",
+   "first_event_title": "Rogers warns of data breach impacting internet and TV customers"
+  },
+  {
+   "id": "2026-the-year-cybercriminals-hired-an-ai-workforce",
+   "title": "2026: The year cybercriminals hired an AI workforce",
+   "n_events": 0,
+   "last_seen": "2026-12-28T12:15:40Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "debian-anacron-package-contained-a-backdoor-since-2025",
+   "title": "Debian anacron package contained a backdoor since 2025",
+   "n_events": 47,
+   "last_seen": "2026-12-28T12:03:41Z",
+   "first_event_title": "# Anacron has contained a backdoor since 2025. The backdoor allows an attacker to run a 4KB payload matching a specific sha256 hash as root."
+  },
+  {
+   "id": "electrolux-discloses-data-breach-affecting-18-000-australian-cus",
+   "title": "Electrolux discloses data breach affecting 18,000 Australian customers",
+   "n_events": 1,
+   "last_seen": "2026-12-28T12:01:41.000Z",
+   "first_event_title": "Electrolux Reports Data Breach Affecting 18,000 Australian Customers Electrolux Group confirmed a data breach affecting approximately 18,000"
+  },
+  {
+   "id": "apple-ios-and-ipados-27-3-1-fix-exploited-mobilebackup-flaw",
+   "title": "Apple iOS and iPadOS 27.3.1 fix exploited MobileBackup flaw",
+   "n_events": 45,
+   "last_seen": "2026-12-28T11:50:01.000Z",
+   "first_event_title": "About the security content of iOS 27.3.1 and iPadOS 27.3.1 - Apple Support"
+  },
+  {
+   "id": "bleshark-nano-review-a-pocket-gadget-that-makes-wi-fi-and-blueto",
+   "title": "BLEShark Nano Review: A Pocket Gadget That Makes Wi-Fi and Bluetooth Visible",
+   "n_events": 1,
+   "last_seen": "2026-12-28T11:30:39Z",
+   "first_event_title": "BLEShark Nano Review: A Pocket Gadget That Makes Wi-Fi and Bluetooth Visible"
+  },
+  {
+   "id": "pexip-infinity-critical-rce-cve-2026-138599",
+   "title": "Pexip Infinity critical RCE CVE-2026-138599",
+   "n_events": 1,
+   "last_seen": "2026-12-28T11:30:06.000Z",
+   "first_event_title": "[VULN] Pexip: a critical flaw in a videoconferencing tool used in France - CVE-2026-138599"
+  },
+  {
+   "id": "2027-year-of-the-defender-14035",
+   "title": "2027, Year of the Defender",
+   "n_events": 1,
+   "last_seen": "2026-12-28T11:15:41Z",
+   "first_event_title": "2027, Year of the Defender"
+  },
+  {
+   "id": "hackers-spread-valleyrat-through-telegram-messages-to-spy-on-win",
+   "title": "Hackers Spread ValleyRAT Through Telegram Messages to Spy on Windows Users",
+   "n_events": 1,
+   "last_seen": "2026-12-28T11:14:43Z",
+   "first_event_title": "Hackers Spread ValleyRAT Through Telegram Messages to Spy on Windows Users"
+  },
+  {
+   "id": "2-2",
+   "title": "[\uc77c\ubcf8 \uc560\ub2c8\uba54\uc774\uc158]\u8ee2\u751f\u8cb4\u65cf\u3001\u9451\u5b9a\u30b9\u30ad\u30eb\u3067\u6210\u308a\u4e0a\u304c\u308b 2\uae30(\uc804\uc0dd \uadc0\uc871, \uac10\uc815 \uc2a4\ud0ac\ub85c \uc131\uacf5\ud558\ub2e4.2\uae30)",
+   "n_events": 0,
+   "last_seen": "2026-12-24T15:06:14Z",
+   "first_event_title": ""
+  },
+  {
+   "id": "adobe-security-advisory-av26-1092",
+   "title": "Adobe security advisory (AV26-1092)",
+   "n_events": 2,
+   "last_seen": "2026-10-30T08:01:42.000Z",
+   "first_event_title": "Adobe security advisory (AV26-1092)"
+  },
+  {
+   "id": "adobe-security-advisory-av26-1300",
+   "title": "Adobe security advisory (AV26-1300)",
+   "n_events": 2,
+   "last_seen": "2026-12-23T15:53:14Z",
+   "first_event_title": "Adobe security advisory (AV26-1300)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1194",
+   "title": "Apache Solr CVE-2026-86312: ping health-check endpoint can trigger unintended functionality",
+   "n_events": 1,
+   "last_seen": "2026-11-23T15:45:39Z",
+   "first_event_title": "Apache security advisory (AV26-1194)"
+  },
+  {
+   "id": "apache-security-advisory-av26-1234",
+   "title": "Apache Polaris CVE-2026-129974: incorrect authorization in table rename operation",
+   "n_events": 1,
+   "last_seen": "2026-12-07T17:00:48Z",
+   "first_event_title": "Apache security advisory (AV26-1234)"
+  },
+  {
+   "id": "atlassian-security-advisory-av26-829",
+   "title": "Atlassian security advisory (AV26-829)",
+   "n_events": 1,
+   "last_seen": "2026-08-19T13:00:44Z",
+   "first_event_title": "Atlassian security advisory (AV26-829)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1127",
+   "title": "Cisco security advisory (AV26-1127)",
+   "n_events": 2,
+   "last_seen": "2026-11-05T03:58:31.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1127)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-1175",
+   "title": "Cisco security advisory (AV26-1175)",
+   "n_events": 3,
+   "last_seen": "2026-11-24T16:03:12.000Z",
+   "first_event_title": "Cisco security advisory (AV26-1175)"
+  },
+  {
+   "id": "cisco-security-advisory-av26-834",
+   "title": "Cisco security advisory (AV26-834)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T13:50:44Z",
+   "first_event_title": "Cisco security advisory (AV26-834)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1223",
+   "title": "Citrix security advisory (AV26-1223)",
+   "n_events": 1,
+   "last_seen": "2026-12-02T20:45:42Z",
+   "first_event_title": "Citrix security advisory (AV26-1223)"
+  },
+  {
+   "id": "citrix-security-advisory-av26-1257",
+   "title": "Citrix security advisory (AV26-1257)",
+   "n_events": 5,
+   "last_seen": "2026-12-13T20:33:36.000Z",
+   "first_event_title": "Citrix security advisory (AV26-1257)"
+  },
+  {
+   "id": "control-systems-advantech-security-advisory-av26-1221",
+   "title": "[Control systems] Advantech security advisory (AV26-1221)",
+   "n_events": 2,
+   "last_seen": "2026-12-03T10:10:44.191Z",
+   "first_event_title": "[Control systems] Advantech security advisory (AV26-1221)"
+  },
+  {
+   "id": "control-systems-johnson-controls-security-advisory-av26-837",
+   "title": "[Control Systems] Johnson Controls security advisory (AV26-837)",
+   "n_events": 1,
+   "last_seen": "2026-08-20T20:00:44Z",
+   "first_event_title": "[Control Systems] Johnson Controls security advisory (AV26-837)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1089",
+   "title": "[Control Systems] Moxa security advisory (AV26-1089)",
+   "n_events": 1,
+   "last_seen": "2026-10-27T13:35:40Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1089)"
+  },
+  {
+   "id": "control-systems-moxa-security-advisory-av26-1187",
+   "title": "[Control Systems] Moxa security advisory (AV26-1187)",
+   "n_events": 1,
+   "last_seen": "2026-11-20T15:50:59Z",
+   "first_event_title": "[Control Systems] Moxa security advisory (AV26-1187)"
+  },
+  {
+   "id": "craft-cms-security-advisory-av26-1086",
+   "title": "Craft CMS security advisory (AV26-1086)",
+   "n_events": 2,
+   "last_seen": "2026-10-26T17:00:13.000Z",
+   "first_event_title": "Craft CMS security advisory (AV26-1086)"
+  },
+  {
+   "id": "erlang-security-advisory-av26-1247",
+   "title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity",
+   "n_events": 1,
+   "last_seen": "2026-12-10T10:25:44.209Z",
+   "first_event_title": "Vulnerabilities in Erlang/OTP: 8 new vulnerabilities, one critical and 4 high severity"
+  },
+  {
+   "id": "f5-security-advisory-av26-1249",
+   "title": "F5 security advisory (AV26-1249)",
+   "n_events": 37,
+   "last_seen": "2026-12-24T04:00:00Z",
+   "first_event_title": "F5 security advisory (AV26-1249)"
+  },
+  {
+   "id": "fortinet-security-advisory-av26-812",
+   "title": "Fortinet security advisory (AV26-812)",
+   "n_events": 4,
+   "last_seen": "2026-12-23T08:35:04.000Z",
+   "first_event_title": "Fortinet security advisory (AV26-812)"
+  },
+  {
+   "id": "gitlab-security-advisory-av26-827",
+   "title": "GitLab security advisory (AV26-827)",
+   "n_events": 1,
+   "last_seen": "2026-08-18T14:10:41Z",
+   "first_event_title": "GitLab security advisory (AV26-827)"
+  },
+  {
+   "id": "vuln-rabilit-dans-evidian-web-access-manager-23-d-cembre-2026",
+   "title": "Vuln\u00e9rabilit\u00e9 dans Evidian Web Access Manager (23 d\u00e9cembre 2026)",
+   "n_events": 5,
+   "last_seen": "2026-12-28T00:00:00Z",
+   "first_event_title": "Vuln\u00e9rabilit\u00e9 dans Evidian Web Access Manager (23 d\u00e9cembre 2026)"
+  },
+  {
+   "id": "vodafone-data-breach-exposes-banking-details-of-some-uk-customer",
+   "title": "Vodafone data breach exposes banking details of some UK customers",
+   "n_events": 15,
+   "last_seen": "2026-12-28T10:23:36.000Z",
+   "first_event_title": "Vodafone data breach exposes banking details of some UK customers"
+  },
+  {
+   "id": "nist-releases-new-guidelines-to-protect-encryption-against-futur",
+   "title": "NIST Releases Finalized Post-Quantum Cryptography Migration Guidance",
+   "n_events": 3,
+   "last_seen": "2026-11-17T13:22:15Z",
+   "first_event_title": "NIST Releases New Guidelines to Protect Encryption Against Future Quantum Computer Attacks"
+  },
+  {
+   "id": "delivering-post-quantum-cryptography",
+   "title": "Delivering post-quantum cryptography",
+   "n_events": 1,
+   "last_seen": "2026-12-08T20:30:03.000Z",
+   "first_event_title": "Delivering post-quantum cryptography | Bitwarden"
+  },
+  {
+   "id": "openai-ai-agents-access-australian-government-systems",
+   "title": "OpenAI AI agents access Australian government systems",
+   "n_events": 14,
+   "last_seen": "2026-10-24T09:36:29Z",
+   "first_event_title": "An OpenAI AI agent gained unauthorised access to a Services Australia Medicare portal. The system was built on outdated, unpatched technolog"
+  },
+  {
+   "id": "kfc-japan-warns-of-data-breach-affecting-up-to-17-45-million-cus",
+   "title": "KFC Japan warns of data breach affecting up to 17.45 million customers",
+   "n_events": 19,
+   "last_seen": "2026-12-27T11:01:42.000Z",
+   "first_event_title": "KFC Japan warns of data breach affecting up to 17.45 million customers"
+  },
+  {
+   "id": "preparing-for-the-quantum-era-an-executive-roadmap-for-post-quan",
+   "title": "Preparing For The Quantum Era: An Executive Roadmap For Post-Quantum Cryptography",
+   "n_events": 3,
+   "last_seen": "2026-12-07T20:42:51Z",
+   "first_event_title": "Preparing For The Quantum Era: An Executive Roadmap For Post-Quantum Cryptography"
+  },
+  {
+   "id": "treasury-s-fincen-takes-systems-offline-after-cybersecurity-inci",
+   "title": "Treasury's FinCEN takes systems offline after cybersecurity incident",
+   "n_events": 19,
+   "last_seen": "2026-12-11T20:41:48.000Z",
+   "first_event_title": "Treasury's FinCEN takes systems offline after cybersecurity incident"
+  },
+  {
+   "id": "getting-past-the-post-quantum-cryptography-discovery-phase",
+   "title": "Getting Past the Post-Quantum Cryptography Discovery Phase",
+   "n_events": 1,
+   "last_seen": "2026-11-14T19:23:14.614Z",
+   "first_event_title": "Getting past the post-quantum cryptography discovery phase"
+  },
+  {
+   "id": "anthropic-claude-desktop-hidden-telemetry-and-device-check-backl-2",
+   "title": "Anthropic Claude Desktop hidden telemetry and device check backlash",
+   "n_events": 2,
+   "last_seen": "2026-12-28T07:51:43.000Z",
+   "first_event_title": "Anthropic faces backlash over hidden telemetry in Claude Desktop and an engineer suggesting AI lethal autonomy, while warning signs emerge i"
+  }
+ ]
+}
