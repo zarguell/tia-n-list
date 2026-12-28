@@ -1,0 +1,1 @@
+Dutch consumer and digital rights groups asked an Amsterdam court on November 26 to halt sales of Meta's AI-powered smart glasses, arguing they violate European privacy law. The groups sought a ban on offering the recording function without consent and on processing the resulting data, including for already-sold devices.

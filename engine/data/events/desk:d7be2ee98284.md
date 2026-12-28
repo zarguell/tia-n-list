@@ -1,0 +1,1 @@
+A Consumentenbond test of the Ray-Ban Meta Wayfarer found the glasses could still film with the recording light covered by a sticker after Meta's September 2, 2026 privacy updates on software version 127. The association called for a ban on the glasses in their current form and noted they were sold through opticians including Pearle and Hans Anders.

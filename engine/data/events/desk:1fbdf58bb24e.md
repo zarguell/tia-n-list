@@ -1,0 +1,1 @@
+The Dutch data protection authority warned that filming bystanders with smart glasses is almost always prohibited under privacy law. It stressed that people should feel free in public and that smart glasses are barely distinguishable from ordinary glasses.

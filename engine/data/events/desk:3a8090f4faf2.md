@@ -1,0 +1,1 @@
+Meta stated that its Ray-Ban glasses automatically blur faces in images used to answer AI questions, while privacy groups disputed the claim. The Consumentenbond had found that unfiltered photos from the glasses were sent to Meta.

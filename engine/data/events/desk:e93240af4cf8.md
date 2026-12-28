@@ -1,0 +1,1 @@
+The Dutch privacy regulator AP advised consumers not to purchase AI camera glasses after testing six models and finding weak recording indicators, security risks, and unreliable AI advice. The authority stopped short of calling for an outright sales ban.
