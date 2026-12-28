@@ -1,0 +1,1 @@
+On December 27, 2026, the security community learned about a new Managed Service supply chain vulnerability the hard way when a critical zero-day vulnerability, dubbed "Halo2Shell" by security researcher Sean Bales, was publicly disclosed. Article Link: Halo2Shell: A New Threat to the Managed Service Supply Chain
