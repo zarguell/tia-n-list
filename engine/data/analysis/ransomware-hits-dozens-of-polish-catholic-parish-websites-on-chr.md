@@ -1,0 +1,3 @@
+Attackers encrypted and defaced at least 27 Polish Catholic parish and church websites, including 16 on wiara.org.pl subdomains sharing hosting infrastructure, on Christmas Eve 2026. The ransom note demanded 0.5 BTC, about 100,000 PLN, by December 27 at 10:00 and claimed theft of parishioner data, clergy phone numbers, correspondence, and eParafia databases.
+
+Hosting provider Tech-Studio stated that no confidential parishioner registries or sacramental books were stored on the affected server and that only public website content was present. CERT Polska and NASK are assisting, and most affected sites were reportedly being restored during the holiday period.
