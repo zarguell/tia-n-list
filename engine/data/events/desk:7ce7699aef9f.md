@@ -1,0 +1,1 @@
+BleepingComputer reported that a new N-able N-central zero-day chain dubbed 4EverAble2Shell, which builds on CVE-2026-90436 in Apache Axis, was exploited within hours of a public proof-of-concept released on 12 November 2026, with at least 21 production servers compromised. The article documents cryptominer deployment and N-able's emergency hotfixes.
