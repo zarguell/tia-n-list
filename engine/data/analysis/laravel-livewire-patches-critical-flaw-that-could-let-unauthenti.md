@@ -1,0 +1,5 @@
+Livewire, the full-stack Laravel framework, has released patches for a critical security flaw that could result in remote code execution if successfully exploited, with the story headline describing unauthenticated attackers executing PHP code. The vulnerability has no CVE identifier and is tracked as GitHub Security Advisory GHSA-cj62-77f8-5j8p, arising from a shortcoming in the framework's handling of unvalidated external input.
+
+Laravel applications using Livewire are the affected population, and a framework-level code execution flaw matters because the vulnerable component ships inside every dependent application rather than in one deployed product. The available event text does not name the fixed Livewire version or describe exploitation in the wild.
+
+Watch for the GHSA advisory to confirm fixed versions and any configuration mitigations, then upgrade Livewire in dependent Laravel applications without waiting for a CVE assignment. Public-facing Livewire deployments should be inventoried first.

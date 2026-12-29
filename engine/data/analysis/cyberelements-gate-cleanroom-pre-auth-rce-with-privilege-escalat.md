@@ -1,0 +1,5 @@
+Systancia has published an advisory for a pre-authenticated remote code execution flaw with privilege escalation in its CyberElements Gate and CyberElements Cleanroom products, tracked as CVE-2026-145722. The notice linked from the report is the vendor's own CSTD advisory page, which makes this a vendor-disclosed product vulnerability rather than a third-party claim.
+
+The combination matters because pre-authentication reachability removes the need for valid credentials before code execution, and the added privilege escalation is disclosed as part of the same flaw. The available event text does not name affected versions, a fixed release, or any observed exploitation, so the concrete exposure depends on the advisory details and deployment position of Gate and Cleanroom appliances.
+
+Watch for the full Systancia advisory to confirm affected versions and the fixed release, and for any follow-on reporting on exploitation. Until patch levels are confirmed, internet-facing Gate and Cleanroom systems should be treated as the priority inventory item from this disclosure.

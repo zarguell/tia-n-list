@@ -1,0 +1,5 @@
+The Hacker News piece argues that intrusion work is being handed to software: agentic offensive frameworks give AI agents a goal and ordinary hacking tools, and the agents scan, try an action, read the result and try again, day and night, with a planner assigning each agent its next job. It frames the defensive problem as understanding these multi-agent attack setups rather than hardening against a single human operator.
+
+No specific tool, vulnerability, victim or campaign is named in the available text, so this is a framework essay rather than incident reporting. Its operational point still stands on the mechanics described: an agent that loops against tools at machine speed produces far more attempts, and far more log volume, than a human pentester, which changes what detection and response can realistically review.
+
+Watch for named frameworks and observed campaigns behind this genre of writing, and for defensive guidance tied to concrete controls such as tool-use restrictions, agent identity, and monitoring of automated probing patterns. Treat unattributed framework claims as context, not as evidence of a specific attack.
