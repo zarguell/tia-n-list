@@ -1,0 +1,1 @@
+NVD records CVE-2026-160778 as published 28 December 2026, covering a missing authorization flaw in the anonymous HaloPSA /api/kbarticle/vote endpoint. On instances with the required feedback configuration, unauthenticated attackers can supply additional actions that are processed with permission checks skipped. VulnCheck assigned a CVSS 4.0 base score of 9.2.

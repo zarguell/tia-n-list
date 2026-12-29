@@ -1,0 +1,3 @@
+CERT Polska has received a report of seven vulnerabilities in REDCap software, tracked as CVE-2026-113586 through CVE-2026-113592. The alerts available so far give only the CVE range and the reporting source; they do not state the vulnerability types, severities, affected versions, or whether a fixed release exists.
+
+REDCap deployments should be inventoried against the forthcoming CERT Polska advisory details before the range is treated as routine. Watch for the advisory's severity ratings and patched version, since seven vulnerabilities arriving in one report is a broader exposure than a single low-severity flaw, and the alerts read so far contain nothing to scope which installations are affected.
