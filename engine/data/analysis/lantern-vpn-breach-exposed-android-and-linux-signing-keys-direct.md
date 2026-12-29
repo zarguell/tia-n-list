@@ -1,0 +1,5 @@
+Lantern, the nonprofit VPN built for users who need to get around internet censorship, is still signing its Android app with a key that was exposed in its December breach. A test build released on Sunday and checked by The Hacker News still carries that signature on Lantern's own download channel, so the compromised key remains the one users' devices trust when installing updates from the project directly.
+
+Nobody has published evidence that the key has been used to ship a fake update, and the risk here is potential rather than observed. The problem is that a code signing key is exactly the material an attacker needs to make a malicious Android package look like an authentic Lantern release, and it stays useful for as long as builds signed with it are distributed outside the app store review path.
+
+Watch for Lantern to publish a rotated key, a rebuild signed with it, and guidance on which install channel is safe. Users who installed Lantern from its direct download page should not accept further updates signed with the old key, and should verify the signature of any build they already installed.

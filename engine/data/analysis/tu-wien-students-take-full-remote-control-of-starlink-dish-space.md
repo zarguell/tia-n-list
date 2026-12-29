@@ -1,0 +1,5 @@
+Two Austrian undergraduates, Georg Felber and Johannes Berndorfer, took remote control of a Starlink dish without touching it, and SpaceX fixed the flaw the same day the pair needed it closed. The work was reported by Interesting Engineering and picked up in secondary coverage on 29 December.
+
+The detail worth keeping is the access model. A user terminal that can be commandeered over the network, with no physical access to the hardware, moves the exposure from the owner of the dish to anyone who can reach it. Starlink terminals are deployed in homes, vehicles, ships, and field sites, so a remote takeover path in that hardware is a different problem from a compromise of a laptop behind it.
+
+Watch for the technical write-up, a CVE identifier, and a firmware version number, none of which the coverage so far supplies, along with SpaceX's statement on whether any deployed terminals were vulnerable or had to be updated. Until those appear, the fix is same-day but the scope of affected firmware is unstated.
