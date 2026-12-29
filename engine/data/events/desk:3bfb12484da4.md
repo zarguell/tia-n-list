@@ -1,0 +1,1 @@
+Financial Afrik reported on December 27, 2026 that BOAD confirmed a ransomware cyberattack in a statement dated December 26 in Lome, with unauthorized data disclosure observed on external sources and essential operations continuing under heightened monitoring. The report is based on the bank's statement.

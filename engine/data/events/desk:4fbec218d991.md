@@ -1,0 +1,1 @@
+DeXpose reported on December 24, 2026 that LockBit 5.0 claimed a cyberattack on the West African Development Bank (BOAD, boad.org) and threatened to expose sensitive data unless negotiations began. The post repeated the attacker's claim of 215,421 files in 25,907 folders totalling about 257 GB. These volume figures are the attackers' and are unverified by BOAD.
