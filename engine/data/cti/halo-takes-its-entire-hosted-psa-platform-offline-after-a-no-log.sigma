@@ -1,0 +1,38 @@
+title: Halo2Shell HaloPSA wkhtmltoimage.exe Child Shell Execution
+id: 2a94c387-678f-4573-8e28-24054514820e
+status: experimental
+description: >
+    Detects a command shell spawned by wkhtmltoimage.exe on a Windows HaloPSA
+    server, the code-execution stage of the unauthenticated Halo2Shell chain
+    (CVE-2026-160777). The chain starts with an anonymous POST to /api/tickets,
+    abuses an unsafe SQL lookup to mint an administrator API application and
+    reset an admin password, then executes code through wkhtmltoimage.exe up to
+    SYSTEM. Huntress and Field Effect documented the chain against HaloPSA
+    2.250.112; legitimate PDF rendering does not spawn cmd.exe or powershell.exe.
+references:
+    - https://www.huntress.com/blog/halo2shell-halopsa
+    - https://fieldeffect.com/blog/halo2shell-could-compromise-windows-servers
+    - https://www.securityweek.com/halopsa-zero-day-halo2shell-exploited-one-day-after-disclosure/
+author: Tia N. List
+date: 2026-12-29
+tags:
+    - attack.t1190
+    - attack.t1098
+    - attack.t1059
+    - attack.t1068
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\wkhtmltoimage.exe'
+    selection_shell:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    condition: selection_parent and selection_shell
+falsepositives:
+    - Custom HaloPSA integrations that deliberately invoke a shell from the PDF rendering utility (should be absent)
+    - Security testing against an isolated HaloPSA lab instance
+level: high
