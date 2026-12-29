@@ -1,0 +1,1 @@
+Security updates are available that resolve some vulnerabilities, one of critical severity and one of high severity, present in Velociraptor, the open-source platform for digital forensic analysis and incident response. These vulnerabilities could allow an attacker to bypass authentication mechanisms or execute arbitrary code on affected systems.
