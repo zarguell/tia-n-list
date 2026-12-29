@@ -1,0 +1,1 @@
+The Linux kernel CNA published CVE-2026-157642 for a netfilter IPv6 fragment reassembly flaw in nf_conntrack_reasm, where the transport header is reset to the fragment header. The record lists affected kernel versions and the fixing commit e048a66805d89abb1694a6cdb3353a0ec2322792, and credits a patch by Ryosuke Iwahashi. It was reserved and published on 2026-12-22.
