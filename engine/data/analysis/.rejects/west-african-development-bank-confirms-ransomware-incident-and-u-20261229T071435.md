@@ -1,0 +1,3 @@
+The West African Development Bank confirmed a ransomware cyberattack and acknowledged unauthorised disclosure of data. Sources include the bank's own communications and third-party reporting, with the incident tracked across multiple outlets.
+
+What to watch: the scope of the data leak, whether customer or institutional records were affected, and whether a ransom demand or negotiation follows. Confirmation from the bank itself gives this more weight than a leak-site listing alone, but the technical details of the intrusion have not been published.
