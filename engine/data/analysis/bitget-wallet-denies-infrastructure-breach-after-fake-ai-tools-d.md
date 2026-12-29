@@ -1,0 +1,3 @@
+Attackers published fake AI-branded tools to PyPI masquerading as Bitget Wallet utilities, and the packages could copy users' private keys. Bitget Wallet denies that its own infrastructure was breached, attributing the incident to the malicious third-party packages rather than a compromise of its systems.
+
+The distinction matters for response: users who installed the impostor packages should rotate keys and audit wallets, while Bitget's own service and backend are not implicated. The risk sits in the supply chain and in users trusting package names, so verification of publisher identity and dependency pinning remain the practical controls.
