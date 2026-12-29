@@ -1,0 +1,3 @@
+The Canadian Cyber Centre advisory AV26-1305, dated 29 December 2026, reports vulnerabilities as of 28 December in PaperCut NG and PaperCut MF prior to 26.0.8 on the 26.x line and prior to 25.0.15 on the 25.x line. The advisory text names the affected product lines and fixed-version thresholds but lists no CVE identifiers or severity scores itself.
+
+PaperCut NG and MF administrators are directed to the 29 December PaperCut security bulletin to review the underlying flaws. The watch item is the bulletin detail behind AV26-1305, including which vulnerabilities sit in the pre-26.0.8 and pre-25.0.15 builds, and prompt movement to 26.0.8 or 25.0.15 on the matching branch.

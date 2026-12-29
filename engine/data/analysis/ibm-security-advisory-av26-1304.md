@@ -1,0 +1,3 @@
+The Canadian Cyber Centre advisory AV26-1304, dated 29 December 2026, reports vulnerabilities as of 23 December in IBM Cloud Pak for Data System at version 2.0.2.1-IF4 and earlier, the Yosemite 2.0 line. The advisory gives the affected level and points users to IBM Product Security Incident Response, but the gathered text lists no CVE identifiers or severity scores.
+
+Administrators of Cloud Pak for Data System at 2.0.2.1-IF4 or below need the IBM PSIRT detail behind AV26-1304 to identify the specific flaws and the fixed level. Until that detail is reviewed, the concrete action from the advisory is to audit estate versions against the 2.0.2.1-IF4 threshold.

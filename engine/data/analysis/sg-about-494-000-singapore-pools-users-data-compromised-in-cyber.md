@@ -1,0 +1,3 @@
+Singapore Pools, the city-state sole licensed betting operator, said on Tuesday 29 December that an unauthorised party accessed the personal data of about 494,000 customers, described in reporting as almost half a million users. The compromised data sat in a system used to verify customer identities when opening or reactivating accounts, according to the operator statement carried by CNA and Databreaches.
+
+The gathered reporting does not name the data fields taken, how the identity verification system was accessed, or a notification timeline. Watch for the operator follow-up on which personal data was exposed, whether affected customers are notified directly, and what changed on the account opening and reactivation verification path.

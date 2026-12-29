@@ -1,0 +1,3 @@
+German hosting provider netcup told customers their virtual servers must be switched off and back on to apply a fix for a high-severity QEMU flaw, because a reboot from inside the guest does not count. The flaw can allow an attacker with admin rights inside a virtual machine to run code on the host machine itself, which is the classic virtual machine escape pattern.
+
+The gathered report names no CVE or fixed QEMU version, and the provider notice text is truncated in the collected content. Watch for netcup completion of the power cycle requirement and for the upstream QEMU fix identification, since guest-level restarts alone leave the host process unpatched.
