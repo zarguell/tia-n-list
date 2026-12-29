@@ -1,0 +1,5 @@
+On December 28, 2026, Ukraine's National Anti-Corruption Bureau (NABU) disclosed a leak of personal data belonging to its employees and their family members, including relatives living in temporarily occupied territories. Unknown callers began contacting detectives with confidential information and applying psychological pressure. NABU has asked the Security Service of Ukraine (SBU) to investigate the staff data leak.
+
+The exposure of family members in occupied territories raises the risk beyond a standard personnel breach: it could enable intimidation or coercion of anti-corruption investigators. The bureau's request for SBU involvement signals the incident is treated as a national-security matter, not just an IT failure.
+
+Watch for SBU findings on how the data was obtained, whether any investigations are compromised, and whether additional staff or family members are targeted. The outcome could affect NABU's operational security and the safety of its personnel.

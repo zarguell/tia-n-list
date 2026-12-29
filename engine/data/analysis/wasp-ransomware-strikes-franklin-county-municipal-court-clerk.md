@@ -1,0 +1,5 @@
+The Wasp ransomware group announced on December 25, 2026 responsibility for a cyberattack on the Franklin County Municipal Court Clerk (fcmcclerk.com), a U.S. legal entity, and set a publication deadline of January 10, 2027 at 01:07 UTC for releasing sensitive data unless negotiations begin.
+
+A court clerk's office holds case records, filings, and potentially personal identifiers for litigants and jurors, so exfiltration could expose confidential legal and personal information. The claim is a threat-actor statement and has not been confirmed by the clerk's office.
+
+Watch for official confirmation, whether court operations or public records access are disrupted, and whether the January 10 deadline results in a data leak. The incident fits Wasp's pattern of targeting public-sector and healthcare organizations.

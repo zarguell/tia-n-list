@@ -1,0 +1,1 @@
+Field Effect summarized PaperCut's advance notice of active exploitation of multiple zero-days in internet-facing servers via AI-assisted multi-step attacks. Fixes 26.0.8 and 25.0.15 were scheduled for 28 December 2026 at 23:00 UTC, and version 24 and earlier require moving to 26.0.8. It advised blocking inbound internet access and preparing upgrades.

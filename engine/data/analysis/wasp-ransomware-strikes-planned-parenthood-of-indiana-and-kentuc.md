@@ -1,0 +1,5 @@
+The ransomware group Wasp claimed responsibility on December 27, 2026 for a cyberattack against Planned Parenthood of Indiana and Kentucky (ppink.org), threatening to release sensitive healthcare data unless the organization enters negotiations. The group set a publication deadline of January 10, 2027 at 12:30 UTC.
+
+The target is a healthcare provider, which raises the stakes: any exfiltrated data could include patient health information protected under HIPAA, making this a potential notifiable breach with regulatory and patient-safety consequences beyond the ransom itself. The claim remains unverified by the victim, and the full scope of access and data theft has not been confirmed.
+
+Watch for whether Planned Parenthood of Indiana and Kentucky confirms an incident, whether the January 10 deadline passes with a data leak, and whether HHS or state regulators open an investigation. The Wasp group's recent pattern of targeting healthcare and public-sector organizations suggests continued activity in this sector.

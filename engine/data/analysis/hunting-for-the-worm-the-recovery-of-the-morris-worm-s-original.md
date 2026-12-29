@@ -1,0 +1,5 @@
+Sebastian Garcia (eldraco) recovered the original source code of the Morris Worm, the 1988 worm that took down the early Internet, after 38 years. The code had been obtained for Robert Morris's trial, declared too dangerous, and then lost; all prior knowledge of the worm came from decompilations. The research, presented at the 40th Chaos Communication Congress (40C3), also challenges the commonly repeated explanation for why the worm crashed the Internet.
+
+The Morris Worm is historically significant as the first Internet worm, the first buffer overflow exploited in the wild, the first recorded NOP sled, the first peer-to-peer and multi-architecture malware, the first Internet denial-of-service, and the catalyst for the first CERT. Recovering the original source may revise long-standing technical accounts of the incident.
+
+Watch for publication of the recovered code and the author's findings on the worm's actual crash mechanism, which could update textbooks and security-history references. The recovery also raises questions about archival handling of seized malware evidence.
