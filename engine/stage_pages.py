@@ -53,6 +53,7 @@ PUBLISHED_DIRS = (
     "cti",
     "methodology",
     "about",
+    "subscribe",
     "kev",
     "megapatch",
 )

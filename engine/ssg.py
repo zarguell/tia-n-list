@@ -1030,7 +1030,8 @@ def lint_kev_links(cards):
     # pass where a full site happened to exist (2026-11-13).
     exempt = {"", ".", "./", "index.html",
               "stories/", "daily/", "feeds/", "cti/", "methodology/", "about/",
-              "style.css", "404.html", "robots.txt", "stories-index.json",
+              "subscribe/", "style.css", "404.html", "robots.txt",
+              "stories-index.json",
               "feeds/feed-all.xml", "feeds/feed-hot.xml", "feeds/feed-daily.xml",
               "feeds/feed-kev.xml", "feeds/feed-kev-candidates.xml",
               "megapatch/"}
@@ -1080,7 +1081,8 @@ def lint_megapatch_links(cards):
         return [("megapatch/", "(missing)", "megapatch section not built")]
     exempt = {"", ".", "./", "index.html",
               "stories/", "daily/", "feeds/", "cti/", "methodology/", "about/",
-              "style.css", "404.html", "robots.txt", "stories-index.json",
+              "subscribe/", "style.css", "404.html", "robots.txt",
+              "stories-index.json",
               "feeds/feed-all.xml", "feeds/feed-hot.xml", "feeds/feed-daily.xml",
               "feeds/feed-kev.xml", "feeds/feed-kev-candidates.xml", "kev/",
               "megapatch/"}
@@ -1578,6 +1580,7 @@ def main():
         pass          # no checked-in list on this checkout -> page still builds
     write("methodology/index.html", render("methodology.html", active=None, og_url=site_url("methodology/")))
     write("about/index.html", render("about.html", active=None, og_url=site_url("about/")))
+    write("subscribe/index.html", render("subscribe.html", active="subscribe", og_url=site_url("subscribe/")))
 
     # CTI & detection tier: matrix + case pages
     import cti as cti_mod

@@ -170,6 +170,16 @@ def main():
         html_hot = render_index(False, 6)
         ok &= check("no banner at 6 hot", "quiet-banner" not in html_hot, True)
 
+        # subscribe landing page: email signup (Kit profile) + daily RSS link
+        sub = ssg.render("subscribe.html", active="subscribe",
+                         og_url=ssg.site_url("subscribe/"))
+        ok &= check("subscribe page links Kit signup",
+                    "https://tia-n-list.kit.com/profile" in sub, True)
+        ok &= check("subscribe page links daily RSS",
+                    'href="feeds/feed-daily.xml"' in sub, True)
+        ok &= check("subscribe page shows RSS URL",
+                    "feeds/feed-daily.xml" in sub, True)
+
         # 7. card-pass fan-out (perf 2026-11-13): the build forks the card pass
         #    across processes. A silent difference here would change story
         #    pages, feeds and the all-stories index site-wide, so the parallel
