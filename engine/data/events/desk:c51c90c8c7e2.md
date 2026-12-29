@@ -1,0 +1,1 @@
+Nikkei Asia reported that Japan's Digital Agency said national ID numbers for about 9,000 people may have leaked in a hack of the government online portal, alongside bank account details for about 11,000. Roughly 300,000 people's personal information may have been exposed overall. The agency detected the breach on December 19 and suspended affected services.
