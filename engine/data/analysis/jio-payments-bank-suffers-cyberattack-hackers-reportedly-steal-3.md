@@ -1,0 +1,5 @@
+Jio Financial Services confirmed a cyberattack affecting a third party system used by its wholly owned subsidiary, Jio Payments Bank. Media reports citing a police complaint said unidentified attackers moved approximately 3.63 crore rupees through more than 100 unauthorized transfers in 17 minutes on December 19, 2026.
+
+Jio Payments Bank separately reported a cyber incident involving a vendor system and said the breach was contained quickly with no material impact, in reporting carried by Mathrubhumi. The theft figure rests on the police complaint as cited by media, while the containment and impact statements come from the bank side, and the reporting read here does not reconcile the two accounts.
+
+Watch for disclosure identifying the vendor system, the disposition of the transfers reported on December 19, and any police or company update that confirms or revises the 3.63 crore figure. Until then, the confirmed facts are the vendor system compromise and the bank's containment statement; the amount moved remains an attributed report rather than a bank confirmed loss.

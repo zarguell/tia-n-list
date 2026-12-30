@@ -1,0 +1,3 @@
+France's National Assembly website was defaced overnight and displayed "Defaced by 0xRuby" for several hours before being taken offline, according to France 24. The site, assemblee-nationale.fr, was the target, and the defacement was attributed on the page itself to the handle 0xRuby. FrenchBreaches also carried the report.
+
+A defacement of a national legislature's public site is primarily a reputational and availability event rather than a data breach, but it signals that the attacker gained write access to the web layer and held it long enough to be observed. Watch for whether any underlying system or member data was accessed beyond the page content, and for any claim or follow-up by 0xRuby or associated groups.

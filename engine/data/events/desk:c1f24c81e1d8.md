@@ -1,0 +1,1 @@
+medcomply.ai analyzed the Texas Attorney General filing dated December 28, 2026 that lists 8,103,237 affected individuals across three Oscar Health incidents from November to December 2026. It notes the filing is a breach disclosure, not an enforcement action, and references HIPAA breach notification requirements. The article was published December 29, 2026.

@@ -1,0 +1,1 @@
+Improper Limitation of a Pathname to a Restricted Directory vulnerability (CVE-2026-156502) has been found in ZKTeco DL-852Q28B-LP camera. Article Link: Vulnerability in ZKTeco DL-852Q28B-LP camera | CERT Polska

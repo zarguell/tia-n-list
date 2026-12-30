@@ -1,0 +1,3 @@
+GC Biopharma confirmed on December 28, 2026 that hackers stole some internal business documents in an INC Ransom attack, according to Chosun reporting verified against the claim. The confirmation makes this a victim acknowledged leak rather than only a leak site listing, and the verified reporting attributes the theft claim to INC Ransom with GC Biopharma confirming the document exposure.
+
+The confirmed scope in the verified reporting is internal business documents, and no broader data categories are established in the material verified for this story. Watch for GC Biopharma to expand its statement on what was taken and when, and treat any figures or samples published by INC Ransom as unconfirmed claims until the company addresses them.
