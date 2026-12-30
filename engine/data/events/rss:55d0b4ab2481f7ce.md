@@ -1,0 +1,1 @@
+From ransomware to AI-powered attacks, the year’s threat activity offers lessons for the year ahead. Article Link: https://www.security.com/expert-perspectives/523-protection-bulletins-tell-2026-threat-story
