@@ -487,6 +487,77 @@ check("heal path sentence-cases a clean lowercase title",
       merge.preferred_title({"id": "low", "title": _LOW, "events": []}, {}),
       _LOW.capitalize())
 
+# 2026-12-13 audit Issue 2 / Rec 2 (owner decision 9fef6a6483c6): the
+# masto_signal [:140] slice concatenated a toot headline with the linked
+# article's opening sentence, publishing a 140-char title that restated its
+# claim and ended mid-phrase ("... to its exploited"). Reject that shape
+# and the >140 display cap; fall back to the clean linked title or keep the
+# existing story title without inventing a claim.
+print("== duplicated/truncated masto_signal headline gate ==")
+_PAN_BAD = ("CISA flags exploited sign-in flaw in Palo Alto Networks "
+            "firewall software CISA added a PAN-OS flaw in SAML sign-in "
+            "handling to its exploited")
+_PAN_GOOD = ("CISA flags exploited sign-in flaw in Palo Alto Networks "
+             "firewall software")
+_PAN_LONG_OK = ("Unit 42 detailed a coordinated credential-harvesting "
+                "campaign targeting exposed VPN gateways across European "
+                "energy providers")
+check("masto_signal display cap is 140", merge.MASTO_SIGNAL_TITLE_CAP, 140)
+check("malformed PAN-OS headline is rejected",
+      (len(_PAN_BAD), merge._malformed_signal_title(_PAN_BAD),
+       merge._concatenated_signal_title(_PAN_BAD)), (140, True, True))
+check("corrected PAN-OS headline is stable",
+      merge._malformed_signal_title(_PAN_GOOD), False)
+check("long but legitimate single headline is accepted",
+      (len(_PAN_LONG_OK) > 100, merge._malformed_signal_title(_PAN_LONG_OK)),
+      (True, False))
+check("headline over the 140-char display cap is rejected",
+      merge._malformed_signal_title(_PAN_LONG_OK + " during the autumn"), True)
+check("verbatim leading-clause repetition is rejected",
+      merge._malformed_signal_title(
+          "CISA warns of exploited flaws CISA warns of exploited flaws in "
+          "firewall software"), True)
+_PAN_EVENTS = {
+    "masto:bad": {"id": "masto:bad", "title": _PAN_BAD,
+                   "published_at": "2026-12-12T14:37:53Z",
+                   "url": "https://secquill.com/articles/"
+                          "cisa-flags-exploited-sign-in-flaw-in-palo-alto-"
+                          "networks-firewall-software/"},
+    "rss:clean": {"id": "rss:clean", "title": _PAN_GOOD,
+                   "published_at": "2026-12-12T15:00:00Z",
+                   "url": "https://secquill.com/articles/"
+                          "cisa-flags-exploited-sign-in-flaw-in-palo-alto-"
+                          "networks-firewall-software/"},
+}
+check("malformed story falls back to the clean linked-article title",
+      merge.preferred_title(
+          {"id": "pan", "title": _PAN_BAD,
+           "events": [{"event_id": "masto:bad"},
+                      {"event_id": "rss:clean"}]}, _PAN_EVENTS),
+      _PAN_GOOD)
+check("malformed story with no clean linked title is kept, not rewritten",
+      merge.preferred_title(
+          {"id": "pan", "title": _PAN_BAD,
+           "events": [{"event_id": "masto:bad"}]}, _PAN_EVENTS) is None, True)
+check("corrected clean story title is untouched",
+      merge.preferred_title(
+          {"id": "pan", "title": _PAN_GOOD,
+           "events": [{"event_id": "rss:clean"}]}, _PAN_EVENTS) is None, True)
+_G_DIR = tempfile.mkdtemp()
+_G_CTI = os.path.join(_G_DIR, "cti")
+os.makedirs(_G_CTI, exist_ok=True)
+_G_STORIES = {"pan": {"id": "pan", "title": _PAN_BAD,
+                       "events": [{"event_id": "rss:clean"}],
+                       "sources": [], "cves": []}}
+json.dump({"story_id": "pan", "title": _PAN_BAD, "references": []},
+          open(os.path.join(_G_CTI, "pan.json"), "w"))
+merge.heal_raw_titles(_G_STORIES, _PAN_EVENTS, stories_dir=_G_DIR,
+                      cti_dir=_G_CTI)
+check("retroactive heal fixes the malformed story and CTI case title",
+      (_G_STORIES["pan"]["title"],
+       json.load(open(os.path.join(_G_CTI, "pan.json")))["title"]),
+      (_PAN_GOOD, _PAN_GOOD))
+
 # the attach seam applies the rule (the FreeRDP story heals on its next
 # event); the global events map is what _attach_event already uses elsewhere
 _orig_events = globals().get("merge").events if hasattr(merge, "events") else None

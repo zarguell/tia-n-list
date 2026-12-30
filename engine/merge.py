@@ -1525,6 +1525,85 @@ def _strip_social_promo_framing(title):
     return t or (title or "").strip()
 
 
+# ── duplicated/truncated Mastodon-signal headline gate (2026-12-13 audit
+# Issue 2 / Rec 2, owner decision 9fef6a6483c6). social_collector.masto_signal
+# slices raw toot text at `[:140]`, so a toot that concatenates its own
+# headline with the linked article's opening sentence publishes a 140-char
+# title of two claims glued together without punctuation, cut off mid-phrase
+# ("... CISA added a PAN-OS flaw in SAML sign-in handling to its exploited").
+# Reject that SHAPE only — a long but complete single headline stays valid —
+# and fall back to a clean linked-article event title or the existing story
+# title. Raw Mastodon signals and telemetry are never rewritten.
+MASTO_SIGNAL_TITLE_CAP = 140
+_TITLE_END_PUNCT = ".!?…\"')”’"
+_TITLE_SENTENCE_PUNCT_RE = re.compile(r"[.!?;:—–…]")
+_TITLE_LEAD_STOP = frozenset((
+    "the a an new how why what when where who which this that these those "
+    "in on at by for from with into over about after before during as is are "
+    "was were has have had and or but not its their our we i you it of to"
+).split())
+# Dangling determiner/preposition tail (e.g. "to its exploited") left by a
+# mid-phrase cut at the display cap.
+_TITLE_DANGLING_TAIL_RE = re.compile(
+    r"\b(?:to|of|in|on|at|by|for|from|with|into|over|about|against|through|"
+    r"after|before|during|and|or|but|that|which|whose|who|while|when|as|is|"
+    r"are|was|were|has|have|had|its|the|a|an|their|this|these|those)\s+"
+    r"(?:(?:its|the|a|an|their|this|these|those|to|of|in|on|for|with|and|"
+    r"is|was|has|have)\s+)?[A-Za-z0-9'-]+$", re.I)
+
+
+def _repeated_leading_clause(words):
+    """True when the opening 4-6 words reappear verbatim later in the title."""
+    for n in (6, 5, 4):
+        prefix = words[:n]
+        if len(words) >= 2 * n and any(words[i:i + n] == prefix
+                                       for i in range(n, len(words) - n + 1)):
+            return True
+    return False
+
+
+def _concatenated_signal_title(title):
+    """True for a 140-char masto_signal cut that glues two claims together:
+    no sentence punctuation, the leading subject/entity restated in a second
+    clause, and an end mid-word or mid-phrase (e.g. "... to its exploited").
+    This is the narrow retroactive-detection shape; a long but complete
+    single headline is never caught."""
+    t = (title or "").strip()
+    if len(t) != MASTO_SIGNAL_TITLE_CAP:
+        return False
+    words = re.findall(r"[^\W\d_]+|\d+", t.lower(), re.UNICODE)
+    if len(words) < 8 or _TITLE_SENTENCE_PUNCT_RE.search(t):
+        return False
+    if t[-1] in _TITLE_END_PUNCT:
+        return False
+    if not (_repeated_leading_clause(words) or _restated_leading_subject(t, words)):
+        return False
+    return bool(_TITLE_DANGLING_TAIL_RE.search(t) or not t[-1].isalnum())
+
+
+def _restated_leading_subject(t, words):
+    """True when an unpunctuated title restates its leading subject/entity in
+    a later clause ("CISA flags ... CISA added ...")."""
+    if _TITLE_SENTENCE_PUNCT_RE.search(t):
+        return False
+    lead = next((w for w in words if len(w) >= 3
+                 and w not in _TITLE_LEAD_STOP), None)
+    return bool(lead and lead in words[6:])
+
+
+def _malformed_signal_title(title):
+    """Full rejection gate: repeats its leading clause verbatim, restates its
+    leading claim and ends mid-word/phrase at the 140-char masto_signal cap,
+    or exceeds that display cap."""
+    t = (title or "").strip()
+    if len(t) > MASTO_SIGNAL_TITLE_CAP:
+        return True
+    words = re.findall(r"[^\W\d_]+|\d+", t.lower(), re.UNICODE)
+    if len(words) < 8:
+        return False
+    return _repeated_leading_clause(words) or _concatenated_signal_title(t)
+
+
 def preferred_title(story, events_by_id=None):
     """The story's display title after an event attaches, or None to keep it.
 
@@ -1537,7 +1616,10 @@ def preferred_title(story, events_by_id=None):
     The 2026-11-14 extension (owner decision 15b8072c02e6) additionally treats
     clean-reading SOCIAL commentary framing as non-preferred: a newest clean
     non-social event title wins, else the framing is stripped from the current
-    title without inventing a claim.
+    title without inventing a claim. The 2026-12-13 extension (owner decision
+    9fef6a6483c6) rejects duplicated/truncated Mastodon-signal headlines the
+    same way, falling back to a clean linked-article title or keeping the
+    existing story title.
     """
     if events_by_id is None:
         events_by_id = globals().get("events") or {}
@@ -1545,7 +1627,8 @@ def preferred_title(story, events_by_id=None):
     if not cur:
         return None
     social = _social_promo_title(cur)
-    if not _raw_title(cur) and not social:
+    malformed = _concatenated_signal_title(cur)
+    if not _raw_title(cur) and not social and not malformed:
         # A clean headline with NO capitals is the 2026-11-06 defect: the
         # old heal returned None here, so an all-lowercase title survived
         # forever. Sentence-case it; mixed-case brands stay untouched.
@@ -1558,17 +1641,20 @@ def preferred_title(story, events_by_id=None):
     cands = [e for e in cands
              if not _raw_title(e["title"])
              and not SPLIT_URL_RE.search(e["title"])
-             and not _social_promo_title(e["title"])]
+             and not _social_promo_title(e["title"])
+             and not _malformed_signal_title(e["title"])]
     cands.sort(key=lambda e: e.get("published_at") or "", reverse=True)
     for e in cands:                       # newest non-social clean title
         if not str(e.get("id", "")).startswith(SOCIAL_PREFIXES):
             return _display_title(e["title"])
     for e in cands:                       # then any route's clean title
         return _display_title(e["title"])
+    if malformed and not _raw_title(cur) and not social:
+        return None                       # no clean linked title; invent nothing
     t = _display_title(_strip_social_promo_framing(cur) if social else cur)
     if SPLIT_URL_RE.search(t or ""):
         t = _display_title(re.sub(r"https?://\s.*$", "", t, flags=re.I))
-    return t if t and t != cur else None
+    return t if t and t != cur and not _concatenated_signal_title(t) else None
 
 
 def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
@@ -1611,12 +1697,13 @@ def heal_raw_titles(stories, events_by_id=None, stories_dir=None, cti_dir=None):
         except (json.JSONDecodeError, ValueError, OSError):
             continue
         # Raw CTI debris still heals to the story title (the older contract);
-        # a social-promo case title heals to it too. An otherwise clean
-        # all-lowercase case title is sentence-cased in place, so the CTI case
-        # page cannot keep an all-lowercase H1.
+        # a social-promo or duplicated/truncated signal case title heals to it
+        # too. An otherwise clean all-lowercase case title is sentence-cased
+        # in place, so the CTI case page cannot keep an all-lowercase H1.
         r_title = r.get("title") or ""
         new_title = (sentence_case_lower_title(s["title"])
-                     if _raw_title(r_title) or _social_promo_title(r_title)
+                     if (_raw_title(r_title) or _social_promo_title(r_title)
+                         or _malformed_signal_title(r_title))
                      else sentence_case_lower_title(r_title))
         if new_title != r_title:
             r["title"] = new_title
