@@ -1,0 +1,5 @@
+Jamf Threat Labs has disclosed a new macOS information stealer named RPG Stealer that masquerades as a Google Chrome updater. The malware harvests data from compromised Macs, and The Hacker News reporting of the disclosure frames the risk as password theft and browser session hijack.
+
+The stated targets are broad for a single stealer. According to Jamf Threat Labs, RPG Stealer can steal browser passwords and cryptocurrency wallet data, and it also collects credentials for artificial intelligence coding tools, including Claude Code and Codex. That combination puts saved web credentials, wallet material and developer tool tokens on the same compromised machine.
+
+No CVE, affected macOS version, victim count or indicator list is given in this disclosure. Watch for the full Jamf report to name persistence and collection details, and for any detection guidance defenders can apply to Macs that ran a fake Chrome updater. Until then the coverable facts are the lure, the platform and the credential categories above.
