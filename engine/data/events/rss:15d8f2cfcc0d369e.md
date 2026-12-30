@@ -1,0 +1,1 @@
+ASEC Blog publishes Ransom & Dark Web Issues Week 5, December 2026 INC Ransom Allegedly Targets South Korean Pharmaceutical and Biotechnology Company GC Biopharma and Claims Data Theft OBSOFT Allegedly Targets South Korea’s Yonsei University and Claims Theft of 420.86 GB of Data Emerging Data Extortion Group Wasp Lists 16 Organizations […]
