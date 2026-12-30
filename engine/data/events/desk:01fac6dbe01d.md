@@ -1,0 +1,1 @@
+The National Cyber Security Centre of Ireland published an advisory dated 15 December 2026 covering CVE-2026-13403, CVE-2026-107101 and CVE-2026-107105 in Trellix HX Console. It assigns CVSS scores of 10.0, 9.2 and 9.2 respectively and maps the flaws to CWE-918, CWE-290 and CWE-288. The advisory recommends installing updates with the highest priority after testing.

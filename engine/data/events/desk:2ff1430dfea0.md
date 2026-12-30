@@ -1,0 +1,1 @@
+SonicWall published advisory SNWLID-2026-0024 for CVE-2026-152654, an authentication bypass in the SMA 1000 management console REST API that allows unauthorized access to device configurations. SonicWall said it was made aware of suspected exploitation attempts and released fixes in firmware 12.4.3-03245 and 12.5.0-02002.

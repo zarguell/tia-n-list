@@ -1,0 +1,1 @@
+CISA added CVE-2026-139968 (Six Apart Movable Type), CVE-2026-152654 (SonicWall SMA 1000) and CVE-2026-155261 (Rocket Terminal Emulator Web Edition) to the KEV catalog on December 28, 2026 based on evidence of active exploitation, with a remediation deadline of December 31, 2026 for federal civilian agencies.

@@ -1,0 +1,1 @@
+The Hacker News reported CISA's addition of the three December 28 flaws to KEV, covering the SonicWall SMA 1000 authentication bypass, the Movable Type code injection, and the Rocket RTE Web missing authentication weakness, with a federal remediation deadline of December 31, 2026.

@@ -1,0 +1,1 @@
+Dawn Cyber summarized CISA's December 29 KEV additions, including CVE-2020-15175 in GLPI, CVE-2026-52728 in the GenericObject plugin, CVE-2026-149358 in CAREL boss supervisors and CVE-2026-161211 in Nu Html Checker, with a January 1, 2027 federal deadline and a CAREL advisory published December 21, 2026.

@@ -1,0 +1,3 @@
+The Vera C. Rubin Observatory's research data platform has been offline since a December 24 cybersecurity incident, with the outage still in effect as of December 28. The telescope itself, located in Chile, remains operational and continues to issue alerts, so the impact is confined to the data platform rather than observing operations.
+
+The incident is notable for affecting a major astronomical facility's data infrastructure while leaving the instrument running, which suggests a containment or isolation decision rather than a full compromise of observatory control. Watch for the observatory's disclosure of the intrusion vector, whether any data was exfiltrated, and the timeline for restoring the research platform.

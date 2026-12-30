@@ -1,0 +1,1 @@
+Ethiack explains CVE-2026-139968, a code injection in the Movable Type Listing Framework that allows unauthenticated remote execution of arbitrary Perl code. Six Apart patched the flaw on December 22, 2026, and by December 24, 2026 it was being exploited in the wild and listed in VulnCheck KEV.
