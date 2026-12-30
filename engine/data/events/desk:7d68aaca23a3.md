@@ -1,0 +1,1 @@
+ICSDA reported the D-Link R95 CVE-2026-138355 command injection on 30 November 2026, citing CVSS 10.0 and unauthenticated remote code execution through the DHMAPI SOAP handler's SetTriggerPPPoEValidate function. The post references the public GitHub proof of concept and notes that no patched firmware is listed.

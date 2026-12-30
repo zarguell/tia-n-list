@@ -1,0 +1,1 @@
+NVD published CVE-2026-138355 on 30 November 2026 and marks it as not scheduled for enrichment. It reproduces the VulDB description of an unauthenticated remote OS command injection in D-Link R95 1.04B04Beta via the SetTriggerPPPoEValidate Username parameter.
