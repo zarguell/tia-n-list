@@ -1,0 +1,1 @@
+ForeThreat summarizes Bulletin 075 as ten UniFi OS vulnerabilities, three of them critical, with fixed versions 6.1.13, 5.2.18 and 6.0.27 for the affected families. It rates exploitation status as not known exploited and cites the vendor advisory and CVE records as primary sources.
