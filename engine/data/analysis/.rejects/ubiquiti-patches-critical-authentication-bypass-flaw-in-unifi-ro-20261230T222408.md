@@ -1,0 +1,3 @@
+Ubiquiti patched a critical authentication bypass, CVE-2026-162355 with CVSS 9.6, affecting UniFi routers, gateways, and firewalls, among ten flaws fixed in UniFi OS. The bypass allows unauthenticated access to device management. Additional high-severity issues were addressed in the same release train.
+
+Unpatched UniFi gear is internet-exposed in many small and mid-size networks, so exploitation risk is high. Administrators should update UniFi OS and gateway firmware immediately and review device logs for unauthorized access. Watch for proof-of-concept publication and in-the-wild exploitation reports.
