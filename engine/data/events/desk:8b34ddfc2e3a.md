@@ -1,0 +1,1 @@
+Commit 10d1066aa67c by Juan Agustin Niccolini makes the IPv4 ICMP error path ignore errors for IPv6 sockets that never send IPv4, closing the type confusion. It was committed by Willem de Bruijn on 2026-12-17 and touches tcp_v4_err, udp_err, ipv4_sk_update_pmtu, and the MPTCP af_ops writes. The fix is the basis for the v7.4 and stable releases.

@@ -1,0 +1,1 @@
+Red Hat's CVE-2026-157840 record, created 2026-12-29, rates the issue CVSS 3.1 7.5 (AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H) and CWE-843, describing a remote unauthenticated attacker triggering an out-of-bounds read in the IPv4 ICMP error path for IPv6 sockets. It lists the fixing commits and bugzilla 2608236. RHEL systems with exposed IPv6 interfaces are flagged as susceptible.
