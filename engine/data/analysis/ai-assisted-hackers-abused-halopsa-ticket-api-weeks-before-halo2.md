@@ -1,0 +1,5 @@
+An artificial intelligence-assisted operation abused the anonymous ticket-creation functionality on HaloPSA roughly 24 days before details of Halo2Shell became public. The activity involved Numa, an AI agent harness assessed to be used by a Russian-speaking operator to break into websites. It was observed on December 3, 2026, between 6:59 and 7:31 p.m. UTC, when anonymous POST requests hit the HaloPSA API endpoint.
+
+The timing is the notable detail: the ticket API was being abused weeks ahead of the Halo2Shell disclosure, suggesting the same operator or tooling was already probing HaloPSA instances before the vulnerability was public. Defenders running HaloPSA should review anonymous ticket-creation endpoints and access logs for the December 3 window, and treat AI-assisted reconnaissance as part of the threat model for exposed support portals.
+
+What to watch: whether the operator expands beyond ticket creation to authenticated paths, and whether HaloPSA issues guidance or patches addressing anonymous endpoint abuse. The available reporting is a single Hacker News item, so details on scope, victim count, and exact payload remain thin.
