@@ -1,0 +1,3 @@
+AI-assisted hackers abused the HaloPSA ticket API weeks before the Halo2Shell disclosure, using automated tooling to interact with the ticketing interface. The activity predates the public Halo2Shell details and suggests adversaries tested the platform early.
+
+HaloPSA operators should audit ticket API usage and access logs for anomalous automation. Watch for further technical detail on the abuse pattern and any hardening guidance from Halo.

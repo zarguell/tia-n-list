@@ -1,0 +1,3 @@
+ZeroTier discloses a breach linked to a suspected zero-day and urges users to recreate their networks. Attackers reached databases containing limited billing data and possibly code. The advisory recommends recreating networks to invalidate potentially exposed keys.
+
+Users should follow the guidance to recreate networks and rotate credentials. Watch for further detail from ZeroTier on the suspected zero-day and the full scope of data accessed.

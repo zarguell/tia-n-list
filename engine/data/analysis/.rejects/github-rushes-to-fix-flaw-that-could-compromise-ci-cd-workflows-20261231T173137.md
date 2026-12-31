@@ -1,0 +1,3 @@
+GitHub rushed to fix a flaw that could compromise CI/CD workflows, temporarily disrupting Actions. A potential security issue allowed threat actors to compromise certain Actions workflows, and GitHub responded with a fix and status updates.
+
+Teams using GitHub Actions should review workflow configurations and any recent unexpected runs. Watch for GitHub's post-incident details and guidance on affected workflows.

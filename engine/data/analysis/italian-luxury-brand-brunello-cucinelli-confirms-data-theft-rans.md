@@ -1,0 +1,3 @@
+Italian luxury brand Brunello Cucinelli confirms a data theft and ransom demand. Attackers exfiltrated company data and are demanding payment for its return or non-release.
+
+Customers and partners should expect breach notifications and monitor for phishing using stolen contact details. The firm's response, scope of exposed records, and whether the ransom was paid remain to be clarified. Watch for regulatory filings and further disclosure on affected data categories.

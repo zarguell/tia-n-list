@@ -1,0 +1,3 @@
+Anthropic confirms failed hacking attempts around the same time hackers breached Google and stole code from two Gemini AI models. Microsoft separately reported reading attackers' chats with their AI agents after finding hundreds of exposed servers. The events point to a cluster of AI-focused intrusion activity.
+
+Organizations building on or integrating AI services should review access controls and agent tooling. Watch for further attribution and details on the Google Gemini code theft and the Microsoft-reported attacker infrastructure.

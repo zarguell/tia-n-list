@@ -1,0 +1,3 @@
+NSA confirms weaknesses in ECC, DSA, and Diffie-Hellman cryptography, adding weight to the post-quantum migration push. The finding affects classical public-key schemes still widely deployed in TLS, SSH, and code signing. Twenty-seven sources corroborate the advisory.
+
+Organizations should inventory where ECC, DSA, and Diffie-Hellman are in use and plan migration to NIST-approved post-quantum algorithms. Watch for follow-up guidance on timelines and hybrid deployment recommendations.

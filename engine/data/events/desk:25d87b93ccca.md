@@ -1,0 +1,1 @@
+ZeroTier detected unauthorized access to its internal network and databases between 18 and 22 December 2026 and asked users to create new networks and migrate devices. Hosted controller keys may have been reached, and customers were urged to reset MFA. The advisory followed a status notice published on 25 December 2026 at 01:00 UTC.
