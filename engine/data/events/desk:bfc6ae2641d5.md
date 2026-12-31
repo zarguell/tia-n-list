@@ -1,0 +1,1 @@
+ONCD, NSA, and CISA stated that American AI companies disclosed discoveries affecting the security of some cryptography currently in use, while assessing no immediate and widespread threat. The agencies urged accelerated migration to post-quantum cryptography. The statement is dated December 2, 2026.

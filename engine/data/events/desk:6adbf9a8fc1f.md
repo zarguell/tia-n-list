@@ -1,0 +1,1 @@
+CISA published the same joint statement announcing that AI firms disclosed discoveries impacting some cryptography in use today. The agencies said there is no immediate and widespread threat but called for faster post-quantum migration. Published December 2, 2026.
