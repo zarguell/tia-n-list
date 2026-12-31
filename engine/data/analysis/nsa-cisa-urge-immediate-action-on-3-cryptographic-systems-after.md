@@ -1,0 +1,5 @@
+NIST deprecated P-256 and Ed25519, two widely used signature and key-exchange algorithms, and will disallow their use for new digital signatures and key establishment after December 31, 2027, eight years earlier than the plan set on October 27. NSA and CISA urged immediate action on three cryptographic systems following AI-driven discoveries of weaknesses in ECC, DSA, and Diffie-Hellman.
+
+The accelerated timeline forces organizations to begin migration planning now rather than deferring to the original 2035 horizon. AI-assisted cryptanalysis is compressing the safe lifetime of classical algorithms, and the agencies' urgency signals that viable attacks are approaching faster than expected.
+
+Inventory systems using P-256 and Ed25519, prioritize high-value and long-lived data, and build a migration roadmap to post-quantum algorithms. Watch for follow-up guidance on approved replacements and any further acceleration.

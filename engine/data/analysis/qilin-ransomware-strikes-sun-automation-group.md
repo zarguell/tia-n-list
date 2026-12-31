@@ -1,5 +1,5 @@
-Qilin ransomware operators claimed a leak-site listing for SUN Automation Group, a US industrial machinery manufacturer, discovered December 24, 2026 with an estimated attack date of December 23. The entry is an unverified claim; Qilin practices double extortion, demanding payment for a decryptor and for non-release of stolen data. The group has listed 2,696 victims since October 2022.
+The Qilin ransomware group struck SUN Automation Group, with multiple reports tracking the incident and its impact on the packaging equipment manufacturer. The event is one of several concurrent Qilin victim disclosures in the same window.
 
-The same cluster of Qilin postings in that window named several other organizations, including GSK InTek in Taiwan and US firms such as Avantia Labs, Aluminum Blanking Company, SECO Architectural Systems, Resource One, and First Presbyterian Church. Each is a separate leak-site claim with no confirmed intrusion details. Treat the listings as unverified until the affected organizations or incident responders confirm compromise.
+Qilin continues to target mid-sized industrial and manufacturing firms, where operational disruption and data theft can pressure victims into paying. The repeated pattern suggests the group is actively recruiting affiliates and expanding its victim pool.
 
-Administrators at the named organizations should verify backup integrity, review for data exfiltration indicators, and monitor Qilin's leak site for any published samples before assuming the claims are empty.
+Watch for a leak site posting, notification to customers or employees, and any regulatory filing. Defenders should validate backup isolation and EDR coverage on manufacturing networks.

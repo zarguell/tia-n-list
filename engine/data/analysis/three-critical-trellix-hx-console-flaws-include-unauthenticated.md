@@ -1,5 +1,5 @@
-Trellix HX Console carries three critical vulnerabilities, including CVE-2026-13403 with a CVSS score of 10.0 that allows unauthenticated command execution. CISA has added the flaw to the Known Exploited Vulnerabilities catalog, confirming in-the-wild exploitation, with a remediation deadline set.
+Three critical vulnerabilities in Trellix HX Console include CVE-2026-13403 (CVSS 10.0) enabling unauthenticated command execution, with CISA adding CVE-2026-107101 to its Known Exploited Vulnerabilities catalog on December 30, 2026. The flaws allow network-reachable, login-free compromise of the console.
 
-Unauthenticated command execution on an endpoint detection and response console is severe because the platform holds broad visibility and control over managed endpoints. An attacker can pivot from the console to the entire managed fleet, disable defenses, and deploy payloads.
+Trellix HX Console is an endpoint detection and response management plane, so compromise hands an attacker control over agent policy and visibility across the estate. Unauthenticated RCE on a security tool is a high-value target for both ransomware operators and espionage actors.
 
-Patch affected Trellix HX Console instances before the CISA due date and audit for signs of compromise. Restrict console access to trusted networks and monitor for anomalous administrative activity.
+Prioritize patching and verify no exposed consoles remain reachable from the internet. Hunt for signs of exploitation predating patching, and confirm KEV due dates are met for any affected environment.
