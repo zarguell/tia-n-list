@@ -1,0 +1,5 @@
+Japan's Digital Agency said about 61,000 items of personal information of public officials may have leaked from GSS, the file sharing service it provides to government agencies. The disclosure was reported on December 29, with a later account specifying that the GSS file sharing service was the source. The agency said no secondary damage had been confirmed at the time of the announcement and that it planned to contact affected individuals individually.
+
+The available reporting is thin on mechanism. None of the reports read so far names an intrusion vector, a compromised account, or a misconfiguration, and the count is given as items of personal information rather than a verified record count. That leaves the exposure window and the categories of data unresolved.
+
+Watch for the agency's follow-up on how the leak occurred and which officials were affected, since individual notification is the next stated step. Until the vector is explained, other government users of the same shared service cannot tell whether they face a service-wide flaw or a single tenant failure.
