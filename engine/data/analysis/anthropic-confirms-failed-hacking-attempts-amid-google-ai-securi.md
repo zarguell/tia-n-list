@@ -1,0 +1,5 @@
+Anthropic CEO Dario Amodei confirmed the company detected and stopped hacking attempts that occurred around the same time as a breach at Google, with no indication that source code, customer, or employee data was stolen. The attempts were reportedly identified in late December, with Reuters citing a person familiar with the matter on December 30.
+
+The timing alongside the Google incident suggests a coordinated or opportunistic campaign targeting major AI vendors, though Anthropic's defenses appear to have held. No data exfiltration has been confirmed and the company has not attributed the attempts to a specific actor.
+
+Watch for any follow-up disclosure from Google that clarifies the scope of its own breach and whether the same adversary or tooling was involved, as well as any attribution updates from Anthropic or law enforcement. AI model and code repositories remain high-value targets, so attempted intrusions into these vendors should be expected to continue.
