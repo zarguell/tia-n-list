@@ -488,6 +488,46 @@ def main():
         shutil.rmtree(dg, ignore_errors=True)
         shutil.rmtree(ls, ignore_errors=True)
 
+    # 12. Daily podcast player + site promotion (cronman podcast stage writes
+    #     podcast/<date>.mp3 on R2; the SSG only renders the deterministic URL
+    #     for dates on/after the launch date, plus the separate podcast feed
+    #     links). Historical digests must never render a dead audio player.
+    ok &= check("podcast audio url: historical date renders no player", 
+                ssg.podcast_audio_url("2026-12-31"), "")
+    launch_url = ssg.podcast_audio_url("2027-01-01")
+    ok &= check("podcast audio url: launch date points at R2 custom domain",
+                launch_url,
+                f"{ssg.PODCAST_BASE_URL}/podcast/2027-01-01.mp3")
+    digest_ctx = {
+        "date": "2027-01-01", "headline": "H", "summary": "S",
+        "analysis_html": "<p>body</p>", "stories": [], "audio_url": launch_url,
+    }
+    daily_html = ssg.env.get_template("daily.html").render(
+        active="daily", digest=digest_ctx)
+    ok &= check("daily page: audio player rendered for podcast date",
+                ('<audio class="digest-audio"' in daily_html
+                 and f'src="{launch_url}"' in daily_html
+                 and 'controls' in daily_html), True)
+    old_daily = ssg.env.get_template("daily.html").render(
+        active="daily", digest=dict(digest_ctx, date="2026-12-31",
+                                    audio_url=""))
+    ok &= check("daily page: no player before launch date",
+                "<audio" in old_daily, False)
+    base_html = ssg.env.get_template("base.html").render(active=None)
+    ok &= check("base: podcast feed alternate link in head",
+                (f'href="{ssg.PODCAST_FEED_URL}"' in base_html
+                 and 'Tia N. List — Podcast' in base_html), True)
+    ok &= check("base: podcast feed linked in footer",
+                (">Podcast <span class=\"rss\">RSS</span>" in base_html), True)
+    sub_html = ssg.env.get_template("subscribe.html").render(active="subscribe")
+    ok &= check("subscribe page: podcast card + feed URL",
+                ('Listen to the daily digest' in sub_html
+                 and ssg.PODCAST_FEED_URL in sub_html), True)
+    feeds_html = ssg.env.get_template("feeds.html").render(active="feeds")
+    ok &= check("feeds page: podcast feed advertised",
+                ('Six feeds' in feeds_html and '>Podcast<' in feeds_html
+                 and ssg.PODCAST_FEED_URL in feeds_html), True)
+
     print("ALL PASS" if ok else "FAILURES")
     return 0 if ok else 1
 

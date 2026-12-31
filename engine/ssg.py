@@ -182,6 +182,16 @@ FEED_ALL_LIMIT = 500
 DIGEST_TOP_N = 10      # not a hard limit — how many stories the digest page lists
 INLINE_CASES = 4       # CTI coverage rows: cases shown inline before the disclosure
 
+# Daily digest podcast (cronman daily-digest podcast stage): one MP3 per digest
+# date on the R2 custom domain + a separate podcast RSS feed. The player only
+# appears for dates on/after the launch date, so historical digests never show
+# a dead player; the feed itself is generated/uploaded by cronman from its
+# state markers (not by this SSG).
+PODCAST_BASE_URL = os.environ.get(
+    "PODCAST_BASE_URL", "https://threatintel-podcasts.sechostlab.com").rstrip("/")
+PODCAST_FEED_URL = f"{PODCAST_BASE_URL}/feed-podcast.xml"
+PODCAST_START_DATE = os.environ.get("PODCAST_START_DATE", "2027-01-01")
+
 def pl(n, word):
     """'1 day' / '3 days' for template gap strings; None -> empty."""
     if n is None:
@@ -199,6 +209,15 @@ env = Environment(
 )
 env.globals["site_url"] = site_url
 env.globals["pl"] = pl
+env.globals["podcast_base_url"] = PODCAST_BASE_URL
+env.globals["podcast_feed_url"] = PODCAST_FEED_URL
+
+
+def podcast_audio_url(date):
+    """Public MP3 URL for a digest date, or '' before the podcast launch date."""
+    if not date or date < PODCAST_START_DATE:
+        return ""
+    return f"{PODCAST_BASE_URL}/podcast/{date}.mp3"
 
 MD_STRIP = re.compile(r"(!\[[^\]]*\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)|^#{1,6}\s*|^\s*[-*+]\s+|^\s*>\s+|[*_`~]+)", re.M)
 
@@ -1867,6 +1886,7 @@ def main():
             "date": d,
             "headline": meta.get("headline") or f"Daily threat landscape — {d}",
             "summary": meta.get("summary", ""),
+            "audio_url": podcast_audio_url(d),
             "analysis_html": analysis_html,
             "stories": [{
                 "title": c["title"],
