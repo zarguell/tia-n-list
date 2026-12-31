@@ -1,0 +1,1 @@
+The Lambda Watchdog repository publishes daily security reports tracking AWS Lambda-related CVEs, with each release highlighting new vulnerabilities and AWS patching timelines. This release is a daily AWS Lambda security report published on 2026-09-03, carrying 48 attached assets.
