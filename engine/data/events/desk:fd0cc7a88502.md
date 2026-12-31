@@ -1,0 +1,1 @@
+Google said hackers stole copies of the code behind two of its cutting-edge AI models after a breach on Christmas Eve and Christmas Day. The incident involved a cloud testing environment accessed via an employee credential vulnerability.

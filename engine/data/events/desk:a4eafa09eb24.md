@@ -1,0 +1,1 @@
+Anthropic detected and foiled attempts to break into its systems similar to those disclosed by Google, according to a person familiar with the matter cited by Reuters on Dec 30. No indication of data or model theft was reported.

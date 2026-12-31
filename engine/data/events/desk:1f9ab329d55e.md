@@ -1,0 +1,1 @@
+Google said it suffered a cyberattack on Christmas Eve and Christmas Day in which code from Gemini 4 Carbon and Gemini 4 Hydrogen was stolen. The attacker exploited a vulnerability involving an employee credential to reach a standalone cloud testing environment.

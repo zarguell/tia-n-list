@@ -1,0 +1,1 @@
+An attacker broke into a Google testing environment over Christmas and copied code from two of its Gemini AI models, Gemini 4 Hydrogen and Gemini 4 Carbon. The report questioned whether the thief also took the model weights that make the systems work.
