@@ -1,5 +1,5 @@
-Wyoming Governor Gordon declared a state of emergency in response to cyberattacks, signaling a significant incident or wave affecting state systems. The declaration unlocks emergency resources and coordination across agencies.
+Wyoming Governor Mark Gordon declared a state of emergency after a cyberattack forced many state government websites, including the governor's and secretary of state's offices, offline due to application vulnerabilities. The executive order mobilizes state resources to respond and restore services.
 
-State-level emergency declarations for cyber incidents are uncommon and indicate operational impact beyond routine IT disruption. The move suggests critical services or infrastructure are at risk and recovery requires cross-agency support.
+The incident is a government-level disruption rather than a targeted data breach disclosure, and the specific application vulnerabilities exploited have not been named publicly. The emergency declaration signals significant operational impact and likely multi-agency involvement.
 
-Track official updates for affected systems, recovery timelines, and any public guidance. Other states should review mutual-aid and incident-response playbooks for similar multi-agency scenarios.
+Watch for follow-up identifying the affected systems, the exploited vulnerability, and any ransomware or data-exfiltration claims. Until then, the scope and actor remain unknown.
