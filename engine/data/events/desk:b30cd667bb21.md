@@ -1,0 +1,1 @@
+The Lambda Watchdog's AWS-Lambda-Security-Reports repository on GitHub publishes daily scans of AWS Lambda environments, with each release highlighting new Lambda-related CVEs and AWS's patching timelines. This release is the earliest listed in the repository, dated 2026-09-03, and carries a README update with 50 assets attached.

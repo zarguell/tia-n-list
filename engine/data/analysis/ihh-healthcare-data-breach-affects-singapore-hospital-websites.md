@@ -1,0 +1,5 @@
+IHH Healthcare, operator of Gleneagles, Mount Elizabeth and Parkway East hospitals in Singapore, discovered unauthorised access to its websites during a cybersecurity review on December 29, 2026 and restricted four hospital websites as a precaution. The company said clinical operations and in-person care continued as normal, and that the incident was confined to web-facing systems rather than patient care platforms.
+
+The aggregator post that surfaced this event claimed a data breach affecting website contact forms. Primary reporting from Channel NewsAsia and the Straits Times confirms the unauthorised website access but does not independently verify that contact-form data was exfiltrated. The scope claim should therefore be treated as unconfirmed until IHH publishes a fuller statement.
+
+Patients and staff who submitted information through the affected hospital websites should watch for targeted phishing that reuses those details, and IHH owes a clearer account of what data was exposed and whether any was taken. The incident is another example of healthcare organisations being hit through public-facing web infrastructure rather than clinical systems.
