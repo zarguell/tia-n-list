@@ -1,0 +1,5 @@
+The Livewire maintainers have patched a critical remote code execution flaw in the framework, reported on 31 December 2026. The available detail is thin and comes from an aggregator summary rather than the project's own advisory, so the CVE identifier, the affected version range and the exact code path still need to be confirmed against Livewire's release notes and the maintainers' security notice.
+
+Livewire is a full-stack framework for Laravel that renders components server side, which is why an unauthenticated RCE in it is treated as critical: any Laravel application exposing Livewire component endpoints puts that code path on the public internet without a login. Operators running Livewire should check their locked version, apply the patched release, and treat anything older as exposed until the maintainers publish the affected range.
+
+Watch the Livewire repository and its advisory channels for the assigned CVE, the fixed version and any evidence of exploitation. If the flaw is reachable without authentication on default routes, expect scanning within days, so the practical move is to upgrade ahead of the full writeup rather than wait for the version list.
