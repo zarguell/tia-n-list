@@ -1,0 +1,1 @@
+GitHub security advisory GHSA-j3g4-gpmv-hh54 for LibreChat-AI/LibreChat, assessed critical, documents the authentication bypass fixed in v0.9.0. LibreChat matches Discord and OpenID logins to existing accounts by unverified email address, allowing an unauthenticated attacker to take over another user's account, including an administrator's.
