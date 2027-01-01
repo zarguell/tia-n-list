@@ -1,0 +1,5 @@
+A Metacpan advisory bundles multiple vulnerabilities across Perl modules that ship with Perl and are present on most Linux systems: libnet (Net::SMTP, Net::FTP, Net::NNTP), JSON::PP and Cpanel::JSON::XS. The most significant allow ESMTP parameter injection in Net::SMTP when an application passes untrusted email addresses, TLS downgrade in Net::FTP and Net::NNTP, and memory corruption and denial of service when parsing JSON. No exploitation has been reported. Fixes land in libnet 3.19, JSON::PP 4.19, Cpanel::JSON::XS 4.84 and Time::Local 1.37.
+
+The advisory lists roughly three dozen CVEs but provides no CVSS scores. The practical risk concentrates in applications that feed untrusted input into Net::SMTP recipients or parse untrusted JSON, since the TLS downgrade and injection flaws are reachable through normal mail and data flows.
+
+Update the affected modules to the fixed versions and check dependency manifests for pinned old versions. Prioritize hosts running mail-sending services or JSON parsers on untrusted input. No in-the-wild exploitation is reported, so this is a patch-now rather than emergency item.

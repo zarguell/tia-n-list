@@ -1,0 +1,5 @@
+A severe vulnerability in LibreChat before 0.9.0 (CVE-2026-162891, CVSS 9.1) allows an unauthenticated attacker to sign in as another user, including an administrator, when Discord or OpenID login is enabled, because the application trusts email addresses the identity provider has not verified. The same release also fixes a server-side request forgery flaw (CVE-2026-162898). No exploitation has been reported. Fixed in 0.9.0.
+
+The auth bypass is conditional on Discord or OpenID being enabled, but those are common SSO choices, and administrator impersonation makes this a full compromise of any affected instance. The SSRF is a separate, lower-attention issue bundled into the same release.
+
+Upgrade to 0.9.0 and verify that identity providers actually verify email addresses before trusting them. Audit user accounts and session logs for unexpected administrator access. No in-the-wild exploitation is reported, but the CVSS and impersonation potential warrant prompt patching.
