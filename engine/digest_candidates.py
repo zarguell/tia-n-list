@@ -421,7 +421,8 @@ def override_budget(rows, slate):
     }
 
 
-def duplicate_slate_pairs(rows, stories, slate, now=None, *, limit=10):
+def duplicate_slate_pairs(rows, stories, slate, now=None, *, limit=10,
+                          events=None):
     """Pair check the digest agent must apply BEFORE writing both entries.
 
     2026-11-16 audit Issue 4 / Rec 7 (owner decision 16a609e24bf1): the
@@ -450,7 +451,8 @@ def duplicate_slate_pairs(rows, stories, slate, now=None, *, limit=10):
                                    or r.get("analysis_at") or stamp)
         pool[slug] = proxy
     return merge.entity_dup_suspects(
-        pool, now, exclusions=merge.load_sweep_exclusions(), max_out=limit)
+        pool, now, exclusions=merge.load_sweep_exclusions(), max_out=limit,
+        events=events)
 
 
 def load_demote_streaks(digests_dir=DIGESTS_DIR):

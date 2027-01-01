@@ -3,12 +3,12 @@ name: Build & Deploy static site
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
+# Read-only by default; only the deploy job on main requests Pages/id-token.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Concurrency is per-JOB (2026-11-06), not workflow-wide. A superseded BUILD
 # is worth cancelling (~4-5 min of runner time); a superseded DEPLOY is not —
@@ -20,13 +20,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     concurrency:
-      group: pages-build
+      # Per-ref: a PR build must not cancel a main build (or another PR).
+      group: pages-build-${{ github.ref }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 2 commits: pull_request checkout is the merge commit, so this keeps
+          # both parents available for the changed-path classification below.
+          fetch-depth: 2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15'
+          cache: pip
+          cache-dependency-path: .github/workflows/site-deploy.yml
       - name: Install generator deps
         # sigma stack pinned (2026-09-21): two independent regressions break
         # engine/test_sigma.py and the ssg.py publish gate with
@@ -52,6 +59,26 @@ jobs:
       # save-after-build alone could not replace them: the build still derived
       # all 199 rules. Bump this namespace whenever the variant format or the
       # persistence path changes, or the cache silently stays cold.
+      - name: Classify PR changes
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          # The PR merge commit has both parents available (fetch-depth: 2).
+          # Any failure or code/template/workflow/config change runs the full
+          # contract suites; pure content/data PRs still get the full site
+          # build and jsdom suites below. Main pushes always run everything.
+          if ! files="$(git diff --name-only HEAD^1 HEAD^2)"; then
+            echo "changed-path classification failed — running full suite (fail-open)"
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$files"
+          if printf '%s\n' "$files" | grep -Eq '^(engine/(.*\.(py|sh)|templates/|tests/|data/(cti|feeds)/)|kevrichment/.*\.py$|\.github/|config/)'; then
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_tests=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Restore derived Sigma variants
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -59,58 +86,21 @@ jobs:
             engine/data/cti/*.splunk
             engine/data/cti/*.kql
           key: sigma-variants-v2-${{ hashFiles('engine/data/cti/*.sigma') }}
-      - name: Sanitizer regression suite
-        run: python engine/test_sanitize.py
-      - name: KEV candidates determinism suite
-        run: python engine/test_cve_timeline.py
-      - name: Ingest normalization suite
-        run: python engine/test_ingest.py
-      - name: Hot-score contract suite
-        run: python engine/test_score.py
-      - name: Reddit promotion regression
-        run: python engine/test_reddit_promote.py
-      - name: Social-signal loader contract
-        run: python engine/test_social_posts.py
-      - name: Merge clustering contract suite
-        run: python engine/test_merge.py
-      - name: Digest freshness contract suite
-        run: python engine/test_digest_candidates.py
-      - name: Low-trust source contract suite
-        run: python engine/test_lowtrust.py
-      - name: Story-card snippet contract suite
-        run: python engine/test_ssg.py
-      - name: Feed window contract suite
-        run: python engine/test_feeds.py
-      - name: Merged-story redirect map contract suite
-        run: python engine/test_redirects.py
-      - name: Retention policy contract suite
-        run: python engine/test_retention.py
-      - name: Event-store read cache contract suite
-        run: python engine/test_store_cache.py
-      - name: Archive-repo contract suite
-        run: python engine/test_archive.py
-      - name: Prose lint contract suite
-        run: python engine/test_prose_lint.py
-      - name: Sigma gate-parity suite
-        run: python engine/test_sigma.py
-      - name: Judgment-layer audit suite
-        run: python engine/test_audit.py
-      - name: CTI reference contract suite
-        run: python engine/test_cti_refs.py
-      - name: Pages artifact staging contract suite
-        run: python engine/test_stage_pages.py
-      - name: "Test: megapatch tracker renderer"
-        run: python engine/test_megapatch.py
-      - name: Triage normalization suite
-        run: python engine/test_triage.py
-      - name: Re-report penalty suite
-        run: python engine/test_rereport.py
-      - name: repair_dedupe orphan-heal suite
-        run: python engine/test_repair_dedupe.py
-      - name: Ghost-story cleanup suite
-        run: python engine/test_cleanup_ghosts.py
-      - name: kev schema/pipeline tests
-        run: python -m pytest kevrichment/tests/test_schema.py kevrichment/tests/test_main.py kevrichment/tests/test_eu_kev.py kevrichment/tests/test_kev_site.py -q
+      - name: Engine contract suites (all discovered suites)
+        if: github.event_name != 'pull_request' || steps.changes.outputs.run_tests == 'true'
+        run: |
+          set -euo pipefail
+          # Loop discovery instead of a hand-maintained list: 21 suites were
+          # silently missing from CI because new test_*.py files were never
+          # added as steps.
+          for f in engine/test_*.py; do
+            echo "::group::$f"
+            python "$f"
+            echo "::endgroup::"
+          done
+      - name: KEV enrichment unit tests
+        if: github.event_name != 'pull_request' || steps.changes.outputs.run_tests == 'true'
+        run: python -m pytest kevrichment/tests -q
       - name: Build the static site
         run: python engine/ssg.py
       # SAVE MUST FOLLOW THE BUILD (2026-11-13): it used to sit right after the
@@ -121,7 +111,8 @@ jobs:
       # step has something to cache: one full derivation after a rule change,
       # zero after that (the freshness header self-invalidates edited rules).
       - name: Save derived Sigma variants
-        if: always()
+        # Only default-branch runs may write the shared variant cache.
+        if: always() && github.event_name != 'pull_request'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -131,6 +122,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
+          cache: npm
+          cache-dependency-path: engine/tests/package.json
       - name: Install jsdom (scratch dir, outside the Pages artifact)
         run: npm install --prefix "$RUNNER_TEMP/jsdom" jsdom@26
       - name: Verify all-stories client render (jsdom)
@@ -156,13 +149,18 @@ jobs:
       - name: Stage Pages artifact (published surface only)
         run: python engine/stage_pages.py "$RUNNER_TEMP/pages-site"
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/pages-site
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     concurrency:
       group: pages
       cancel-in-progress: false

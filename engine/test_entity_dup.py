@@ -65,6 +65,18 @@ def pair_keys(pairs):
     return {frozenset((p["a"], p["b"])) for p in pairs}
 
 
+def _offline_suspects(stories, now, **kw):
+    """Unit fixtures must stay offline.
+
+    entity_dup_suspects() lazily calls load_events() when a pair surfaces and
+    no event store was injected. That reads the live ~128k-file/508MB event
+    store (cold load ~115s). Default to no events here; the confidence
+    fixtures below pass their own CONF_EVENTS explicitly.
+    """
+    kw.setdefault("events", {})
+    return merge.entity_dup_suspects(stories, now, **kw)
+
+
 # ── 1. the probe catches a reworded pair the title probe cannot see ──────
 print("1. entity probe: reworded OpenCode-like pair")
 
@@ -80,7 +92,7 @@ REWORD = {
 }
 title_probe = jc.duplicate_suspects(REWORD, NOW)
 check("title probe (floor 0.5) misses the reworded pair", title_probe, [])
-entity = merge.entity_dup_suspects(REWORD, NOW)
+entity = _offline_suspects(REWORD, NOW)
 check("entity probe surfaces exactly the pair", len(entity), 1)
 p = entity[0]
 check("pair members (pool is id-sorted)", (p["a"], p["b"]),
@@ -90,17 +102,17 @@ check("distinctive bar met via the entity set (api < 4 chars)",
       p["shared_tokens"] + len(p["shared_entities"]) >= 2, True)
 check("first_seen gap days", p["first_seen_gap_days"], 2)
 check("title probe already-surfaced pairs can be excluded",
-      merge.entity_dup_suspects(REWORD, NOW,
+      _offline_suspects(REWORD, NOW,
                                 exclude=pair_keys(title_probe + entity)), [])
 check("merged-away shell never surfaces",
-      merge.entity_dup_suspects(
+      _offline_suspects(
           {"opencode-hack": REWORD["opencode-hack"],
            "opencode-guidance": story("opencode-guidance", "Opencode API Key "
                                       "Breach Response Guidance",
                                       "2026-10-22T09:45:06Z",
                                       merged_into="opencode-hack")}, NOW), [])
 check("outside the 10-day first_seen window never surfaces",
-      merge.entity_dup_suspects(
+      _offline_suspects(
           {"opencode-hack": REWORD["opencode-hack"],
            "opencode-guidance": story("opencode-guidance",
                                       "Opencode API Key Breach Response Guidance",
@@ -127,7 +139,7 @@ BOILER = {
         "2026-10-21T00:00:00Z"),
 }
 check("distinct incidents sharing boilerplate not surfaced",
-      merge.entity_dup_suspects(BOILER, NOW), [])
+      _offline_suspects(BOILER, NOW), [])
 
 # ── 3. disjoint CVE sets (both sides carrying) are exonerated ────────────
 print("3. entity probe: distinct CVE sets exonerated")
@@ -143,11 +155,11 @@ CVE_FIX = {
                         "2026-10-22T00:00:00Z", cves=[]),
 }
 check("disjoint CVE sets (both sides carry) exonerated",
-      [p for p in merge.entity_dup_suspects(CVE_FIX, NOW)
+      [p for p in _offline_suspects(CVE_FIX, NOW)
        if frozenset((p["a"], p["b"])) == frozenset(("cve-side-a",
                                                     "cve-side-b"))], [])
 check("one-side-empty CVE pair still surfaces",
-      len([p for p in merge.entity_dup_suspects(CVE_FIX, NOW)
+      len([p for p in _offline_suspects(CVE_FIX, NOW)
            if frozenset((p["a"], p["b"])) == frozenset(("cve-side-a",
                                                         "cve-side-c"))]), 1)
 
@@ -392,17 +404,17 @@ check("loader returns empty set for missing file", loaded, set())
 # ── 9. entity probe honors audit-dismissed pairs ────────────────────────
 print("9. entity probe honors the audit-dismissal file")
 check("entity probe pairs the fixture with no exclusions",
-      len(merge.entity_dup_suspects(REWORD, NOW)), 1)
+      len(_offline_suspects(REWORD, NOW)), 1)
 check("entity probe drops an adjudicated-dismissed pair",
-      merge.entity_dup_suspects(
+      _offline_suspects(
           REWORD, NOW,
           exclusions={frozenset(("opencode-hack", "opencode-guidance"))}),
       [])
 check("an unrelated exclusion leaves the pair alone",
-      len(merge.entity_dup_suspects(
+      len(_offline_suspects(
           REWORD, NOW, exclusions={frozenset(("other-a", "other-b"))})), 1)
 check("exclusions=None stays empty (no hidden file dependency)",
-      len(merge.entity_dup_suspects(REWORD, NOW, exclusions=None)), 1)
+      len(_offline_suspects(REWORD, NOW, exclusions=None)), 1)
 
 # ── 10. genuine pairs beyond the legacy 10-pair cap still surface ───────
 # 2026-10-25 audit Issue 8 / Rec 8 (owner card 430f34b79179): at 10 pairs per
@@ -419,7 +431,7 @@ for _i in range(12):
         f"many-{_i:02d}-b", f"Acme{_i:02d} named as a RansomHub victim",
         f"{_day}T06:00:00Z", cves=_cve)
 full_stats = {}
-full_pairs = merge.entity_dup_suspects(MANY, NOW, max_out=None,
+full_pairs = _offline_suspects(MANY, NOW, max_out=None,
                                        stats=full_stats)
 check("all 12 genuine pairs qualify (disjoint CVEs keep cross pairs out)",
       len(full_pairs), 12)
@@ -428,14 +440,14 @@ check("uncapped run is not flagged as capped", full_stats["capped"], False)
 check("stats keep the probe windows", (full_stats["max_age_days"],
       full_stats["window_days"]), (45, 10))
 legacy_stats = {}
-legacy_pairs = merge.entity_dup_suspects(MANY, NOW, stats=legacy_stats)
+legacy_pairs = _offline_suspects(MANY, NOW, stats=legacy_stats)
 check("default caller still caps at 10", len(legacy_pairs), 10)
 check("default run records the truncation", legacy_stats["capped"], True)
 check("default run hides the pair ranked 11th/12th",
       any(frozenset((p["a"], p["b"])) ==
           frozenset(("many-00-a", "many-00-b")) for p in legacy_pairs), False)
 audit_stats = {}
-audit_pairs = merge.entity_dup_suspects(MANY, NOW,
+audit_pairs = _offline_suspects(MANY, NOW,
                                         max_out=merge.AUDIT_ENTITY_DUP_CAP,
                                         stats=audit_stats)
 check("audit run returns a genuine pair ranked beyond the old cap",
@@ -457,7 +469,7 @@ ALIAS = {
         "wfx-loot: A CI Secret Stealer Pushed With Stolen GitHub Credentials",
         "2026-10-24T14:45:42Z", last_seen="2026-10-24T14:45:42Z"),
 }
-alias_pairs = merge.entity_dup_suspects(ALIAS, NOW, max_out=None)
+alias_pairs = _offline_suspects(ALIAS, NOW, max_out=None)
 check("alias pair surfaces despite a 29-day first_seen gap", len(alias_pairs), 1)
 if alias_pairs:
     check("shared campaign is canonicalized",
@@ -465,7 +477,7 @@ if alias_pairs:
     check("the alias bypasses only the 10-day window",
           alias_pairs[0]["first_seen_gap_days"] > 10, True)
 check("an explicit dismissal still wins over the alias",
-      merge.entity_dup_suspects(
+      _offline_suspects(
           ALIAS, NOW, exclusions={frozenset(("ga-canonical", "wfx-fragment"))}),
       [])
 
@@ -551,7 +563,7 @@ conf_story(
                 "https://secquill.com/articles/cisa-warns-attackers-are-exploiting/",
                 "CISA added the TeamCity flaw to its Known Exploited Vulnerabilities catalog.")])
 
-conf_pairs = merge.entity_dup_suspects(
+conf_pairs = _offline_suspects(
     CONF_STORIES, CONF_NOW, max_out=None, events=CONF_EVENTS)
 confidence_by_pair = {frozenset((p["a"], p["b"])): p
                       for p in conf_pairs}
@@ -584,7 +596,7 @@ if generic_key in confidence_by_pair:
 check("every surfaced pair carries a confidence field",
       all("confidence" in p for p in conf_pairs), True)
 check("missing events never crash and never fabricate high confidence",
-      [p["confidence"] for p in merge.entity_dup_suspects(
+      [p["confidence"] for p in _offline_suspects(
           CONF_STORIES, CONF_NOW, max_out=None, events={})],
       ["advisory"] * len(conf_pairs))
 
@@ -621,7 +633,7 @@ for label, (aid, atitle, bid, btitle) in GENERIC_PAIRS.items():
     for sid, title in ((aid, atitle), (bid, btitle)):
         generic_stories[sid] = story(sid, title, "2026-12-17T12:00:00Z",
                                      last_seen="2026-12-18T10:00:00Z")
-    pairs = merge.entity_dup_suspects(
+    pairs = _offline_suspects(
         generic_stories, GENERIC_NOW, max_out=None, events={})
     check(f"{label} pair no longer surfaces",
           frozenset((aid, bid)) in pair_keys(pairs), False)
@@ -632,9 +644,9 @@ check("Woolworths / Chaos / PhantomPulse still surface after the floor rise",
           ("wool-a", "wool-b"), ("chaos-a", "chaos-b"),
           ("phantom-a", "phantom-b"))), True)
 check("campaign-alias pair still surfaces after the floor rise",
-      len(merge.entity_dup_suspects(ALIAS, NOW, max_out=None)) >= 1, True)
+      len(_offline_suspects(ALIAS, NOW, max_out=None)) >= 1, True)
 check("report-only cap and stats survive the floor rise",
-      merge.entity_dup_suspects(
+      _offline_suspects(
           generic_stories, GENERIC_NOW, max_out=25, stats={}) == [], True)
 
 for d in (root, root2, root2b, root3, root3b, root3c, root4, root4b, root5,

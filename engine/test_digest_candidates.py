@@ -476,13 +476,14 @@ def test_duplicate_slate_pairs_flags_alias_pair():
             for sid, s in stories.items()]
     pairs = dc.duplicate_slate_pairs(
         rows, stories, {"ga", "wfx"},
-        now=datetime(2026, 11, 16, 12, tzinfo=timezone.utc))
+        now=datetime(2026, 11, 16, 12, tzinfo=timezone.utc), events={})
     assert len(pairs) == 1, pairs
     assert frozenset((pairs[0]["a"], pairs[0]["b"])) == {"ga", "wfx"}
     assert pairs[0]["shared_campaigns"] == ["ghostaction"], pairs[0]
     assert dc.duplicate_slate_pairs(
         rows, stories, {"ga"},
-        now=datetime(2026, 11, 16, 12, tzinfo=timezone.utc)) == []
+        now=datetime(2026, 11, 16, 12, tzinfo=timezone.utc),
+        events={}) == []
 
 
 def main():
