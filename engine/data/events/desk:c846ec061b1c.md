@@ -1,0 +1,1 @@
+A senior U.S. lawmaker said a September cyberattack on the FBI allowed hackers to steal personal information of at least 100,000 people. The stolen data includes personnel records of FBI agents and other law enforcement officers plus security clearance materials for White House personnel, judges, and congressional staff.
