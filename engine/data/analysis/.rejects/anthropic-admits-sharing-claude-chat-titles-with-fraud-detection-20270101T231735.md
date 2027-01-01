@@ -1,0 +1,5 @@
+Anthropic confirmed it unintentionally transmitted chat, project, and artifact titles to Sift, a fraud-prevention vendor, for more than two years. The disclosure came days after it removed a fingerprinting module from the Claude Desktop app, and it covers titles only, not full conversation content.
+
+The exposure is a data-minimization failure rather than a breach: titles can still reveal sensitive project names, client work, or internal initiatives. Watch whether Anthropic publishes a full data-retention and deletion attestation from Sift, and whether regulators treat title metadata as personal data under GDPR-style rules.
+
+For users, the practical step is to review what project and artifact titles exist in their Claude workspace and assume they may have been logged by a third party. Enterprises should ask Anthropic for written confirmation of what was shared and when it was purged.

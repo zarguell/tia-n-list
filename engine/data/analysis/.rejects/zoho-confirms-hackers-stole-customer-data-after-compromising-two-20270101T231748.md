@@ -1,0 +1,5 @@
+Zoho confirmed attackers took over two employee work accounts via social engineering and used one account to copy information from its customer records system. The company says no login credentials, payment card or bank account numbers, and no customer business data stored in its applications were taken.
+
+The incident is a reminder that help-desk and account-recovery social engineering remains a reliable entry point even at SaaS providers with large customer bases. Watch for the full scope disclosure: how many customers were affected, whether the copied records include contact or billing metadata, and whether Zoho forces resets or MFA re-enrollment for affected accounts.
+
+Customers should treat any Zoho support outreach as suspect until the investigation closes and verify account changes through known channels rather than links in email.
