@@ -1,0 +1,1 @@
+Dagster published a security advisory listing 16 affected packages, with dagster at version 1.13.36 and the integration libraries at 0.29.36, and no patched versions available at advisory time. The advisory confirms the packages carry a credential-stealing payload that executes on every Python start via a .pth file.
