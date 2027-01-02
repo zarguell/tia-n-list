@@ -1,0 +1,5 @@
+In LiteSpeed Web Server Enterprise before 6.3.7 and OpenLiteSpeed before 1.9.3, the lscgid component runs as root and opens a log file path that a user can set through an .htaccess file. A user able to write .htaccess files and run CGI scripts in a virtual host can therefore write to root-owned files such as cron configuration and execute commands as root. On shared hosting servers any hosting customer can take over the entire server. No exploitation or public exploit code has been reported. The issue is CVE-2026-163990, CVSSv4.0 7.7, fixed in LiteSpeed Web Server Enterprise 6.3.7 and OpenLiteSpeed 1.9.3.
+
+Although exploitation requires the ability to write .htaccess and run CGI, that condition is routine on shared hosting, making this a serious tenant-isolation failure rather than a theoretical risk. The impact is full server compromise from an unprivileged hosting account.
+
+Shared hosting operators should upgrade to LiteSpeed Web Server Enterprise 6.3.7 or OpenLiteSpeed 1.9.3 and audit .htaccess permissions and CGI execution policies on multi-tenant servers in the interim.

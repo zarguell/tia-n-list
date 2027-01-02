@@ -1,0 +1,5 @@
+The rsyslog omusrmsg (user message) module does not verify that an emergency message destination is a terminal, allowing a local user to make rsyslog, running as root, overwrite a protected file and gain code execution as root. Default configurations of Fedora and Red Hat Enterprise Linux 9 and 10 are affected, and other distributions that deliver emergency messages to users may be affected. Researchers demonstrated root access on a default Fedora Server installation, but no exploit code has been published. The issue is fixed in rsyslog 8.2612.16 as CVE-2026-151656 with a CVSSv3.1 score of 7.8.
+
+Because rsyslog runs as root and emergency message delivery is enabled by default on affected distributions, this is a credible local privilege escalation path on multi-user and shared systems. The absence of published exploit code limits immediate mass exploitation, but the demonstrated root access on a stock Fedora Server shows the flaw is practical.
+
+Administrators should update to rsyslog 8.2612.16 or later and review whether emergency user messaging is required. Hardening omusrmsg destinations to verified terminals reduces exposure where patching is delayed.

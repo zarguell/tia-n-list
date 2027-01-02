@@ -1,0 +1,5 @@
+OAuth2 Proxy versions 7.5.1 through 7.15.4 fail to enforce authentication on protected routes when some routes are excluded with --skip-auth-route or --skip-auth-regex. A crafted request path can reach protected routes without authentication when a downstream component interprets the path differently, a path confusion / normalization mismatch. Proof-of-concept code has been published, raising the likelihood of active exploitation. The flaw is fixed in version 7.15.5.
+
+This is a CVSS 9.3 authentication bypass on a widely deployed reverse-proxy component, so any deployment relying on skip-auth route exclusions should be treated as exposed until upgraded. The risk is highest where OAuth2 Proxy sits in front of sensitive services and path handling differs between the proxy and the upstream application.
+
+Operators should upgrade to 7.15.5 or later and review route exclusions for path-normalization mismatches. Where immediate upgrade is not possible, audit --skip-auth-route and --skip-auth-regex patterns and ensure downstream components cannot reinterpret protected paths.
