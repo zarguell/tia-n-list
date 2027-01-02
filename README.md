@@ -110,3 +110,5 @@ and maintenance jobs. Every job commits data here; CI does the rendering.
 for f in engine/test_*.py; do python3 "$f" || break; done   # engine contract suites
 NODE_PATH=… node engine/tests/verify-kev.js        # jsdom suites (CI runs these)
 ```
+
+<!-- ci PR smoke test: exercises the pull_request workflow; this PR is closed unmerged -->
