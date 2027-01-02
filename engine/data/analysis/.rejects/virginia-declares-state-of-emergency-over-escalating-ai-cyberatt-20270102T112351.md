@@ -1,0 +1,5 @@
+Virginia declared a state of emergency after AI-fueled cyberattacks hit state systems, activating emergency funding and National Guard cyber support. The move signals that state-level infrastructure is being actively targeted by automated, AI-assisted intrusion campaigns rather than opportunistic scanning.
+
+The emergency posture matters because it unlocks coordinated response resources and may precede broader advisories or mandatory reporting for affected agencies. Watch for follow-up from Virginia's IT and emergency management offices on scope, affected systems, and any federal coordination.
+
+For defenders, treat this as a prompt to review AI-enabled phishing, credential stuffing, and automated exploitation against public-facing state services, and to confirm incident-response escalation paths are current.
