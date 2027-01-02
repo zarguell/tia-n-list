@@ -1,0 +1,3 @@
+On January 1, 2027, the ransomware group RedPipe claimed responsibility for an attack on Cruxal Solutions Inc. (cruxal.com), a prominent IT service provider in Italy. The group posted an extortion notice threatening to leak sensitive data unless a company representative initiates negotiations, with the actor statement "B8D472F4181C8B28 · Unknown."
+
+The claim is unverified beyond RedPipe's own posting; no data volume, intrusion method, or independent confirmation is stated. Organizations in the Italian IT services sector should watch for follow-up leak publications and treat the notice as a possible precursor to data exposure rather than a confirmed breach.
